@@ -251,7 +251,6 @@ function item(r, panels) {
   if (r.recommended) head.append(badge("recommandée"));
   if (!r.available) head.append(badge("bientôt", "rm-base"));
   if (!r.depends.length) head.append(badge("indispensable", "rm-base"));
-  if (needed) head.append(badge("ajoutée : les ressources cochées en ont besoin"));
   if (!r.installed) {
     const size = el("span", "rm-size", formatSize(r.estimate.download));
     size.title = "À télécharger";
