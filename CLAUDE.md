@@ -5,11 +5,41 @@ Tableauteur Libre is a local web page for writers of French that shows a word fr
 is data under a free licence that the user downloads from inside the app, and everything runs on the user's
 own machine. It succeeds Tableauteur (a private project that scraped websites): this one never scrapes.
 
+## Run
+
+```sh
+python3 server.py              # opens http://127.0.0.1:8000
+python3 -m tableauteur_libre --no-browser --data /tmp/tl-data
+# on a network:
+TABLEAUTEUR_LIBRE_HOST=0.0.0.0 TABLEAUTEUR_LIBRE_ALLOWED_HOSTS=raspberrypi.local python3 -m tableauteur_libre
+python3 -m unittest discover -s tests
+```
+
+Settings (`--host`, `--port`, `--allowed-hosts`, `--data`, or `TABLEAUTEUR_LIBRE_HOST`, `…_PORT`,
+`…_ALLOWED_HOSTS`, `…_DATA`) are documented in `tableauteur_libre/app.py`. Python changes need a server
+restart; files in `web/` are read on every request (`Cache-Control: no-store`), so a browser reload is enough.
+
 ## Layout
 
 - `docs/RESOURCES.md`: the resources checked before they went into the catalog (URL, size, checksum, format,
   licence, terms for automated clients), and those left out, with the reason. Update it with any change to
   the catalog.
+- `server.py`: entry point only; calls `tableauteur_libre.app.main`.
+- `tableauteur_libre/config.py`: defaults, `REPOSITORY` and `USER_AGENT` (sent with every download),
+  `PAGE_HEADERS` (the page's Content-Security-Policy), `WORD_MAX`, `HISTORY_MAX`, MIME types for `web/`.
+- `tableauteur_libre/datadir.py`: the data folder (`--data`; by default `$XDG_DATA_HOME/tableauteur-libre`,
+  `%LOCALAPPDATA%\tableauteur-libre`, `~/Library/Application Support/tableauteur-libre`).
+- `tableauteur_libre/history.py` (`history.json`), `counts.py` (`counts.sqlite3`), `sources.py`
+  (`sources.json`: the order of each panel's sources and those switched off; the server only knows them as
+  names), `settings.py` (`settings.json`: `keep_downloads`): one for all browsers, in the data folder,
+  each written to a temporary file then renamed. Clearing the history leaves the counts.
+- `tableauteur_libre/disk.py`: `disk_size`, disk blocks like `du`.
+- `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
+  extensions 404), gzip; `GET /history`, `/counts`, `/sources`, `/settings`, `/sizes`; `PATCH /history?word=…`
+  (a search: first in the history and one more in the counts; `&verb=0|1` gives its colour),
+  `PATCH /sources?panel=…&order=…&off=…`, `PATCH /settings?name=…&value=0|1`; `DELETE /history`.
+- `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
+- `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 
 ## Constraints
 
