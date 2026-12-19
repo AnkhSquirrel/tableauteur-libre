@@ -227,5 +227,14 @@ class Routes(ServerCase):
         self.assertEqual(self.ask("/api/definition?w=")[0].status, 400)
 
 
+class Bold(unittest.TestCase):
+    def test_whole_words(self):
+        from tableauteur_libre.lookup.definition import whole_words
+        text = "Il s’est laissé prendre. La garde a pris le chat."
+        spans = [[m, m + 1] for m in range(len(text)) if text[m] == "a"] + [[16, 23], [36, 40]]
+        self.assertEqual([text[a:b] for a, b in whole_words(text, spans)], ["a", "prendre", "pris"])
+        self.assertEqual(whole_words("court", [[0, 9]]), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -45,12 +45,26 @@ def forms_for(db, word):
     return out
 
 
+def whole_words(text, bold):
+    """The bold spans that start and end on a word's edge. wiktextract finds the words in bold by searching the
+    example for them, so a short one ("a" in "la gendarmerie a pris") marks every "a" of the sentence too."""
+    def edge(i):
+        return i <= 0 or i >= len(text) or not (text[i - 1].isalnum() and text[i].isalnum())
+    return [[a, b] for a, b in bold if 0 <= a < b <= len(text) and edge(a) and edge(b)]
+
+
+def shown_example(ex):
+    if not ex.get("bold"):
+        return ex
+    return {**ex, "bold": whole_words(ex.get("text", ""), ex["bold"])}
+
+
 def shown_sense(sense):
     glosses = sense.get("glosses") or [""]
     out = {"gloss": glosses[-1], "depth": len(glosses) - 1,
            "labels": label_list(sense.get("tags", ()), sense.get("topics", ()), sense.get("raw_tags", ()))}
     if sense.get("examples"):
-        out["examples"] = sense["examples"]
+        out["examples"] = [shown_example(ex) for ex in sense["examples"]]
     if sense.get("note"):
         out["note"] = sense["note"]
     return out
