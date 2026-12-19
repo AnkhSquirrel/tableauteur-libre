@@ -17,6 +17,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
+from fileserver import FileServer
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tableauteur_libre import handler  # noqa: E402
@@ -25,6 +27,8 @@ from tableauteur_libre.config import HISTORY_MAX, WEB_DIR, WORD_MAX  # noqa: E40
 from tableauteur_libre.counts import SearchCounts  # noqa: E402
 from tableauteur_libre.datadir import default_dir, open_dir  # noqa: E402
 from tableauteur_libre.history import History  # noqa: E402
+from tableauteur_libre.resources.catalog import File, Licence, Resource  # noqa: E402
+from tableauteur_libre.resources.jobs import Manager  # noqa: E402
 from tableauteur_libre.settings import Settings  # noqa: E402
 from tableauteur_libre.sources import SourceOrder  # noqa: E402
 
@@ -335,6 +339,71 @@ class Server(ServerCase):
         for method in ("PATCH", "DELETE"):
             self.assertEqual(self.ask("/nothing", method)[0].status, 404, method)
 
+
+
+class ResourceRoutes(ServerCase):
+    """GET, PUT, PATCH and DELETE /resources, GET /credits, on a made-up catalog served by a local server."""
+
+    def make_handler(self, folder):
+        self.files = FileServer()
+        self.addCleanup(self.files.close)
+        sha = self.files.add("/words.txt", b"un deux trois")
+        catalog = (Resource(
+            id="base", name="Base", description="Pour les tests.", panels=("base",), homepage="https://example.invalid/",
+            licence=Licence("Libre", "CC0-1.0", "https://example.invalid/l", "Rien."), attribution="Personne",
+            files=(File(self.files.url("/words.txt"), 13, sha256=sha),), built=100, minutes=(1, 1), depends=(),
+            version="1", changes="Aucun."),)
+
+        def build(ctx):
+            path = ctx.fetch(ctx.resource.files[0])
+            ctx.db.execute("CREATE TABLE words (word)")
+            ctx.insert("INSERT INTO words VALUES (?)", ((w,) for w in path.read_text().split()))
+
+        base = super().make_handler(folder)
+        self.manager = Manager(folder, base.settings, catalog=catalog, builders={"base": build}, log=lambda *a: None)
+        self.manager.start()
+        self.addCleanup(self.manager.stop)
+
+        class TestHandler(base):
+            resources = self.manager
+        return TestHandler
+
+    def error(self, path, method, status):
+        answer, body = self.ask(path, method)
+        self.assertEqual(answer.status, status, (path, body))
+        return json.loads(body)["error"]
+
+    def test_install_then_delete(self):
+        state = self.json("/resources")
+        self.assertEqual([r["id"] for r in state["resources"]], ["base"])
+        self.assertIsNone(state["resources"][0]["installed"])
+        self.assertIn("free", state)
+        self.assertEqual(self.json("/resources/estimate?id=base")["ids"], ["base"])
+        self.assertEqual(self.ask("/resources?id=base", "GET")[0].status, 200)  # a GET installs nothing
+        self.assertTrue(self.manager.wait_idle(1))
+        self.assertIsNone(self.json("/resources")["resources"][0]["job"])
+        self.json("/resources?id=base", "PUT")
+        self.assertTrue(self.manager.wait_idle(10))
+        installed = self.json("/resources")["resources"][0]["installed"]
+        self.assertEqual(installed["version"], "1")
+        credits = self.json("/credits")
+        self.assertEqual(credits["app"]["licence"], "AGPL-3.0-or-later")
+        self.assertTrue(credits["app"]["source"].startswith("https://"))
+        self.assertEqual(credits["resources"][0]["changes"], "Aucun.")
+        self.assertGreater(self.json("/sizes")["resources"]["base"], 0)
+        self.assertIsNone(self.json("/resources/base", "DELETE")["resources"][0]["installed"])
+        self.assertEqual(self.json("/credits")["resources"], [])
+
+    def test_refusals(self):
+        self.assertIn("inconnue", self.error("/resources?id=nope", "PUT", 400))
+        self.assertIn("inconnue", self.error("/resources/nope?action=cancel", "PATCH", 400))
+        self.assertIn("inconnue", self.error("/resources/base?action=dance", "PATCH", 400))
+        self.assertIn("reprendre", self.error("/resources/base?action=resume", "PATCH", 409))
+        self.assertIn("installée", self.error("/resources/base?action=check", "PATCH", 409))
+        for method in ("POST",):
+            self.assertNotEqual(self.ask("/resources?id=base", method)[0].status, 200)
+        self.assertEqual(self.ask("/resources/base/x", "DELETE")[0].status, 404)
+        self.assertEqual(self.files.requests, [])  # nothing above went to the network
 
 if __name__ == "__main__":
     unittest.main()

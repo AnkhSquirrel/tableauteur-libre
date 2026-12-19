@@ -14,6 +14,7 @@ from tableauteur_libre import __version__
 from tableauteur_libre.config import DEFAULT_ALLOWED_HOSTS, MIME_TYPES, PAGE_HEADERS, WEB_DIR, WORD_MAX
 from tableauteur_libre.disk import disk_size
 from tableauteur_libre.history import History
+from tableauteur_libre.resources.jobs import Refused, Unknown
 from tableauteur_libre.settings import Settings
 from tableauteur_libre.sources import NAME_MAX, SourceOrder, is_choice
 
@@ -30,6 +31,27 @@ def host_name(header):
         return ""
 
 
+def resource_id(path):
+    """"/resources/lexique" -> "lexique"; None for another path."""
+    prefix = "/resources/"
+    if path.startswith(prefix) and path != "/resources/estimate":
+        rid = urllib.parse.unquote(path[len(prefix):])
+        return rid if rid and "/" not in rid else None
+    return None
+
+
+def options_of(query):
+    """The `opt` of a query, "gutenberg.set=tous" -> {"gutenberg": {"set": "tous"}}. Malformed ones are left out:
+    the manager then uses the default."""
+    options = {}
+    for item in query.get("opt", []):
+        key, sep, value = item.partition("=")
+        rid, dot, name = key.partition(".")
+        if sep and dot and rid and name:
+            options.setdefault(rid, {})[name] = value
+    return options
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = f"TableauteurLibre/{__version__}"
     # Host names the page may be reached by (DNS-rebinding protection); None allows any.
@@ -39,6 +61,7 @@ class Handler(BaseHTTPRequestHandler):
     history = History()  # the words searched, for all browsers
     sources = SourceOrder()  # the order of preference of the panels' sources
     settings = Settings()  # the server's own settings
+    resources = None  # the resource manager (resources/jobs.py, Manager)
 
     def log_message(self, fmt, *args):  # keep the console quiet: the resource manager logs its own lines
         pass
@@ -75,10 +98,20 @@ class Handler(BaseHTTPRequestHandler):
             "/sources": lambda q: self.send_json(self.sources.all()),
             "/settings": lambda q: self.send_json(self.settings.all()),
             "/sizes": lambda q: self.send_sizes(),
+            "/resources": lambda q: self.manage(lambda m: m.snapshot()),
+            "/resources/estimate": lambda q: self.manage(lambda m: m.estimate(q.get("id", []), options_of(q))),
+            "/credits": lambda q: self.manage(lambda m: m.credits()),
         }
         if parts.path in routes:
             return routes[parts.path](query)
         return self.send_static(parts.path)
+
+    def do_PUT(self):
+        """PUT /resources?id=…&id=…&opt=<id>.<name>=<value> queues the installation of resources, with their
+        missing dependencies, after checking the free space (409 if short). The answer is that of GET /resources."""
+        return self.route({
+            "/resources": lambda q: self.manage(lambda m: (m.install(q.get("id", []), options_of(q)), m.snapshot())[1]),
+        })
 
     def do_PATCH(self):
         """PATCH /history?word=… is a search of the word: it goes first in the history, and counts one more
@@ -86,18 +119,51 @@ class Handler(BaseHTTPRequestHandler):
         PATCH /sources?panel=…&order=…&order=…&off=… chooses, for all browsers, the order of preference of a
         panel's sources (one `order` for each) and those never asked (`off`). The answer is that of GET /sources.
         PATCH /settings?name=…&value=0|1 changes a setting of the server. The answer is that of GET /settings.
+        PATCH /resources/<id>?action=cancel|retry|resume|update|check acts on one resource; `check` asks its site
+        whether a new version is out (the only request to the network besides a download). The answer is that of
+        GET /resources, with "check": the result of a check.
         """
-        return self.route({
+        parts = self.checked_url()
+        if parts is None:
+            return None
+        rid = resource_id(parts.path)
+        if rid is not None:
+            action = urllib.parse.parse_qs(parts.query).get("action", [""])[0]
+            return self.manage(lambda m: {**m.snapshot(), "check": m.action(rid, action)})
+        routes = {
             "/history": self.change_history,
             "/sources": self.set_sources,
             "/settings": self.set_setting,
-        })
+        }
+        if parts.path not in routes:
+            return self.send_text(404, "Introuvable")
+        return routes[parts.path](urllib.parse.parse_qs(parts.query))
 
     def do_DELETE(self):
-        """DELETE /history empties the history of all browsers (the counts stay)."""
-        return self.route({
-            "/history": lambda q: self.send_history(self.history.clear()),
-        })
+        """DELETE /history empties the history of all browsers (the counts stay). DELETE /resources/<id> deletes
+        an installed resource, or what a stopped installation had downloaded."""
+        parts = self.checked_url()
+        if parts is None:
+            return None
+        rid = resource_id(parts.path)
+        if rid is not None:
+            return self.manage(lambda m: (m.remove(rid), m.snapshot())[1])
+        if parts.path == "/history":
+            return self.send_history(self.history.clear())
+        return self.send_text(404, "Introuvable")
+
+    def manage(self, act):
+        """Answers with act(manager), as JSON; a refusal is a 409, an unknown resource or option a 400, both with
+        {"error": why}."""
+        if self.resources is None:
+            return self.send_json({"error": "Le gestionnaire de ressources n'est pas démarré."}, 503)
+        try:
+            value = act(self.resources)
+        except Unknown as err:
+            return self.send_json({"error": str(err)}, 400)
+        except Refused as err:
+            return self.send_json({"error": str(err)}, 409)
+        return self.send_json(value)
 
     # The history, the counts, the order of the sources, the settings.
 
@@ -144,9 +210,12 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json(self.settings.all())
 
     def send_sizes(self):
-        """Bytes on disk: "history" (what DELETE /history frees), "counts", and "total", the whole data folder."""
+        """Bytes on disk: "history" (what DELETE /history frees), "counts", "resources" (id -> its database),
+        "downloads" (kept, or under way), and "total", the whole data folder."""
+        sizes = self.resources.sizes() if self.resources else {"resources": {}, "downloads": 0}
         self.send_json({"history": self.history.size(),
                         "counts": disk_size(self.counts.path) if self.counts else 0,
+                        **sizes,
                         "total": disk_size(self.data)})
 
     # Files and answers.

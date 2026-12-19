@@ -34,12 +34,32 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   names), `settings.py` (`settings.json`: `keep_downloads`): one for all browsers, in the data folder,
   each written to a temporary file then renamed. Clearing the history leaves the counts.
 - `tableauteur_libre/disk.py`: `disk_size`, disk blocks like `du`.
+- `tableauteur_libre/resources/`: the resource manager.
+  - `catalog.py`: every resource (id, French name and description, panels, licence, attribution, files with
+    size and checksum, dependencies, estimates, options, changes made). Change it with `docs/RESOURCES.md`.
+  - `download.py`: the only code that goes on the network. Streams to `.part`, resumes with Range/If-Range,
+    retries with backoff, checks size then checksum, cancels on an Event, waits `interval` per host, sends
+    `USER_AGENT`; `head()` for update checks.
+  - `build.py`: what builds share. A builder `build(ctx)` asks for its files (`ctx.fetch`), writes into
+    `ctx.db` in batches (`ctx.insert`), reports progress; the database is built as `<id>.sqlite3.tmp`, gets a
+    `meta` table, then replaces the old one; downloads are deleted unless `keep_downloads`. `open_ro` for lookups.
+  - `jobs.py`: `Manager`, one worker thread, the queue in catalog order (Lexique first), `resources/state.json`
+    (a job running at a restart becomes `interrupted`), free-space check, cancel, retry, resume, update, check,
+    remove, sizes, credits. Installed = `<id>.sqlite3` exists; its version and options come from `meta`.
+  - `builders.py`: id -> build function.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
-  extensions 404), gzip; `GET /history`, `/counts`, `/sources`, `/settings`, `/sizes`; `PATCH /history?word=…`
-  (a search: first in the history and one more in the counts; `&verb=0|1` gives its colour),
-  `PATCH /sources?panel=…&order=…&off=…`, `PATCH /settings?name=…&value=0|1`; `DELETE /history`.
+  extensions 404), gzip; `GET /history`, `/counts`, `/sources`, `/settings`, `/sizes`, `/resources`,
+  `/resources/estimate?id=…&opt=…`, `/credits`; `PATCH /history?word=…` (a search: first in the history and one
+  more in the counts; `&verb=0|1` gives its colour), `PATCH /sources?panel=…&order=…&off=…`,
+  `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
+  `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
+  `{"error": …}` (409, or 400 for an unknown resource or option).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
+- `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
+  or change a file's version. `tests/test_download.py` (resume, If-Range, checksum, size, backoff, cancel,
+  interval, HEAD) and `tests/test_jobs.py` (dependencies, options, failed build keeps the old database,
+  restart -> interrupted, cancel, delete, free space, update check) use it.
 
 ## Constraints
 

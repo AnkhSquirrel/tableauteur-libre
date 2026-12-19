@@ -27,6 +27,7 @@ from tableauteur_libre.counts import SearchCounts
 from tableauteur_libre.datadir import open_dir
 from tableauteur_libre.handler import Handler
 from tableauteur_libre.history import History
+from tableauteur_libre.resources.jobs import Manager
 from tableauteur_libre.settings import Settings
 from tableauteur_libre.sources import SourceOrder
 
@@ -113,6 +114,8 @@ def main(argv=None):
     Handler.history = History(data)
     Handler.sources = SourceOrder(data)
     Handler.settings = Settings(data)
+    Handler.resources = Manager(data, Handler.settings)
+    Handler.resources.start()
     httpd = bind(args.host, args.port)
     port = httpd.server_address[1]
 
