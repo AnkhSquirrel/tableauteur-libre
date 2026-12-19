@@ -1,0 +1,109 @@
+/* The windows of the settings menu (Ressources, Crédits: popovers), the resource manager in them (resources.js),
+   the progress bars and the header's badge (progress.js), the credits (credits.js), and the home page's card. */
+.window-box { position: fixed; inset: 0; margin: auto; width: min(860px, calc(100vw - 20px));
+              max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line); border-radius: 10px;
+              background: var(--panel); color: var(--ink); box-shadow: 0 8px 30px var(--shadow); font-size: 14px; }
+.window-box:popover-open { display: flex; flex-direction: column; }
+.window-box::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.window-box [hidden] { display: none; }
+.window-head { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 12px;
+               padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.window-title { margin: 0; font-size: 17px; }
+.window-sub { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.window-close { grid-column: 2; grid-row: 1 / span 2; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
+                background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.window-close:hover { color: var(--ink); border-color: var(--muted); }
+.window-box :is(button, a, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.window-box a { color: var(--accent); }
+.err { color: var(--err); }
+
+/* Buttons of the windows and of the home card. */
+.rm-foot button, .rm-action, .rm-home button, .cr-open {
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink);
+  font: inherit; font-size: 13px; cursor: pointer; }
+:is(.rm-foot button, .rm-action, .rm-home button, .cr-open):hover:not(:disabled) { border-color: var(--muted); }
+:is(.rm-foot, .rm-home, .rm-state) .rm-primary { border-color: var(--accent); background: var(--accent); color: var(--panel); }
+.rm-danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+:is(.rm-foot, .rm-state) button:disabled { opacity: .45; cursor: default; }
+
+/* A progress bar: a track and its fill (--w); without a value, a stripe moves along. */
+.bar { position: relative; display: inline-block; flex: 1 1 120px; min-width: 80px; height: 8px; overflow: hidden;
+       border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); vertical-align: middle; }
+.bar > span { position: absolute; inset: 0 auto 0 0; width: var(--w, 0); border-radius: 4px; background: var(--bar);
+              transition: width .4s; }
+.bar-unknown > span { width: 30%; animation: bar-move 1.4s ease-in-out infinite; }
+@keyframes bar-move { from { left: -30%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } .bar-unknown > span { animation: none; } }
+
+/* The header's badge while resources are installed: the overall bar and its percentage. */
+#job-badge { flex: none; display: flex; align-items: center; gap: 6px; width: 150px; margin-left: auto; padding: 5px 8px;
+             border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted);
+             font: inherit; font-size: 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+#job-badge[hidden] { display: none; }
+#job-badge:hover { color: var(--ink); border-color: var(--muted); }
+
+/* The manager: the list scrolls between the head and the foot. */
+.rm-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 16px; }
+.rm-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px;
+           border-top: 1px solid var(--line); }
+.rm-foot:empty { display: none; }
+.rm-total { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.rm-overall { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+.rm-group { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.rm-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.rm-item + .rm-item { margin-top: 8px; }
+.rm-head-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rm-name { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rm-name input { margin: 0; accent-color: var(--accent); }
+.rm-name input:disabled + b { color: var(--ink); }
+.rm-badge { padding: 1px 7px; border: 1px solid var(--accent); border-radius: 999px; font-size: 11.5px; color: var(--accent); }
+.rm-base { border-color: var(--muted); color: var(--muted); }
+.rm-desc { margin: 6px 0 0; line-height: 1.45; }
+.rm-meta { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.rm-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.rm-options { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.rm-option { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.rm-option :is(select, input) { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px;
+                                background: var(--panel); color: var(--ink); font: inherit; }
+.rm-option input { width: 7em; }
+.rm-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 13px; }
+.rm-state:empty { display: none; }
+.rm-status { font-weight: 600; }
+.rm-error, .rm-message.err { color: var(--err); }
+.rm-step, .rm-installed { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rm-message { flex-basis: 100%; color: var(--muted); }
+.rm-state:has(.rm-error) .rm-message { color: var(--err); }
+.rm-said { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); color: var(--ink); }
+.rm-keep { display: block; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+
+/* The confirmation: the resources with their licences, then the facts. */
+.rm-confirm h3 { margin: 14px 0 8px; font-size: 15px; }
+.rm-plan { margin: 0; padding-left: 18px; line-height: 1.5; }
+.rm-plan li + li { margin-top: 4px; }
+.rm-licence { color: var(--muted); font-size: 13px; }
+.rm-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0 0; }
+.rm-facts dt { color: var(--muted); }
+.rm-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* The home page's card: what each resource is for, the two buttons; or the jobs under way. */
+.rm-home .bar { display: block; margin: 4px 0 10px; }
+.rm-intro-list { margin: 10px 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.rm-intro-list li + li { margin-top: 8px; }
+.rm-intro-list .rm-badge { margin-left: 8px; }
+.rm-intro-list .rm-desc { display: block; margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.rm-home-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.rm-home-buttons button { padding: 8px 16px; font-size: 14px; }
+.rm-small { font-size: 12.5px; }
+
+/* The credits. */
+.cr-target { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 16px; line-height: 1.5; }
+.cr-body h3 { margin: 16px 0 6px; font-size: 15px; }
+.cr-app p, .cr-note, .cr-empty { margin: 4px 0; }
+.cr-note { color: var(--muted); font-size: 13px; }
+.cr-resource { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.cr-resource + .cr-resource { margin-top: 8px; }
+.cr-resource h4 { margin: 0 0 4px; font-size: 14px; }
+.cr-resource dl { margin: 0; }
+.cr-line { display: grid; grid-template-columns: 9em 1fr; gap: 10px; font-size: 13px; }
+.cr-line dt { color: var(--muted); }
+.cr-line dd { margin: 0; }

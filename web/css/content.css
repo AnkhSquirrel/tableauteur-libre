@@ -1,0 +1,9 @@
+/* What the panels draw from the server's answers: text in the panel's colours, links in the accent. Each panel's
+   sources add their own rules below, prefixed by the panel. */
+.panel-content { font-size: 14.5px; line-height: 1.5; }
+.panel-content h3 { margin: 14px 0 4px; font-size: 15px; }
+.panel-content h3:first-child { margin-top: 0; }
+.panel-content ol, .panel-content ul { margin: 4px 0; padding-left: 22px; }
+.panel-content a { color: var(--accent); }
+.panel-content a:focus-visible, .panel-content button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.panel-content .quote { font-family: var(--serif); }

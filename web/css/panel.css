@@ -1,0 +1,110 @@
+/* Panels: header, body drawn by the page (content.css), footer with the credit, messages, folded strip. */
+.panel { display: flex; flex-direction: column; min-height: 0; background: var(--panel);
+         border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.panel-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+              border-bottom: 1px solid var(--line); white-space: nowrap; }
+.panel-title { margin: 0; font-size: 16px; font-weight: 600; flex: none; }
+.panel-site { font-size: 13px; color: var(--muted); flex-shrink: 3; }
+/* Only a long title (Exemples · Subjonctif plus-que-parfait) gives way to the buttons. */
+.panel[data-id="ex"] .panel-title { flex-shrink: 1; }
+.open[hidden] { display: none; }
+.panel-title, .panel-site { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The note only has the room left by the others: it is the first cut short. */
+.panel-note { flex: 1 1 0; min-width: 0; text-align: right; font-size: 12px; color: var(--muted);
+              overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: none; }
+.seg button { font: inherit; font-size: 12px; border: 0; background: none; padding: 3px 8px;
+              color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+/* The same word in the panel's next source. The margin: the header keeps its height when it shows. */
+.next-source { flex: none; margin: -2px 0; font: inherit; font-size: 12px; padding: 3px 8px; border: 1px solid var(--line);
+               border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.next-source:hover { color: var(--ink); border-color: var(--muted); }
+.next-source:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.open { flex: none; font-size: 14px; color: var(--muted); text-decoration: none; padding: 0 4px; }
+.open:hover { color: var(--ink); }
+/* The body scrolls; a message (loading, missing resource, unknown word) is centred in it. */
+.panel-body { position: relative; flex: 1; min-height: 0; overflow: auto; background: var(--panel); }
+.panel-content { padding: 10px 14px 14px; }
+.panel-content[hidden] { display: none; }
+.panel-msg { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             gap: 10px; padding: 24px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.panel-msg p { margin: 0; max-width: 40ch; }
+.panel-msg[hidden] { display: none; }
+.panel-msg.err { color: var(--err); }
+.panel-msg .panel-sub { font-size: 13px; }
+/* "Installer Wiktionnaire": opens the resource manager on the resource the panel lacks. */
+.panel-install { padding: 6px 14px; border: 1px solid var(--accent); border-radius: 6px; background: none;
+                 color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+.panel-install:hover { background: var(--accent); color: var(--panel); }
+.panel-install:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The close spellings of an unknown word, each a button that searches it. */
+.close-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.close-word { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: none;
+              color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.close-word:hover { border-color: var(--accent); color: var(--accent); }
+.close-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The credit of the source shown: its name and its licence, linked. */
+.panel-foot { flex: none; padding: 5px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel-foot[hidden] { display: none; }
+.panel-foot a { color: inherit; }
+.panel-foot a:hover { color: var(--ink); }
+
+/* Shortcuts zone above the page (tenses in Conjugaison): sized to its content,
+   at most 30 % of the panel. One block per mode, compound tenses under simple ones. */
+.panel-toc { flex: 0 0 auto; max-height: 30%; overflow: auto; display: flex; flex-wrap: wrap;
+             align-content: flex-start; gap: 4px 6px; padding: 5px 6px 6px;
+             border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.35;
+             container-type: inline-size; }
+.panel-toc[hidden] { display: none; }
+.toc-block { --c: var(--muted); min-width: 0; border-left: 3px solid var(--c); padding-left: 3px; }
+.toc-block:first-child { flex-basis: 100%; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 1px; }
+.toc-head .seg { margin-left: auto; }
+.toc-mode { font-size: 11.5px; font-weight: 700; color: color-mix(in srgb, var(--c) 55%, var(--deep)); }
+/* Mode colour from the provider (--c): simple tenses in a mid shade, compound ones lighter. */
+.toc-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, max-content)); gap: 2px; }
+.toc-cell { position: relative; display: flex; min-width: 0; }
+.toc-grid .tense { flex: 1; min-width: 0; font: inherit; text-align: left; border: 0; padding: 1px 5px; border-radius: 4px;
+                   background: color-mix(in srgb, var(--c) 35%, var(--panel)); color: var(--ink); cursor: pointer; }
+.toc-grid .tense.compound { background: color-mix(in srgb, var(--c) 15%, var(--panel)); }
+.toc-grid .tense:hover { background: color-mix(in srgb, var(--c) 55%, var(--panel)); }
+.toc-grid .tense[aria-current="true"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--deep)); }
+/* Narrow panels: smaller text so Indicatif's four columns still fit on one line each. */
+@container (max-width: 440px) {
+  .toc-grid { gap: 1px; }
+  .toc-grid .tense { font-size: 12px; padding: 1px 2px; }
+}
+
+/* Line above Définition for a word that is also a verb's form: the verbs, each a button that searches it. */
+.homo-note { --c: var(--verb); flex: none; display: flex; flex-wrap: wrap; align-items: center;
+             gap: 4px 8px; padding: 7px 10px; border: 1px solid var(--line); border-left: 4px solid var(--c);
+             border-radius: 10px; background: var(--panel); font-size: 13px; line-height: 1.4; }
+.homo-note[hidden] { display: none; }
+.homo-verb { padding: 1px 9px; border: 1px solid var(--c); border-radius: 999px; background: none;
+             color: var(--c); font: inherit; cursor: pointer; }
+.homo-verb:hover { background: var(--c); color: var(--panel); }
+.homo-verb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Stacked columns: the lines on the word typed over the definition, itself over the words around it (bottom
+   ~45 %), synonyms over their usage (bottom ~37 %), conjugation over the examples. A folded panel there is a
+   horizontal strip. */
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; container-type: size; }
+.col > .panel { flex: 63 1 0; }
+.col > .panel[data-id="usage"] { flex: 37 1 0; }
+.col > .panel[data-id="def"] { flex: 55 1 0; }
+.col > .panel[data-id="around"] { flex: 45 1 0; }
+.col > .panel[data-id="conj"] { flex: 55 1 0; }
+.col > .panel[data-id="ex"] { flex: 45 1 0; min-height: 140px; }
+.col > .panel.collapsed { flex: 0 0 auto; }
+
+/* A panel with nothing to show folds into a thin strip (click to unfold). */
+.strip { display: none; }
+.panel.collapsed > :not(.strip) { display: none; }
+.panel.collapsed > .strip { display: flex; flex: 1; align-items: center; justify-content: flex-start; gap: 8px;
+  writing-mode: vertical-rl; padding: 12px 0; border: 0; background: none; font: inherit; font-size: 13px;
+  color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden; }
+.panel.collapsed > .strip:hover { color: var(--ink); background: color-mix(in srgb, var(--bg) 50%, var(--panel)); }
+.strip b { font-weight: 600; color: var(--ink); }
+.col > .panel.collapsed > .strip { writing-mode: horizontal-tb; padding: 10px 12px; }

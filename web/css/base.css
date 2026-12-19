@@ -1,0 +1,125 @@
+/* Page frame: colours, header with the search box, the grid of panels. */
+:root, [data-theme="light"] {  /* the other themes are in themes.css */
+  color-scheme: light;
+  --bg: #f3f2ee; --panel: #fff; --ink: #1d1d1b; --muted: #6d6b65;  /* --panel: also the text on a filled colour */
+  --line: #dddad2; --accent: #2e5b4f; --err: #9a2f2f;
+  --verb: #d01c7d;  /* verbs, in the history */
+  --poor: #c62828;  /* poor words */
+  --deep: #000;  /* mixed with a colour to make it stand out from the panel */
+  --shadow: rgba(0, 0, 0, .14);  /* under the menus, bubbles and windows */
+  --bar: var(--accent);  /* the bars of the rankings and of the progress */
+}
+:root {
+  --other: var(--ink);  /* words that are not verbs, in the history */
+  --font: Arial, Helvetica, "Liberation Sans", "Nimbus Sans", sans-serif;
+  --serif: Georgia, "Times New Roman", "Liberation Serif", serif;  /* quotations and examples */
+  font-family: var(--font);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+
+header { display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+         background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-decoration: none; }
+.brand:hover { color: var(--ink); }
+.brand-icon { display: none; }  /* replaces the name on narrow screens (responsive.css) */
+form { display: flex; gap: 8px; flex: 0 1 auto; min-width: 0; }
+/* About 30 characters, plus the side paddings and border. */
+#q { flex: 0 1 auto; width: calc(30ch + 26px); min-width: 0; font: inherit; font-size: 18px; padding: 7px 12px;
+     border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+#q:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+form button { display: flex; flex: none; align-items: center; padding: 7px 12px; border: 0; border-radius: 8px;
+              background: var(--accent); color: var(--panel); cursor: pointer; }
+/* Words suggested under the search box (suggest.js). */
+#search { position: relative; }
+.suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; min-width: 220px;
+           max-height: 60vh; overflow: auto; margin: 0; padding: 5px; list-style: none;
+           border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+           box-shadow: 0 4px 16px var(--shadow); }
+.suggest li { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
+.suggest li:hover, .suggest li[aria-selected="true"] { background: var(--bg); }
+.suggest li[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.suggest-known { margin-left: auto; white-space: nowrap; font-size: 12px; color: var(--muted); }
+/* The history, after the button that sorts it (history.js). */
+.history-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+/* Searched words on one row, newest or most searched first: the last ones are cut off on the right. */
+.history { flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: nowrap; overflow: hidden;
+           padding: 7px 0; margin: -7px 0;  /* room for the badges, which stick out of the words */
+           mask-image: linear-gradient(to right, #000 90%, transparent);
+           -webkit-mask-image: linear-gradient(to right, #000 90%, transparent); }
+.hist-word { position: relative; flex: none; font: inherit; font-size: 13px; padding: 3px 10px; white-space: nowrap;
+             border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+             color: var(--word, var(--muted)); cursor: pointer; }
+/* --word: the colour of the kind of word, not set while it is not known. */
+.hist-verb { --word: var(--verb); }
+.hist-other { --word: var(--other); }
+.hist-word:hover { color: var(--word, var(--ink)); border-color: var(--word, var(--accent)); }
+.hist-word[aria-current] { color: var(--word, var(--muted)); border-color: var(--word, var(--muted)); font-weight: 600; }
+
+/* Number of searches of a word of the history: a long one grows to the left. */
+.count-badge { position: absolute; bottom: -6px; right: -4px; min-width: 14px; height: 14px; padding: 0 4px;
+               border-radius: 7px; background: var(--line); color: var(--ink); box-shadow: 0 0 0 1.5px var(--panel);
+               font: 600 10px/14px var(--font); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Settings: a gear at the right end, and its menu (a popover, positioned by settings.js). Before it, while
+   resources are being installed, the progress badge (resources.css). */
+#settings, #history-order { flex: none; display: flex; padding: 6px; border: 0; border-radius: 8px;
+                            background: none; color: var(--muted); cursor: pointer; }
+#settings { margin-left: auto; }
+#job-badge:not([hidden]) + #settings { margin-left: -6px; }
+#settings:hover, #settings:has(+ :popover-open), #history-order:hover { background: var(--bg); color: var(--ink); }
+#settings-menu { position: fixed; inset: auto; margin: 0; width: 270px; padding: 5px;
+                 border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+                 box-shadow: 0 4px 16px var(--shadow); font-size: 14px; }
+#settings-menu button { display: flex; width: 100%; padding: 8px 10px; border: 0; border-radius: 5px;
+                        background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#settings-menu button:hover { background: var(--bg); }
+#settings-menu button[aria-disabled] { opacity: .5; cursor: default; }
+#settings:focus-visible, #history-order:focus-visible,
+#settings-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+#settings-menu label { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
+#settings-menu label:hover { background: var(--bg); }
+#settings-menu input { flex: none; margin: 0; accent-color: var(--accent); cursor: inherit; }
+/* Thème, Sources, Stockage: a button, and its drop-down list (a popover inside the menu's, placed by
+   settings.js). The browser closes the list on Escape or a click elsewhere, and leaves the menu open.
+   Ressources, Crédits: a button that opens a window (resources.css). */
+#settings-menu .drop, #settings-menu .window { align-items: center; border: 1px solid var(--line); }
+#settings-menu .drop ~ :is(.drop, .window), #settings-menu .window ~ :is(.drop, .window) { margin-top: 5px; }
+.window::after { content: "›"; margin-left: auto; color: var(--muted); }
+.drop::after { content: ""; flex: none; width: 6px; height: 6px; margin: -3px 2px 0 auto;
+               border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.drop-list { position: fixed; inset: auto; margin: 0; padding: 5px; overflow: auto;
+             border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+             box-shadow: 0 4px 16px var(--shadow); }
+/* The theme: the button shows the current one; in the list (theme-menu.js), light themes on the left, dark
+   ones on the right. A swatch has its own theme's colours (data-theme). */
+#theme-name { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+#theme-button::after { margin-left: 10px; }
+#theme-list:popover-open { display: grid; grid-template-columns: 1fr 1fr; }
+#theme-list label { padding: 5px 6px; gap: 6px; }
+#theme-list label .swatch { margin-left: auto; }
+.theme-group, .source-title { padding: 3px 6px; font-size: 12.5px; color: var(--muted); }
+/* The sources of a panel, by preference (source-menu.js): a box to use it or not, arrows to move it. */
+.source-group + .source-group { margin-top: 6px; }
+.source-group ol { margin: 2px 0 0; padding: 0; list-style: none; }
+.source-group li { display: flex; align-items: center; }
+#settings-menu .source-group label { flex: 1; min-width: 0; padding: 5px 6px; }
+.source-off label { color: var(--muted); }
+#settings-menu .source-group button { width: auto; padding: 5px 9px; }
+#settings-menu .source-group button:disabled { opacity: .3; background: none; cursor: default; }
+.swatch { flex: none; width: 16px; height: 16px; border: 4px solid var(--panel); border-radius: 50%;
+          background: var(--accent); box-shadow: 0 0 0 1px var(--line); }
+#settings-menu .size { margin-left: auto; padding-left: 10px; white-space: nowrap; color: var(--muted); }
+/* Stockage: one line per resource, then the history (a button), the counts, the choice to keep downloads. */
+#settings-menu .size-row { display: flex; margin: 0; padding: 6px 10px; border: 0; font-size: 14px; color: var(--ink); }
+#storage-list #counts-line { display: flex; margin: 0; padding: 8px 10px; border: 0; font-size: 14px; color: var(--ink); }
+#storage-resources { padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.source-none { margin: 0; padding: 6px 10px; font-size: 13px; color: var(--muted); }
+#settings-menu p { margin: 5px 0 0; padding: 7px 10px 4px; border-top: 1px solid var(--line);
+                   font-size: 12.5px; color: var(--muted); }
+#settings-total { display: flex; }
+#settings-menu p:empty { margin: 0; padding: 0; border: 0; }  /* still rendered, so its messages are read out */
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--cols, repeat(3, minmax(0, 1fr)));
+       gap: 10px; padding: 10px; }

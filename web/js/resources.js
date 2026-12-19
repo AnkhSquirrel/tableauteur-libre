@@ -1,0 +1,445 @@
+// The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
+// resource grouped by the panel it feeds, each with a box to tick, what it is for, its licence, its sizes and
+// options; what is installed, with its actions; the jobs under way, with their progress. Installing is a choice
+// (ticked boxes, or the recommended set: "Installation automatique"), then one confirmation that shows the
+// licences, the sizes, the free space and the time; then it runs alone on the server.
+import { estimate, install, removeResource, resourceAction } from "./api.js";
+import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
+import { formatSize } from "./util/text.js";
+import { button, el } from "./util/ui.js";
+
+const RUNNING = ["downloading", "building"];
+const STATUS = {
+  queued: "En attente",
+  downloading: "Téléchargement",
+  building: "Construction",
+  error: "Erreur",
+  cancelled: "Annulée",
+  interrupted: "Interrompue",
+};
+
+let box = null;
+let view = "list";  // or "confirm"
+let selected = new Set();  // ids ticked, to install
+const chosen = {};  // id -> { option: value }, as the page shows them
+let plan = null;  // the server's estimate for the selection: { ids, download, built, disk, minutes, free, enough }
+let planAsked = 0;
+let message = "";
+let shape = "";  // what the list shows, but the progress: a new shape redraws it all, else only the states
+
+const minutes = n => n < 90 ? `${n}\u00a0min` : `${(n / 60).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0h`;
+const link = (text, href, title = "") => {
+  const a = el("a", "", text);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  if (title) a.title = title;
+  return a;
+};
+const byId = id => resources().resources.find(r => r.id === id);
+const busyJob = r => r.job && (r.job.status === "queued" || RUNNING.includes(r.job.status));
+
+// The options of `r` as chosen here: those installed, else the defaults, changed by the page.
+function optionsOf(r) {
+  const base = r.installed ? r.installed.options : Object.fromEntries(r.options.map(o => [o.name, o.default]));
+  return { ...base, ...(chosen[r.id] || {}) };
+}
+
+// Whether `r`, installed, is to be built again with other options.
+const optionsChanged = r => r.installed && r.options.some(o => String(optionsOf(r)[o.name]) !== String(r.installed.options[o.name]));
+
+// The ids to install: those ticked and their dependencies not installed.
+function selection() {
+  const ids = new Set();
+  for (const id of selected) {
+    const r = byId(id);
+    if (!r || busyJob(r)) continue;
+    if (r.installed && !optionsChanged(r)) continue;
+    ids.add(id);
+    for (const dep of r.depends) if (!byId(dep)?.installed) ids.add(dep);
+  }
+  return resources().resources.map(r => r.id).filter(id => ids.has(id));
+}
+
+const optionQuery = ids => Object.fromEntries(ids.filter(id => byId(id).options.length).map(id => [id, optionsOf(byId(id))]));
+
+async function askPlan() {
+  const ids = selection();
+  const n = ++planAsked;
+  if (!ids.length) {
+    plan = null;
+    drawFoot();
+    return;
+  }
+  try {
+    const answer = await estimate(ids, optionQuery(ids));
+    if (n === planAsked) plan = answer;
+  } catch (err) {
+    if (n === planAsked) plan = { error: err.message };
+  }
+  if (n === planAsked) drawFoot();
+}
+
+// --- the list ------------------------------------------------------------------------------------------------
+
+function badge(text, cls = "") {
+  return el("span", `rm-badge ${cls}`.trim(), text);
+}
+
+function optionControls(r) {
+  const opts = optionsOf(r);
+  const wrap = el("div", "rm-options");
+  for (const o of r.options) {
+    const label = el("label", "rm-option");
+    label.append(el("span", "", o.label));
+    let input;
+    if (o.choices.length) {
+      input = el("select");
+      for (const c of o.choices) {
+        const option = el("option", "", c.label);
+        option.value = c.value;
+        option.selected = String(opts[o.name]) === c.value;
+        input.append(option);
+      }
+    } else {
+      input = el("input");
+      input.type = "number";
+      input.min = String(o.minimum);
+      input.step = "1";
+      input.value = String(opts[o.name]);
+    }
+    input.disabled = busyJob(r);
+    input.addEventListener("change", () => {
+      const value = o.choices.length ? input.value : Math.max(o.minimum, parseInt(input.value, 10) || 0);
+      chosen[r.id] = { ...(chosen[r.id] || {}), [o.name]: value };
+      if (!r.installed || optionsChanged(r)) selected.add(r.id);
+      drawList();
+      askPlan();
+    });
+    if (o.help) label.title = o.help;
+    label.append(input);
+    wrap.append(label);
+  }
+  return wrap;
+}
+
+function action(text, act, cls = "") {
+  return button(`rm-action ${cls}`.trim(), text, async () => {
+    try {
+      await act();
+    } catch (err) {
+      message = err.message;
+    }
+    drawList();
+  });
+}
+
+const act = (id, name) => async () => {
+  const answer = await resourceAction(id, name);
+  if (answer.check) message = `${byId(id).name} : ${answer.check.message}`;
+  takeSnapshot(answer);
+};
+
+async function remove(r) {
+  const size = r.installed ? ` (${formatSize(r.installed.size)})` : "";
+  if (!confirm(`Supprimer ${r.name}${size} ? Il faudra la télécharger de nouveau pour s'en servir.`)) return;
+  takeSnapshot(await removeResource(r.id));
+  selected.delete(r.id);
+}
+
+// The line under a resource: its job and its progress, or what is installed; with the actions that apply.
+function stateLine(r) {
+  const line = el("div", "rm-state");
+  const job = r.job;
+  if (job) {
+    const parts = [el("span", `rm-status rm-${job.status}`, STATUS[job.status] || job.status)];
+    if (RUNNING.includes(job.status)) {
+      const detail = job.detail && job.detail.total ? ` · ${formatSize(job.detail.done)} / ${formatSize(job.detail.total)}` : "";
+      parts.push(bar(job.fraction, `${r.name} : progression`),
+        el("span", "rm-step", `${job.step || ""}${detail} · ${Math.round((job.fraction || 0) * 100)}\u202f%`));
+    }
+    if (job.message) parts.push(el("span", "rm-message", job.message));
+    if (job.status === "queued" || RUNNING.includes(job.status)) {
+      parts.push(action("Annuler", act(r.id, "cancel")));
+    } else {
+      parts.push(action(job.status === "error" ? "Réessayer" : "Reprendre", act(r.id, job.status === "error" ? "retry" : "resume")),
+        action("Abandonner", act(r.id, "cancel")));
+    }
+    line.append(...parts);
+    return line;
+  }
+  if (r.installed) {
+    const date = r.installed.built ? new Date(r.installed.built).toLocaleDateString("fr-FR") : "";
+    line.append(el("span", "rm-installed", `Installée${r.installed.version ? ` (${r.installed.version})` : ""} le ${date} · ${formatSize(r.installed.size)}`));
+    if (r.check) line.append(el("span", "rm-message", r.check.message));
+    line.append(action("Vérifier les mises à jour", act(r.id, "check")));
+    if (r.check?.available) line.append(action("Mettre à jour", act(r.id, "update"), "rm-primary"));
+    line.append(action("Supprimer", () => remove(r), "rm-danger"));
+  }
+  return line;
+}
+
+function item(r, panels) {
+  const row = el("div", "rm-item");
+  row.dataset.id = r.id;
+  const tick = el("input");
+  tick.type = "checkbox";
+  // A dependency of a resource ticked: ticked too, and it stays so while that one is.
+  const needed = !r.installed && selection().some(id => id !== r.id && byId(id).depends.includes(r.id));
+  tick.checked = Boolean(r.installed) || selected.has(r.id) || needed || busyJob(r);
+  if (r.installed) tick.title = "Installée";
+  tick.disabled = Boolean(r.installed) || busyJob(r) || needed;
+  tick.addEventListener("change", () => {
+    if (tick.checked) selected.add(r.id); else selected.delete(r.id);
+    drawList();
+    askPlan();
+  });
+  const label = el("label", "rm-name");
+  label.append(tick, el("b", "", r.name));
+  const head = el("div", "rm-head-line");
+  head.append(label);
+  if (r.recommended) head.append(badge("recommandée"));
+  if (!r.depends.length) head.append(badge("indispensable", "rm-base"));
+  if (needed) head.append(badge("ajoutée : les ressources cochées en ont besoin"));
+  const e = r.estimate;
+  const others = r.panels.slice(1).map(k => panels[k]);
+  const meta = el("p", "rm-meta");
+  meta.append("Licence : ", link(r.licence.name, r.licence.url, r.licence.summary),
+    ` · ${formatSize(e.download)} à télécharger · ${formatSize(e.built)} sur le disque · ~${minutes(e.minutes[0])}`
+    + ` (Raspberry Pi : ~${minutes(e.minutes[1])})`, others.length ? ` · Sert aussi à : ${others.join(", ")}` : "",
+    " · ", link("site", r.homepage));
+  row.append(head, el("p", "rm-desc", r.description), meta);
+  if (r.note) row.append(el("p", "rm-note", r.note));
+  if (r.options.length) row.append(optionControls(r));
+  row.append(stateLine(r));
+  return row;
+}
+
+// What the selection costs, and the buttons.
+function drawFoot() {
+  const foot = box?.querySelector(".rm-foot");
+  if (!foot) return;
+  const ids = selection();
+  const text = el("p", "rm-total");
+  if (!ids.length) {
+    text.textContent = "Cochez les ressources à installer, ou choisissez l'installation automatique.";
+  } else if (!plan) {
+    text.textContent = "…";
+  } else if (plan.error) {
+    text.textContent = plan.error;
+  } else {
+    text.textContent = `${ids.length} ressource${ids.length > 1 ? "s" : ""} : ${formatSize(plan.download)} à télécharger,`
+      + ` ${formatSize(plan.disk)} d'espace disque nécessaire${plan.free !== null ? ` (${formatSize(plan.free)} libres)` : ""}.`;
+    if (!plan.enough) text.classList.add("err");
+  }
+  const go = button("rm-primary", "Installer la sélection…", () => confirmView(ids));
+  go.disabled = !ids.length || !plan || Boolean(plan.error);
+  foot.replaceChildren(text, button("", "Installation automatique…", startAuto), go);
+}
+
+function drawList() {
+  if (!box || !resources()) return;
+  const s = resources();
+  shape = shapeOf(s);
+  const list = el("div", "rm-list");
+  if (s.busy) {
+    const all = el("div", "rm-overall");
+    all.append(el("span", "", "Progression d'ensemble"), bar(s.overall, "Progression d'ensemble"),
+      el("span", "", `${Math.round((s.overall || 0) * 100)}\u202f%`));
+    list.append(all);
+  }
+  if (message) list.append(el("p", "rm-message rm-said", message));
+  const groups = new Map(Object.keys(s.panels).map(k => [k, []]));
+  for (const r of s.resources) groups.get(r.panels[0])?.push(r);
+  for (const [key, items] of groups) {
+    if (!items.length) continue;
+    list.append(el("h3", "rm-group", s.panels[key]), ...items.map(r => item(r, s.panels)));
+  }
+  const keep = el("label", "rm-keep");
+  keep.title = "Les réglages de Stockage permettent de changer ce choix.";
+  keep.append(`Les fichiers téléchargés sont ${s.keep_downloads ? "gardés" : "effacés"} après la construction de chaque ressource.`);
+  list.append(keep);
+  const scroll = box.querySelector(".rm-body");
+  const top = scroll.scrollTop;
+  scroll.replaceChildren(list);
+  scroll.scrollTop = top;
+  drawFoot();
+}
+
+// Only the progress: the lines under the resources, and the overall bar. A list redrawn every second would lose
+// the focus and the open lists of options.
+function drawStates() {
+  const s = resources();
+  for (const r of s.resources) {
+    const row = box.querySelector(`.rm-item[data-id="${r.id}"] .rm-state`);
+    if (row) row.replaceWith(stateLine(r));
+  }
+  const all = box.querySelector(".rm-overall");
+  if (all) all.replaceChildren(el("span", "", "Progression d'ensemble"), bar(s.overall, "Progression d'ensemble"),
+    el("span", "", `${Math.round((s.overall || 0) * 100)}\u202f%`));
+}
+
+const shapeOf = s => JSON.stringify([s.busy, s.keep_downloads, s.resources.map(r =>
+  [r.id, r.installed && [r.installed.version, r.installed.built], r.job?.status, r.job?.message, r.check?.checked])]);
+
+// --- the confirmation --------------------------------------------------------------------------------------
+
+async function confirmView(ids) {
+  view = "confirm";
+  const body = box.querySelector(".rm-body");
+  box.querySelector(".rm-foot").replaceChildren();
+  body.replaceChildren(el("p", "rm-total", "Calcul…"));
+  let p;
+  try {
+    p = await estimate(ids, optionQuery(ids));
+  } catch (err) {
+    body.replaceChildren(el("p", "rm-total err", err.message));
+    box.querySelector(".rm-foot").replaceChildren(button("", "Retour", backToList));
+    return;
+  }
+  const wrap = el("div", "rm-confirm");
+  wrap.append(el("h3", "", p.ids.length > 1 ? "Installer ces ressources ?" : "Installer cette ressource ?"));
+  const list = el("ul", "rm-plan");
+  for (const id of p.ids) {
+    const r = byId(id);
+    const li = el("li");
+    const opts = r.options.map(o => {
+      const value = optionsOf(r)[o.name];
+      const choice = o.choices.find(c => c.value === String(value));
+      return choice ? choice.label : o.name === "max_books" && !Number(value) ? "" : `${o.label} : ${value}`;
+    }).filter(Boolean);
+    li.append(el("b", "", r.name), opts.length ? ` (${opts.join(", ")})` : "", " — ",
+      link(r.licence.name, r.licence.url, r.licence.summary), el("span", "rm-licence", ` : ${r.licence.summary}`));
+    list.append(li);
+  }
+  const facts = el("dl", "rm-facts");
+  const fact = (term, value) => facts.append(el("dt", "", term), el("dd", "", value));
+  fact("À télécharger", formatSize(p.download));
+  fact("Espace disque nécessaire", formatSize(p.disk));
+  fact("Espace libre", p.free === null ? "inconnu" : formatSize(p.free));
+  fact("Durée estimée", `~${minutes(p.minutes[0])} sur un ordinateur récent, ~${minutes(p.minutes[1])} sur un Raspberry Pi 4`);
+  wrap.append(list, facts,
+    el("p", "rm-note", "Chaque fichier vient du site officiel de sa ressource. L'installation continue si vous "
+      + "fermez la page ; elle s'arrête avec le serveur, et reprend sur demande."));
+  if (!p.enough) wrap.append(el("p", "rm-total err", "Pas assez d'espace libre sur le disque."));
+  body.replaceChildren(wrap);
+  body.scrollTop = 0;
+  const ok = button("rm-primary", "Installer", async () => {
+    ok.disabled = true;
+    try {
+      takeSnapshot(await install(p.ids, optionQuery(p.ids)));
+      message = "";
+      selected = new Set();
+      backToList();
+    } catch (err) {
+      ok.disabled = false;
+      wrap.append(el("p", "rm-total err", err.message));
+    }
+  });
+  ok.disabled = !p.enough || !p.ids.length;
+  box.querySelector(".rm-foot").replaceChildren(button("", "Retour", backToList), ok);
+  ok.focus();
+}
+
+function backToList() {
+  view = "list";
+  plan = null;
+  drawList();
+  askPlan();
+}
+
+function startAuto() {
+  const s = resources();
+  const ids = s.resources.filter(r => r.recommended && !r.installed && !busyJob(r)).map(r => r.id);
+  if (!ids.length) {
+    message = "Les ressources recommandées sont déjà installées.";
+    drawList();
+    return;
+  }
+  for (const id of ids) delete chosen[id];  // their default options
+  confirmView(ids);
+}
+
+// --- opening and closing ---------------------------------------------------------------------------------------
+
+// Opens the manager. `select`: ids to tick; `auto`: straight to the confirmation of the recommended set.
+export async function openManager({ select = [], auto = false } = {}) {
+  if (!box) return;
+  if (!resources()) await refreshResources();
+  if (!resources()) return;
+  message = "";
+  for (const id of select) if (!byId(id)?.installed) selected.add(id);
+  if (!box.matches(":popover-open")) box.showPopover();
+  if (auto) {
+    startAuto();
+  } else {
+    view = "list";
+    drawList();
+    askPlan();
+    const first = select.length && box.querySelector(`.rm-item[data-id="${select[0]}"]`);
+    if (first) first.scrollIntoView({ block: "center" });
+  }
+}
+
+export function setupResources() {
+  box = document.getElementById("resources-box");
+  const head = el("div", "window-head");
+  head.append(el("h2", "window-title", "Ressources"),
+    el("p", "window-sub", "Tout ce que montre Tableauteur Libre vient de ces données libres, téléchargées depuis leurs sites officiels et construites sur cette machine."),
+    button("window-close", "Fermer", () => box.hidePopover()));
+  box.append(head, el("div", "rm-body"), el("div", "rm-foot"));
+  box.addEventListener("toggle", e => {
+    if (e.newState === "open") refreshResources();
+  });
+  onResources((s, before) => {
+    if (!box.matches(":popover-open") || view !== "list") return;
+    if (shapeOf(s) === shape) drawStates(); else drawList();
+    if (before && JSON.stringify(before.resources.map(r => r.installed)) !== JSON.stringify(s.resources.map(r => r.installed))) askPlan();
+  });
+}
+
+// --- the home page -----------------------------------------------------------------------------------------
+
+// The card the home page shows first (home.js, setHomeTop): with nothing installed, what each resource is for and
+// the two ways to install them; while jobs run or wait, their progress. null when there is nothing to say.
+export function homeCard(s) {
+  if (!s) return null;
+  const installed = s.resources.filter(r => r.installed);
+  const jobs = s.resources.filter(r => r.job);
+  if (installed.length && !jobs.length) return null;
+  const card = el("section", "home-card home-wide rm-home");
+  if (!installed.length && !jobs.length) {
+    card.append(el("h2", "", "Bienvenue dans Tableauteur Libre"),
+      el("p", "home-msg", "Pour montrer un mot sous tous ses angles, Tableauteur Libre a besoin de données libres : "
+        + "des dictionnaires, une base de conjugaison, des livres du domaine public. Vous les téléchargez une fois, "
+        + "depuis leurs sites officiels ; ensuite, tout fonctionne sur cette machine, sans connexion."));
+    const list = el("ul", "rm-intro-list");
+    for (const r of s.resources) {
+      const li = el("li");
+      li.append(el("b", "", r.name), ` — ${r.panels.map(k => s.panels[k]).join(", ")}`,
+        r.recommended ? el("span", "rm-badge", "recommandée") : "", el("span", "rm-desc", r.description));
+      list.append(li);
+    }
+    const auto = s.resources.filter(r => r.recommended);
+    const size = auto.reduce((n, r) => n + r.estimate.download, 0);
+    const buttons = el("div", "rm-home-buttons");
+    buttons.append(button("rm-primary", "Installation automatique", () => openManager({ auto: true })),
+      button("", "Choisir les ressources", () => openManager()));
+    card.append(list, buttons, el("p", "home-msg rm-small",
+      `L'installation automatique prend les ressources recommandées (${auto.map(r => r.name).join(", ")}) : `
+      + `${formatSize(size)} à télécharger. Les autres s'ajoutent quand vous voulez, depuis Paramètres › Ressources.`));
+    return card;
+  }
+  card.append(el("h2", "", s.busy ? "Installation en cours" : "Installation arrêtée"));
+  if (s.busy) card.append(bar(s.overall, "Progression d'ensemble"));
+  const list = el("ul", "rm-intro-list");
+  for (const r of jobs) {
+    const li = el("li");
+    li.append(el("b", "", r.name), ` — ${STATUS[r.job.status] || r.job.status}`,
+      RUNNING.includes(r.job.status) ? ` · ${r.job.step || ""} · ${Math.round((r.job.fraction || 0) * 100)}\u202f%` : "",
+      r.job.message ? el("span", "rm-desc", r.job.message) : "");
+    list.append(li);
+  }
+  card.append(list, button("", "Voir les ressources", () => openManager()));
+  return card;
+}

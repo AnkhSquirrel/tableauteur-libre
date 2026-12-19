@@ -1,0 +1,23 @@
+/* Narrow screens: one column, under a header that stays visible. Loaded last so
+   it overrides the other files. Same width as NARROW in js/app.js. */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  main { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  main > * { height: 85vh; }
+  main > .collapsed { height: auto; }
+  #home { grid-template-columns: 1fr; }
+  .panel.collapsed > .strip { writing-mode: horizontal-tb; padding: 10px 12px; }
+  .brand { font-size: 22px; line-height: 1; }
+  .brand-name { display: none; }
+  .brand-icon { display: inline; }
+  header { flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+  form { flex: 1 1 0; }  /* leaves room for the gear on the first row */
+  .history-bar { order: 1; flex-basis: 100%; }  /* below both */
+}
+
+/* The windows take the whole screen on a phone. */
+@media (max-width: 600px) {
+  .window-box { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; }
+  .cr-line { grid-template-columns: 1fr; gap: 0; }
+  #job-badge { width: 90px; }
+}

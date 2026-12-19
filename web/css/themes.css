@@ -1,0 +1,34 @@
+/* The other themes (the light one is in base.css, with what each variable is for). Their names
+   in the menu are in js/theme-menu.js. The name is in data-theme, on <html> and on the menu's
+   swatches. First what the light ones share, and the dark ones, then each theme's own colours. */
+
+/* Light and tinted. */
+:is([data-theme="sepia"], [data-theme="apricot"], [data-theme="lemon"], [data-theme="forest"],
+    [data-theme="sky"], [data-theme="lavender"], [data-theme="rose"]) {
+  color-scheme: light;
+  --err: #9a2f2f; --verb: #c01a73; --poor: #b3261e; --deep: #000;
+}
+/* Dark: a deeper shadow under the menus. */
+:is([data-theme="dark"], [data-theme="black"], [data-theme="night"], [data-theme="ocean"],
+    [data-theme="fir"], [data-theme="coffee"], [data-theme="burgundy"], [data-theme="plum"]) {
+  color-scheme: dark;
+  --err: #f08a8a; --verb: #ff7ac0; --poor: #ef6b6b; --deep: #fff;
+  --shadow: rgba(0, 0, 0, .5);
+}
+
+[data-theme="sepia"] { --bg: #eadfc8; --panel: #f8f0de; --ink: #3b2f21; --muted: #6f5f48; --line: #d8c9ab; --accent: #8a5a2b; --verb: #b5156b; }
+[data-theme="apricot"] { --bg: #f7e3d3; --panel: #fef5ed; --ink: #38261b; --muted: #775946; --line: #ebcfba; --accent: #a84a17; }
+[data-theme="lemon"] { --bg: #f0eac4; --panel: #fcf9e6; --ink: #2e2b17; --muted: #67613d; --line: #dcd5a6; --accent: #716000; }
+[data-theme="forest"] { --bg: #dce8da; --panel: #f1f7ef; --ink: #1c2b20; --muted: #55685a; --line: #c1d2c0; --accent: #2f6b3c; }
+[data-theme="sky"] { --bg: #dbe7f3; --panel: #f2f8fe; --ink: #1a2836; --muted: #526679; --line: #c0d2e4; --accent: #1f62a6; }
+[data-theme="lavender"] { --bg: #e5e0f3; --panel: #f7f5fd; --ink: #272038; --muted: #655b7e; --line: #d0c8e6; --accent: #6243a8; }
+[data-theme="rose"] { --bg: #f4e0e6; --panel: #fdf4f6; --ink: #33202a; --muted: #785a66; --line: #e5c9d2; --accent: #a8326a; }
+
+[data-theme="dark"] { --bg: #151514; --panel: #20201f; --ink: #e6e4df; --muted: #a3a098; --line: #3b3a36; --accent: #7fbfa9; }
+[data-theme="black"] { --bg: #000; --panel: #0b0b0b; --ink: #dedcd7; --muted: #9a978f; --line: #2c2b28; --accent: #7fbfa9; }
+[data-theme="night"] { --bg: #0f1828; --panel: #172338; --ink: #dfe7f3; --muted: #97a6bf; --line: #2f3f5b; --accent: #7fb2f0; }
+[data-theme="ocean"] { --bg: #0a1f24; --panel: #112b31; --ink: #d9eaec; --muted: #8dabb0; --line: #28474e; --accent: #5fc4c9; }
+[data-theme="fir"] { --bg: #101c14; --panel: #18281d; --ink: #dfeadf; --muted: #97ab9a; --line: #2f4536; --accent: #86c98f; }
+[data-theme="coffee"] { --bg: #1c1410; --panel: #2a1f19; --ink: #efe4da; --muted: #b39f90; --line: #47382e; --accent: #dba46c; }
+[data-theme="burgundy"] { --bg: #200f14; --panel: #30181f; --ink: #f2e1e4; --muted: #ba9aa2; --line: #50303a; --accent: #f08fa3; }
+[data-theme="plum"] { --bg: #191226; --panel: #251b37; --ink: #e9e2f5; --muted: #a99bc2; --line: #40335a; --accent: #b99af0; }

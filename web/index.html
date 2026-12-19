@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableauteur Libre</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/content.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/resources.css">
+<link rel="stylesheet" href="css/responsive.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./" title="Accueil" aria-label="Tableauteur Libre, accueil"><span class="brand-name">TABLEAUTEUR LIBRE</span><span class="brand-icon">📖</span></a>
+  <form id="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Un mot, puis Entrée" spellcheck="false" autofocus aria-label="Mot à chercher">
+    <button type="submit" aria-label="Chercher" title="Chercher">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="M15.5 15.5L21 21"/>
+      </svg>
+    </button>
+  </form>
+  <div class="history-bar">
+    <button id="history-order" type="button"></button>
+    <nav id="history" class="history" aria-label="Mots cherchés"></nav>
+  </div>
+  <button id="job-badge" type="button" hidden title="Ressources en cours d'installation"></button>
+  <button id="settings" type="button" popovertarget="settings-menu" aria-label="Paramètres" title="Paramètres">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.1 5.0L10.4 2.1L13.6 2.1L13.9 5.0L15.6 5.8L17.9 3.9L20.1 6.1L18.2 8.4L19.0 10.1L21.9 10.4L21.9 13.6L19.0 13.9L18.2 15.6L20.1 17.9L17.9 20.1L15.6 18.2L13.9 19.0L13.6 21.9L10.4 21.9L10.1 19.0L8.4 18.2L6.1 20.1L3.9 17.9L5.8 15.6L5.0 13.9L2.1 13.6L2.1 10.4L5.0 10.1L5.8 8.4L3.9 6.1L6.1 3.9L8.4 5.8Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+  <div id="settings-menu" popover role="group" aria-label="Paramètres">
+    <button id="theme-button" class="drop" type="button" popovertarget="theme-list">Thème <span id="theme-name"></span></button>
+    <div id="theme-list" class="drop-list" popover role="group" aria-label="Thème"></div>
+    <button id="sources-button" class="drop" type="button" popovertarget="source-lists" title="La première source cochée est interrogée d'abord ; les suivantes le sont, dans l'ordre, si elle n'a pas le mot. Pour tous les navigateurs.">Sources</button>
+    <div id="source-lists" class="drop-list" popover role="group" aria-label="Sources">
+      <p id="sources-msg" role="status"></p>
+    </div>
+    <button id="resources-button" class="window" type="button" title="Installer, mettre à jour ou supprimer les données de chaque panneau">Ressources</button>
+    <button id="storage-button" class="drop" type="button" popovertarget="storage-list">Stockage</button>
+    <div id="storage-list" class="drop-list" popover role="group" aria-label="Stockage">
+      <div id="storage-resources"></div>
+      <button id="clear-history" type="button">Effacer l'historique <span id="history-size" class="size"></span></button>
+      <p id="counts-line">Compte des recherches <span id="counts-size" class="size">…</span></p>
+      <label id="keep-line" title="Garder les fichiers téléchargés après la construction de chaque ressource : une reconstruction ne télécharge rien, mais ils prennent de la place."><input id="keep-downloads" type="checkbox"> Garder les téléchargements</label>
+      <p id="settings-msg" role="status"></p>
+      <p id="settings-total" title="Tout le dossier de données : ressources, téléchargements gardés, historique, compte des recherches et réglages du serveur, plus les réglages de ce navigateur">Total sur le disque <span id="total-size" class="size">…</span></p>
+    </div>
+    <button id="credits-button" class="window" type="button" title="Auteurs et licences des ressources installées, et code source de Tableauteur Libre">Crédits</button>
+  </div>
+  <div id="resources-box" class="window-box" popover role="dialog" aria-label="Ressources"></div>
+  <div id="credits-box" class="window-box" popover role="dialog" aria-label="Crédits"></div>
+</header>
+<main id="panels"></main>
+<section id="home" hidden aria-label="Accueil"></section>
+</body>
+</html>

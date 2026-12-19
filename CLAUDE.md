@@ -67,6 +67,30 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`)
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
+- `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
+  - `index.html`: the header (search box, history, the job badge, the settings menu), the Ressources and
+    Crédits windows (popovers), `main#panels`, `section#home`. `js/theme.js` is a plain script, run before the
+    page is drawn.
+  - `css/base.css` (the light theme's variables, header, menu), `themes.css` (the other themes), `panel.css`
+    (panels, messages, "Installer" button, footer credit, folded strip), `content.css` (what the panels draw),
+    `home.css`, `resources.css` (windows, manager, progress bars, job badge, credits, home card),
+    `responsive.css` (narrow screens, loaded last).
+  - `js/app.js`: entry point; places the panels, runs a search on each hash change: `resolve` first (a
+    verb's form searches its verb, an unknown word gets close spellings and is not counted), then each panel,
+    or its missing resources; searches again when the installed set changes.
+  - `js/api.js`: every request to the server. `config.js`: the panels and the resources that feed each.
+    `panel.js`: a panel's header, body, footer, messages, and `showMissing` (names the resources, opens the
+    manager on them).
+  - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`.
+    `resources.js`: the manager (grouped by panel, ticks with dependencies, options, actions, the confirmation
+    with licences, sizes, free space and time; "Installation automatique"), and the home page's card.
+    `credits.js`: the Crédits window (the app and the AGPL, each installed resource, the public-domain note).
+  - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage, Crédits), `theme-menu.js`, `source-menu.js`
+    and `order.js` (each panel's sources: order and off, from `/sources`).
+  - `js/history.js` (the shared history and counts), `home.js` (statistics, history, the resource card),
+    `suggest.js` and `words.js` (suggestions: the history, then `api/lists/words`), `nav.js` (the hash),
+    `state.js`, `util/` (`ui.js` DOM builders, `text.js`, `storage.js` localStorage under
+    `tableauteur-libre.`).
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 - `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
   or change a file's version. `tests/test_download.py` (resume, If-Range, checksum, size, backoff, cancel,
@@ -111,6 +135,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - `python3 -m unittest discover -s tests`.
 - On each changed JS file, `node --input-type=module --check < file.js` (without the `<`, `node --check`
   misses the errors of an ES module).
+- Run the server on an empty `--data` folder: the home page offers "Installation automatique" and "Choisir les
+  ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume), then
+  search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,
+  `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. Check the
+  themes, Stockage, Crédits, the history and its counts, and a narrow window.
+- With no job running, the server opens no outgoing connection (`ss -tnp`).
 
 ## Commits
 
