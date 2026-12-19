@@ -9,8 +9,7 @@
 .window-head { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 12px;
                padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
 .window-title { margin: 0; font-size: 17px; }
-.window-sub { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
-.window-close { grid-column: 2; grid-row: 1 / span 2; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
+.window-close { grid-column: 2; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
                 background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .window-close:hover { color: var(--ink); border-color: var(--muted); }
 .window-box :is(button, a, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -99,7 +98,6 @@
 .rm-message { flex-basis: 100%; color: var(--muted); }
 .rm-state:has(.rm-error) .rm-message { color: var(--err); }
 .rm-said { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); color: var(--ink); }
-.rm-keep { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
 
 /* The confirmation: the categories as in the list, unfolded; each resource with its options and licence. Then the
    facts. */

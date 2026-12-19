@@ -77,7 +77,7 @@ class Option:
 class Resource:
     id: str
     name: str
-    description: str
+    description: str  # what the resource is, as the page shows it: not how Tableauteur Libre uses or builds it
     panels: Tuple[str, ...]  # keys of PANELS
     homepage: str
     licence: Licence
@@ -96,7 +96,7 @@ class Resource:
     interval: float = 0  # seconds between two requests to the same site, as its rules ask
     streamed: bool = False  # its files are read and deleted one at a time: they are never all on disk at once
     extra_download: int = 0  # bytes the builder downloads besides `files` (the books of Gutenberg)
-    note: str = ""  # a warning shown before it is installed
+    note: str = ""  # a legal warning, shown with the description
 
     @property
     def download(self):
@@ -157,9 +157,8 @@ CATALOG: Tuple[Resource, ...] = (
         id="lexique",
         name="Lexique 3.83",
         description=(
-            "La base de l'application : les formes des mots, leur lemme (« prit » → « prendre »), leur nature "
-            "et leur fréquence dans les livres. Elle sert aux suggestions, aux homonymes, aux participes, aux "
-            "adverbes et à l'orthographe des mots inconnus. Toutes les autres ressources en ont besoin."),
+            "Une base de données lexicales du français : les formes des mots, leur lemme (« prit » → "
+            "« prendre »), leur nature et leur fréquence dans les livres."),
         panels=("base",),
         homepage="http://www.lexique.org/",
         licence=CC_BY_SA_4,
@@ -180,9 +179,8 @@ CATALOG: Tuple[Resource, ...] = (
         id="wiktionnaire",
         name="Wiktionnaire",
         description=(
-            "Le dictionnaire libre : définitions et exemples, étymologie, synonymes et antonymes, dérivés et "
-            "apparentés, prononciation, auxiliaire des verbes. Extrait du Wiktionnaire par wiktextract "
-            "(kaikki.org), mis à jour chaque semaine ; seules les entrées en français sont gardées."),
+            "Le dictionnaire libre et collaboratif : définitions et exemples, étymologie, synonymes et antonymes, "
+            "dérivés et apparentés, prononciation."),
         panels=("def", "around", "syn"),
         homepage="https://fr.wiktionary.org/",
         licence=Licence(
@@ -226,8 +224,7 @@ CATALOG: Tuple[Resource, ...] = (
         id="wolf",
         name="WOLF",
         description=(
-            "Le WordNet libre du français, construit automatiquement : les mots qui partagent un sens. Moins sûr "
-            "que les deux autres sources de synonymes."),
+            "Le WordNet libre du français, construit automatiquement : les mots regroupés par sens."),
         panels=("syn",),
         homepage="https://github.com/omwn/omw-data",
         licence=Licence(
@@ -246,8 +243,7 @@ CATALOG: Tuple[Resource, ...] = (
         id="verbiste",
         name="Verbiste 0.1.49",
         description=(
-            "Les modèles de conjugaison de plus de 7 000 verbes, aux temps simples. Tableauteur Libre en tire "
-            "les temps composés, le passif et la forme pronominale."),
+            "Les modèles de conjugaison de plus de 7 000 verbes français, aux temps simples."),
         panels=("conj",),
         homepage="http://sarrazip.com/dev/verbiste.html",
         licence=Licence(
@@ -269,11 +265,7 @@ CATALOG: Tuple[Resource, ...] = (
         id="gutenberg",
         name="Project Gutenberg",
         description=(
-            "Des livres en français du domaine public : les exemples tirés de romans, et les mots associés "
-            "d'Autour du mot. Seuls sont gardés les livres dont tous les auteurs sont morts depuis plus de "
-            "70 ans, sans tenir compte des prorogations de guerre françaises : vous restez responsable de l'usage "
-            "que vous en faites. Ni traductions, ni dictionnaires, ni littérature érotique. Les livres sont "
-            "demandés un par un, à deux secondes d'intervalle, comme le site le demande."),
+            "Des livres en français du domaine public, dont tous les auteurs sont morts depuis plus de 70 ans."),
         panels=("ex", "around"),
         homepage="https://www.gutenberg.org/",
         licence=Licence(
@@ -285,12 +277,13 @@ CATALOG: Tuple[Resource, ...] = (
         minutes=(60, 90),
         recommended=True,
         interval=2,
+        note=("La règle des 70 ans ne tient pas compte des prorogations de guerre françaises : vous restez "
+              "responsable de l'usage que vous faites des textes."),
         options=(
             Option("set", "Livres", "romans", (
                 Choice("romans", "Romans et nouvelles", items=1474),
                 Choice("tous", "Tous les livres", download=21_300_000 + 750 * MB, built=int(2.7 * GB), items=3184),
-            ), help="« Romans » suffit pour des exemples de prose ; « Tous » ajoute le théâtre, la poésie, "
-                    "l'histoire, les essais…"),
+            ), help="« Tous » ajoute le théâtre, la poésie, l'histoire, les essais…"),
             Option("max_books", "Nombre maximum de livres", 0, help="0 : tous les livres choisis."),
         ),
         changes=("En-tête et licence du Project Gutenberg retirés ; textes découpés en phrases et indexés "
@@ -300,9 +293,7 @@ CATALOG: Tuple[Resource, ...] = (
         id="ngram",
         name="Google Books Ngram",
         description=(
-            "La fréquence de chaque mot dans les livres numérisés par Google, année par année, de 1800 à 2019 : "
-            "le graphique Usage. Les fichiers sont lus un par un et effacés aussitôt : il n'en reste qu'une "
-            "petite table."),
+            "La fréquence de chaque mot dans les livres numérisés par Google, année par année, de 1800 à 2019."),
         panels=("usage",),
         homepage="https://books.google.com/ngrams/",
         licence=Licence(

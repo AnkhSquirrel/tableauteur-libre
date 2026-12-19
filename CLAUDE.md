@@ -226,6 +226,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - UI text in French; code, comments and docs in English. The name is **Tableauteur Libre** everywhere: UI,
   logs, docs, package `tableauteur_libre`, env vars `TABLEAUTEUR_LIBRE_*`, folder `tableauteur-libre`.
 - No fixed colour in the page's own elements: only the CSS variables of `base.css`, so every theme works.
+- The page's texts say what things are, not how the app works: a resource's description describes the resource
+  (no files read one by one, no comparison with other sources, no install time), a licence shows its name and
+  link only. Legal notices stay (the public-domain rule, the changes CC BY-SA asks to state).
 - Endpoints that change state use PUT, PATCH or DELETE, never GET or POST: the server grants no CORS
   preflight, so another site cannot send them. Keep the Host check against DNS rebinding.
 - Tests never use the network. The downloader is tested against a local `http.server` serving small fixtures

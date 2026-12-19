@@ -190,8 +190,9 @@ function stateLine(r) {
   return line;
 }
 
-// What a resource is, shown under its name once clicked (nameButton): its description, the other panels it feeds and
-// its site; in the list (`full`), its licence and sizes too, which the confirmation gives on its own line.
+// What a resource is, shown under its name once clicked (nameButton): its description, its legal warning if any,
+// the other panels it feeds and its site; in the list (`full`), its licence and sizes too, which the confirmation
+// gives on its own line.
 function about(r, panels, full = true) {
   const detail = el("div", "rm-detail");
   const others = r.panels.slice(1).map(k => panels[k]);
@@ -202,8 +203,9 @@ function about(r, panels, full = true) {
   }
   if (others.length) meta.append(`Sert aussi à : ${others.join(", ")} · `);
   meta.append(link("site", r.homepage));
-  detail.append(el("p", "rm-desc", r.description), meta);
-  if (full && r.note) detail.append(el("p", "rm-note", r.note));
+  detail.append(el("p", "rm-desc", r.description));
+  if (r.note) detail.append(el("p", "rm-note", r.note));
+  detail.append(meta);
   return detail;
 }
 
@@ -373,8 +375,6 @@ function drawList() {
   }
   if (message) list.append(el("p", "rm-message rm-said", message));
   list.append(...groups(s.resources, s.panels));
-  list.append(el("p", "rm-keep", `Les fichiers téléchargés sont ${s.keep_downloads ? "gardés" : "effacés"} une fois `
-    + "chaque ressource installée (Paramètres › Stockage)."));
   const scroll = box.querySelector(".rm-body");
   const top = scroll.scrollTop;
   scroll.replaceChildren(list);
@@ -393,7 +393,7 @@ function drawStates() {
   box.querySelector(".rm-overall-bar")?.replaceWith(overallBar(s));
 }
 
-const shapeOf = s => JSON.stringify([s.busy, s.keep_downloads, s.resources.map(r =>
+const shapeOf = s => JSON.stringify([s.busy, s.resources.map(r =>
   [r.id, r.installed && [r.installed.version, r.installed.built], r.job?.status, r.job?.message, r.check?.checked])]);
 
 // --- the confirmation --------------------------------------------------------------------------------------
@@ -420,9 +420,7 @@ async function confirmView(ids) {
   fact("À télécharger", formatSize(p.download));
   fact("Espace disque nécessaire", formatSize(p.disk));
   fact("Espace libre", p.free === null ? "inconnu" : formatSize(p.free));
-  wrap.append(list, facts,
-    el("p", "rm-note", "Chaque fichier vient du site officiel de sa ressource. L'installation continue si vous "
-      + "fermez la page ; elle s'arrête avec le serveur, et reprend sur demande."));
+  wrap.append(list, facts);
   if (!p.enough) wrap.append(el("p", "rm-total err", "Pas assez d'espace libre sur le disque."));
   body.replaceChildren(wrap);
   body.scrollTop = 0;
@@ -496,9 +494,7 @@ export async function openManager({ select = [], auto = false } = {}) {
 export function setupResources() {
   box = document.getElementById("resources-box");
   const head = el("div", "window-head");
-  head.append(el("h2", "window-title", "Ressources"),
-    el("p", "window-sub", "Tout ce que montre Tableauteur Libre vient de ces données libres, téléchargées depuis leurs sites officiels et construites sur cette machine."),
-    button("window-close", "Fermer", () => box.hidePopover()));
+  head.append(el("h2", "window-title", "Ressources"), button("window-close", "Fermer", () => box.hidePopover()));
   box.append(head, el("div", "rm-body"), el("div", "rm-foot"));
   box.addEventListener("toggle", e => {
     if (e.newState === "open") refreshResources();
