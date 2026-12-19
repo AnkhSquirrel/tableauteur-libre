@@ -82,7 +82,6 @@ export function showCredit(p, source, link = "") {
   licence.href = res.licence.url;
   licence.target = "_blank";
   licence.rel = "noopener noreferrer";
-  licence.title = res.licence.summary;
   const parts = [el("span", "", source.credit || source.name)];
   if (link) {
     const page = el("a", "", "page de l'entrée");

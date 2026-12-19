@@ -46,7 +46,7 @@ function draw({ app, resources }) {
     title.append(link(r.name, r.homepage));
     const facts = el("dl");
     facts.append(line("Auteurs", r.attribution),
-      line("Licence", link(r.licence.name, r.licence.url), ` — ${r.licence.summary}`));
+      line("Licence", link(r.licence.name, r.licence.url)));
     const date = r.built ? new Date(r.built).toLocaleDateString("fr-FR") : "";
     facts.append(line("Version", [r.version, date && `construite le ${date}`].filter(Boolean).join(", ")));
     if (r.changes) facts.append(line("Modifications", r.changes));

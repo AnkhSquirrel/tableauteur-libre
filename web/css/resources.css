@@ -101,13 +101,12 @@
 .rm-said { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); color: var(--ink); }
 .rm-keep { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
 
-/* The confirmation: the resources (category, name that unfolds, licence), then the facts. */
+/* The confirmation: the categories as in the list, unfolded; each resource with its options and licence. Then the
+   facts. */
 .rm-confirm h3 { margin: 14px 0 8px; font-size: 15px; }
-.rm-plan { margin: 0; padding-left: 18px; line-height: 1.5; }
-.rm-plan li + li { margin-top: 4px; }
-.rm-plan .rm-more { margin: 0; padding: 0 3px; }
-.rm-plan .rm-detail { margin: 2px 0 6px; }
-.rm-licence { color: var(--muted); font-size: 13px; }
+.rm-plan .rm-item > :not(.rm-head-line) { margin-left: 0; }  /* no box to tick */
+.rm-chosen { font-size: 13px; color: var(--muted); }
+.rm-licence { margin-left: auto; font-size: 12.5px; color: var(--muted); }
 .rm-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 14px 0 0; }
 .rm-facts dt { color: var(--muted); }
 .rm-facts dd { margin: 0; font-variant-numeric: tabular-nums; }

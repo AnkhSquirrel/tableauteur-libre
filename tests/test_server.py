@@ -350,7 +350,7 @@ class ResourceRoutes(ServerCase):
         sha = self.files.add("/words.txt", b"un deux trois")
         catalog = (Resource(
             id="base", name="Base", description="Pour les tests.", panels=("base",), homepage="https://example.invalid/",
-            licence=Licence("Libre", "CC0-1.0", "https://example.invalid/l", "Rien."), attribution="Personne",
+            licence=Licence("Libre", "CC0-1.0", "https://example.invalid/l"), attribution="Personne",
             files=(File(self.files.url("/words.txt"), 13, sha256=sha),), built=100, minutes=(1, 1), depends=(),
             version="1", changes="Aucun."),)
 

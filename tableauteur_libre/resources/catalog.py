@@ -39,8 +39,7 @@ class File:
 class Licence:
     name: str  # as shown: "CC BY-SA 4.0"
     spdx: str  # its SPDX id, "" for none (the public domain)
-    url: str
-    summary: str  # what it asks of whoever uses the data, in one sentence
+    url: str  # its text: the page shows the name alone, with this link
 
 
 @dataclass(frozen=True)
@@ -144,8 +143,7 @@ PANELS = {
 }
 
 CC_BY_SA_4 = Licence(
-    "CC BY-SA 4.0", "CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-    "Citer les auteurs et la licence ; une version modifiée se partage sous la même licence.")
+    "CC BY-SA 4.0", "CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.fr")
 
 NGRAM_BASE = "https://storage.googleapis.com/books/ngrams/books/20200217/fre/"
 
@@ -188,9 +186,7 @@ CATALOG: Tuple[Resource, ...] = (
         panels=("def", "around", "syn"),
         homepage="https://fr.wiktionary.org/",
         licence=Licence(
-            "CC BY-SA 4.0 ou GFDL", "CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-            "Au choix de qui le réutilise ; Tableauteur Libre suit la CC BY-SA 4.0 : citer le Wiktionnaire avec un "
-            "lien vers chaque page, partager une version modifiée sous la même licence."),
+            "CC BY-SA 4.0 ou GFDL", "CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.fr"),
         attribution="Les contributeurs du Wiktionnaire ; extraction par wiktextract (Tatu Ylonen), kaikki.org",
         cite=("Ylonen, T. (2022). Wiktextract: Wiktionary as Machine-Readable Structured Data. "
               "Proceedings of LREC 2022, 1317-1325."),
@@ -211,8 +207,7 @@ CATALOG: Tuple[Resource, ...] = (
         panels=("syn",),
         homepage="https://grammalecte.net/",
         licence=Licence(
-            "LGPL 2.1 ou ultérieure", "LGPL-2.1-or-later", "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
-            "Libre d'usage ; une version modifiée du thésaurus reste sous LGPL, avec ses sources."),
+            "LGPL 2.1 ou ultérieure", "LGPL-2.1-or-later", "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"),
         attribution="Frédéric Labbé, Laurent Godard (Indesko) et le projet Dicollecte",
         files=(File(
             "https://www.grammalecte.net/oxt/lo-oo-ressources-linguistiques-fr-v7.7.oxt", 3_016_834,
@@ -236,8 +231,7 @@ CATALOG: Tuple[Resource, ...] = (
         panels=("syn",),
         homepage="https://github.com/omwn/omw-data",
         licence=Licence(
-            "CeCILL-C", "CECILL-C", "https://cecill.info/licences/Licence_CeCILL-C_V1-fr.html",
-            "Libre d'usage ; une copie modifiée dit qui l'a modifiée, et quand."),
+            "CeCILL-C", "CECILL-C", "https://cecill.info/licences/Licence_CeCILL-C_V1-fr.html"),
         attribution="Benoît Sagot et Darja Fišer (WOLF), dans l'Open Multilingual Wordnet 2.0",
         cite=("Sagot, B. et Fišer, D. (2008). Building a free French wordnet from multilingual resources. "
               "OntoLex 2008, Marrakech."),
@@ -257,8 +251,7 @@ CATALOG: Tuple[Resource, ...] = (
         panels=("conj",),
         homepage="http://sarrazip.com/dev/verbiste.html",
         licence=Licence(
-            "GPL 2 ou ultérieure", "GPL-2.0-or-later", "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
-            "Libre d'usage ; qui redistribue ces données le fait sous GPL, avec leur source."),
+            "GPL 2 ou ultérieure", "GPL-2.0-or-later", "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"),
         attribution="Pierre Sarrazin",
         files=(File(
             "https://deb.debian.org/debian/pool/main/v/verbiste/verbiste_0.1.49.orig.tar.gz", 807_311,
@@ -278,15 +271,13 @@ CATALOG: Tuple[Resource, ...] = (
         description=(
             "Des livres en français du domaine public : les exemples tirés de romans, et les mots associés "
             "d'Autour du mot. Seuls sont gardés les livres dont tous les auteurs sont morts depuis plus de "
-            "70 ans ; ni traductions, ni dictionnaires, ni littérature érotique. Les livres sont demandés un par "
-            "un, à deux secondes d'intervalle, comme le site le demande."),
+            "70 ans, sans tenir compte des prorogations de guerre françaises : vous restez responsable de l'usage "
+            "que vous en faites. Ni traductions, ni dictionnaires, ni littérature érotique. Les livres sont "
+            "demandés un par un, à deux secondes d'intervalle, comme le site le demande."),
         panels=("ex", "around"),
         homepage="https://www.gutenberg.org/",
         licence=Licence(
-            "Domaine public", "", "https://www.gutenberg.org/policy/permission.html",
-            "Domaine public aux États-Unis ; ne sont gardés que les livres dont les auteurs sont morts depuis "
-            "plus de 70 ans, sans tenir compte des prorogations de guerre françaises : vous restez responsable "
-            "de l'usage que vous en faites."),
+            "Domaine public", "", "https://www.gutenberg.org/policy/permission.html"),
         attribution="Project Gutenberg et ses bénévoles",
         files=(File("https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv", 21_300_000),),
         extra_download=350 * MB,
@@ -315,8 +306,7 @@ CATALOG: Tuple[Resource, ...] = (
         panels=("usage",),
         homepage="https://books.google.com/ngrams/",
         licence=Licence(
-            "CC BY 3.0", "CC-BY-3.0", "https://creativecommons.org/licenses/by/3.0/deed.fr",
-            "Citer la source."),
+            "CC BY 3.0", "CC-BY-3.0", "https://creativecommons.org/licenses/by/3.0/deed.fr"),
         attribution="Google Books Ngram Viewer, version 3 (2020)",
         cite=("Michel, J.-B. et al. (2011). Quantitative Analysis of Culture Using Millions of Digitized Books. "
               "Science, 331(6014), 176-182."),

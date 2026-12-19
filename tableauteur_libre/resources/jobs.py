@@ -161,7 +161,7 @@ class Manager:
         return {
             "id": res.id, "name": res.name, "description": res.description, "panels": list(res.panels),
             "homepage": res.homepage, "attribution": res.attribution, "cite": res.cite, "version": res.version,
-            "licence": {"name": lic.name, "spdx": lic.spdx, "url": lic.url, "summary": lic.summary},
+            "licence": {"name": lic.name, "spdx": lic.spdx, "url": lic.url},
             "depends": list(res.depends), "recommended": res.recommended, "note": res.note,
             "available": res.id in self.builders,
             "options": [{"name": o.name, "label": o.label, "default": o.default, "help": o.help, "minimum": o.minimum,
@@ -516,8 +516,8 @@ class Manager:
             resources.append({
                 "id": rid, "name": meta.get("name") or res.name, "homepage": meta.get("homepage") or res.homepage,
                 "attribution": meta.get("attribution") or res.attribution, "cite": meta.get("cite") or "",
-                "licence": {"name": meta.get("licence") or res.licence.name, "url": meta.get("licence_url") or res.licence.url,
-                            "summary": res.licence.summary},
+                "licence": {"name": meta.get("licence") or res.licence.name,
+                            "url": meta.get("licence_url") or res.licence.url},
                 "version": meta.get("version") or "", "built": meta.get("built") or "", "changes": meta.get("changes") or "",
             })
         return {"app": {"name": "Tableauteur Libre", "version": __version__, "licence": "AGPL-3.0-or-later",

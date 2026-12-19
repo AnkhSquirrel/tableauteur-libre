@@ -19,7 +19,7 @@ from tableauteur_libre.resources.catalog import Choice, File, Licence, Option, R
 from tableauteur_libre.resources.jobs import Manager, NoSpace, Refused, Unknown  # noqa: E402
 from tableauteur_libre.settings import Settings  # noqa: E402
 
-LICENCE = Licence("Libre", "CC0-1.0", "https://example.invalid/licence", "Rien.")
+LICENCE = Licence("Libre", "CC0-1.0", "https://example.invalid/licence")
 WORDS = "maison chat chien arbre\n".encode("utf-8") * 50  # made up for the tests
 
 

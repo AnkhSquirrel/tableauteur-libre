@@ -1,9 +1,9 @@
 // The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
 // resource under its category (the first panel it feeds), one folding section each; a resource has a box to tick,
 // its name, which unfolds what it is for, its licence and its sizes, and its options; what is installed, with its
-// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes, or
-// the recommended set: "Installation automatique"), then one confirmation that shows the licences, the sizes and
-// the free space; then it runs alone on the server.
+// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes;
+// "Installation automatique" opens the list with the recommended set ticked), then one confirmation, drawn the
+// same way, that shows the licences, the sizes and the free space; then it runs alone on the server.
 import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
@@ -197,7 +197,7 @@ function about(r, panels, full = true) {
   const others = r.panels.slice(1).map(k => panels[k]);
   const meta = el("p", "rm-meta");
   if (full) {
-    meta.append("Licence : ", link(r.licence.name, r.licence.url, r.licence.summary),
+    meta.append("Licence : ", link(r.licence.name, r.licence.url),
       ` · ${formatSize(r.estimate.download)} à télécharger · ${formatSize(r.estimate.built)} sur le disque · `);
   }
   if (others.length) meta.append(`Sert aussi à : ${others.join(", ")} · `);
@@ -260,20 +260,50 @@ function item(r, panels) {
   return row;
 }
 
-// A category, folded unless opened: its name, then those of its resources and how many are installed.
-function group(key, items, panels) {
+// The options chosen for `r`, as the confirmation names them ("Romans et nouvelles"); none for a default number.
+const chosenText = r => r.options.map(o => {
+  const value = optionsOf(r)[o.name];
+  const choice = o.choices.find(c => c.value === String(value));
+  return choice ? choice.label : o.name === "max_books" && !Number(value) ? "" : `${o.label} : ${value}`;
+}).filter(Boolean).join(", ");
+
+// A resource in the confirmation: its name (which unfolds what it is), its options, its licence.
+function planItem(r, panels) {
+  const row = el("div", "rm-item");
+  const detail = about(r, panels, false);
+  const head = el("div", "rm-head-line");
+  head.append(nameButton(r, detail));
+  const opts = chosenText(r);
+  if (opts) head.append(el("span", "rm-chosen", opts));
+  const licence = el("span", "rm-licence", "Licence : ");
+  licence.append(link(r.licence.name, r.licence.url));
+  head.append(licence);
+  row.append(head, detail);
+  return row;
+}
+
+// A category, folded unless opened: its name, then those of its resources and how many are installed. In the
+// confirmation (`plan`), unfolded, with what will be installed (planItem).
+function group(key, items, panels, plan = false) {
   const box = el("details", "rm-group");
-  box.open = openGroups.has(key);
-  box.addEventListener("toggle", () => { if (box.open) openGroups.add(key); else openGroups.delete(key); });
+  box.open = plan || openGroups.has(key);
+  if (!plan) box.addEventListener("toggle", () => { if (box.open) openGroups.add(key); else openGroups.delete(key); });
   const line = el("summary");
   line.append(el("b", "", panels[key]), el("span", "rm-group-names", items.map(r => r.name).join(", ")));
-  const n = items.filter(r => r.installed).length;
+  const n = plan ? 0 : items.filter(r => r.installed).length;
   if (n) {
     line.append(el("span", "rm-group-state", n < items.length ? `${n} sur ${items.length} installées`
       : n > 1 ? "installées" : "installée"));
   }
-  box.append(line, ...items.map(r => item(r, panels)));
+  box.append(line, ...items.map(r => (plan ? planItem : item)(r, panels)));
   return box;
+}
+
+// The categories of `list` (resources), in the order of the panels, each drawn by group().
+function groups(list, panels, plan = false) {
+  const by = new Map(Object.keys(panels).map(k => [k, []]));
+  for (const r of list) by.get(r.panels[0])?.push(r);
+  return [...by].filter(([, items]) => items.length).map(([key, items]) => group(key, items, panels, plan));
 }
 
 // "Tout annuler": the installation stops, and what it downloaded is deleted; the resources installed stay. One
@@ -317,7 +347,13 @@ function drawFoot() {
   }
   const go = button("rm-primary", "Installer la sélection…", () => confirmView(ids));
   go.disabled = !ids.length || !plan || Boolean(plan.error);
-  foot.replaceChildren(text, button("", "Installation automatique…", startAuto), go);
+  const auto = button("", "Cocher les recommandées", () => {
+    tickRecommended();
+    drawList();
+    askPlan();
+  });
+  auto.disabled = !recommended().some(id => !selected.has(id));
+  foot.replaceChildren(text, auto, go);
 }
 
 function drawList() {
@@ -336,11 +372,7 @@ function drawList() {
     list.append(all);
   }
   if (message) list.append(el("p", "rm-message rm-said", message));
-  const groups = new Map(Object.keys(s.panels).map(k => [k, []]));
-  for (const r of s.resources) groups.get(r.panels[0])?.push(r);
-  for (const [key, items] of groups) {
-    if (items.length) list.append(group(key, items, s.panels));
-  }
+  list.append(...groups(s.resources, s.panels));
   list.append(el("p", "rm-keep", `Les fichiers téléchargés sont ${s.keep_downloads ? "gardés" : "effacés"} une fois `
     + "chaque ressource installée (Paramètres › Stockage)."));
   const scroll = box.querySelector(".rm-body");
@@ -381,22 +413,8 @@ async function confirmView(ids) {
   }
   const wrap = el("div", "rm-confirm");
   wrap.append(el("h3", "", p.ids.length > 1 ? "Installer ces ressources ?" : "Installer cette ressource ?"));
-  const panels = resources().panels;
-  const list = el("ul", "rm-plan");
-  for (const id of p.ids) {
-    const r = byId(id);
-    const li = el("li");
-    const opts = r.options.map(o => {
-      const value = optionsOf(r)[o.name];
-      const choice = o.choices.find(c => c.value === String(value));
-      return choice ? choice.label : o.name === "max_books" && !Number(value) ? "" : `${o.label} : ${value}`;
-    }).filter(Boolean);
-    const detail = about(r, panels, false);
-    li.append(el("b", "", panels[r.panels[0]]), " · ", nameButton(r, detail), opts.length ? ` (${opts.join(", ")})` : "",
-      " — ", link(r.licence.name, r.licence.url, r.licence.summary), el("span", "rm-licence", ` : ${r.licence.summary}`),
-      detail);
-    list.append(li);
-  }
+  const list = el("div", "rm-plan");
+  list.append(...groups(p.ids.map(byId), resources().panels, true));
   const facts = el("dl", "rm-facts");
   const fact = (term, value) => facts.append(el("dt", "", term), el("dd", "", value));
   fact("À télécharger", formatSize(p.download));
@@ -433,41 +451,46 @@ function backToList() {
   askPlan();
 }
 
-function startAuto() {
-  const s = resources();
-  const ids = s.resources.filter(r => r.recommended && r.available && !r.installed && !busyJob(r)).map(r => r.id);
-  if (!ids.length) {
-    message = "Les ressources recommandées sont déjà installées.";
-    drawList();
-    return;
+// The recommended resources that can be installed: neither installed nor under way.
+const recommended = () => resources().resources
+  .filter(r => r.recommended && r.available && !r.installed && !busyJob(r)).map(r => r.id);
+
+// Ticks them, with their default options, and unfolds their categories.
+function tickRecommended() {
+  const ids = recommended();
+  if (!ids.length) message = "Les ressources recommandées sont déjà installées.";
+  for (const id of ids) {
+    delete chosen[id];
+    selected.add(id);
+    openGroups.add(groupOf(id));
   }
-  for (const id of ids) delete chosen[id];  // their default options
-  confirmView(ids);
 }
 
 // --- opening and closing ---------------------------------------------------------------------------------------
 
-// Opens the manager. `select`: ids to tick; `auto`: straight to the confirmation of the recommended set.
+// Opens the manager. `select`: ids to tick; `auto`: the recommended set ticked, and nothing else.
 export async function openManager({ select = [], auto = false } = {}) {
   if (!box) return;
   if (!resources()) await refreshResources();
   if (!resources()) return;
   message = "";
+  if (auto) {
+    selected = new Set();
+    tickRecommended();
+  }
   for (const id of select) {
     if (!byId(id)?.installed) selected.add(id);
     if (byId(id)) openGroups.add(groupOf(id));
   }
   for (const r of resources().resources) if (r.job) openGroups.add(r.panels[0]);  // the jobs' progress
   if (!box.matches(":popover-open")) box.showPopover();
-  if (auto) {
-    startAuto();
-  } else {
-    view = "list";
-    drawList();
-    askPlan();
-    const first = select.length && box.querySelector(`.rm-item[data-id="${select[0]}"]`);
-    if (first) first.scrollIntoView({ block: "center" });
-  }
+  view = "list";
+  plan = null;
+  drawList();
+  askPlan();
+  const first = select.length && box.querySelector(`.rm-item[data-id="${select[0]}"]`);
+  if (first) first.scrollIntoView({ block: "center" });
+  else if (auto) box.querySelector(".rm-body").scrollTop = 0;
 }
 
 export function setupResources() {

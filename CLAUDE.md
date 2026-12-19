@@ -168,9 +168,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`;
     `panelOf` (a resource's category: its first panel). `resources.js`: the manager (a folding section per
     category, the category bold and the names plain; a name unfolds the description, licence and sizes; ticks
-    with dependencies, options, actions, "Tout annuler"; the confirmation with licences, sizes and free space;
-    "Installation automatique"), and the home page's card (one sentence and the two buttons, or the jobs and
-    "Tout annuler").
+    with dependencies, options, actions, "Tout annuler"; "Installation automatique" ticks the recommended set; the
+    confirmation, drawn the same way, with the licences (their names only), sizes and free space), and the home
+    page's card (one sentence and the two buttons, or the jobs and "Tout annuler").
     `credits.js`: the Crédits window (the app and the AGPL, each installed resource, the public-domain note).
   - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage: sizes under each category, the files downloaded
     and "?" on keeping them; Crédits), `theme-menu.js`, `source-menu.js`
