@@ -180,6 +180,13 @@ def database_path(folder, resource_id):
     return Path(folder) / f"{resource_id}.sqlite3"
 
 
+def leftovers(folder, resource_id):
+    """What a build stopped without cleaning up (the server killed, the machine turned off) leaves: the database it
+    was writing, and its journal. Never reused: each build starts from an empty database."""
+    temp = Path(folder) / f"{resource_id}.sqlite3.tmp"
+    return temp, temp.with_name(temp.name + "-journal")
+
+
 def write_meta(db, resource, ctx, extra):
     licence = resource.licence
     values = {
@@ -206,8 +213,8 @@ def write_meta(db, resource, ctx, extra):
 def run(resource, builder, ctx):
     """Builds `resource` with `builder` into its database, replacing the old one only on success."""
     final = database_path(ctx.folder, resource.id)
-    temp = final.with_name(final.name + ".tmp")
-    for leftover in (temp, temp.with_name(temp.name + "-journal")):
+    temp = leftovers(ctx.folder, resource.id)[0]
+    for leftover in leftovers(ctx.folder, resource.id):
         if leftover.exists():
             leftover.unlink()
     ctx.db = sqlite3.connect(str(temp))

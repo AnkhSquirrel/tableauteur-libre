@@ -224,6 +224,27 @@ class Jobs(unittest.TestCase):
         self.manager.cancel_all()  # nothing left: nothing to do
         self.assertEqual(self.install("extra"), ["extra"])  # and a new installation runs as before
 
+    def test_giving_up_deletes_what_a_stopped_build_left(self):
+        """A build cut off by a stop of the server leaves its database half written: cancelling the job deletes it,
+        and so does "Tout annuler"."""
+        self.install("base")
+        self.manager.stop()
+        resources = self.data / "resources"
+        for rid in ("extra", "slow"):
+            for suffix in (".sqlite3.tmp", ".sqlite3.tmp-journal"):
+                (resources / (rid + suffix)).write_bytes(b"half written")
+        (resources / "state.json").write_text(json.dumps(
+            {"jobs": {"extra": {"status": "building", "options": {}}, "slow": {"status": "downloading", "options": {}}}}))
+        self.manager = self.make_manager()
+        self.assertEqual(self.job("extra")["status"], "interrupted")
+        self.assertTrue((resources / "extra.sqlite3.tmp").exists())  # until the job is resumed or given up
+        self.manager.action("extra", "cancel")
+        self.assertIsNone(self.job("extra"))
+        self.assertFalse((resources / "extra.sqlite3.tmp").exists())
+        self.assertTrue((resources / "slow.sqlite3.tmp").exists())
+        self.manager.cancel_all()
+        self.assertEqual(sorted(p.name for p in resources.iterdir() if p.is_file()), ["base.sqlite3", "state.json"])
+
     def test_delete(self):
         self.install("extra")
         with self.assertRaisesRegex(Refused, "Ressource extra en dépend"):

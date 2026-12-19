@@ -336,12 +336,18 @@ class Manager:
             self.lock.notify_all()
 
     def _forget(self, rid):
-        """Drops the job of `rid` (not running), and its downloads unless the resource is installed: those are
-        the ones the settings keep. Called with the lock held."""
+        """Drops the job of `rid` (not running), with the database its build left half written if the server was
+        stopped meanwhile, and its downloads unless the resource is installed: those are the ones the settings
+        keep. Called with the lock held."""
         self.jobs.pop(rid, None)
         if rid in self.queue:
             self.queue.remove(rid)
         self.batch.pop(rid, None)
+        for leftover in build.leftovers(self.folder, rid):
+            try:
+                leftover.unlink()
+            except OSError:  # none, as a rule; or still open (Windows): the next build of it deletes it
+                pass
         if not self.installed(rid):
             shutil.rmtree(self.folder / "downloads" / rid, ignore_errors=True)
 
@@ -396,7 +402,7 @@ class Manager:
                 raise Refused(f"{', '.join(users)} en {'dépendent' if len(users) > 1 else 'dépend'} : "
                               "supprimez-les d'abord.")
             db = build.database_path(self.folder, rid)
-            for p in (db, db.with_name(db.name + ".tmp")):
+            for p in (db, *build.leftovers(self.folder, rid)):
                 if p.exists():
                     try:
                         p.unlink()

@@ -62,9 +62,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     `meta` table, then replaces the old one; downloads are deleted unless `keep_downloads`. `open_ro` for lookups.
   - `jobs.py`: `Manager`, one worker thread, the queue in catalog order (Lexique first), `resources/state.json`
     (a job running at a restart becomes `interrupted`), free-space check, cancel, retry, resume, update, check,
-    remove, sizes, credits; `cancel_all` stops and forgets every job with its downloads (the installed stay). The
-    catalog's `minutes` only weigh the overall progress: no time is shown. Installed = `<id>.sqlite3` exists; its
-    version and options come from `meta`.
+    remove, sizes, credits; `cancel_all` stops and forgets every job with its downloads (the installed stay);
+    forgetting a job also deletes the database a build stopped with the server left half written
+    (`build.leftovers`). The catalog's `minutes` only weigh the overall progress: no time is shown. Installed =
+    `<id>.sqlite3` exists; its version and options come from `meta`.
   - `builders.py`: id -> build function.
   - `build_lexique.py`: Lexique 3.83 -> `forms` (every row, `oe` written `œ`), `spellings` and `deletes` (a
     SymSpell index: first 7 letters, one deleted), `words` (base forms by book frequency), `homonyms` (also a
