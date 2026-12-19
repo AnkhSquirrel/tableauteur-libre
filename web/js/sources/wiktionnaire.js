@@ -1,7 +1,8 @@
 // The Wiktionnaire (resource "wiktionnaire", built from wiktextract's extract): its entries for the word in
-// Définition. The server sends them as JSON (tableauteur_libre/lookup/definition.py); they are drawn here as text,
+// Définition, its synonyms by sense and its antonyms in Synonymes (synonym-list.js). The server sends them as JSON (tableauteur_libre/lookup/definition.py); they are drawn here as text,
 // never as markup. Quotations keep their reference, as the Wiktionnaire shows them.
 import { lookup } from "../api.js";
+import { loadSynonyms, renderSynonyms } from "./synonym-list.js";
 import { go } from "../nav.js";
 import { button, el } from "../util/ui.js";
 
@@ -107,4 +108,14 @@ export const WIKTIONNAIRE_DEF = {
     return root;
   },
   link: (query, data) => data?.url || `https://fr.wiktionary.org/wiki/${encodeURIComponent(query.word.replace(/ /g, "_"))}`,
+};
+
+const pageOf = word => `https://fr.wiktionary.org/wiki/${encodeURIComponent(word.replace(/ /g, "_"))}`;
+
+export const WIKTIONNAIRE_SYN = {
+  name: "Wiktionnaire",
+  resource: "wiktionnaire",
+  load: query => loadSynonyms("wiktionnaire", query),
+  render: renderSynonyms,
+  link: (query, data) => data?.url || pageOf(query.word),
 };

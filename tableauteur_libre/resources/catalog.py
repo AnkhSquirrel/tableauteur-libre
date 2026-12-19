@@ -225,7 +225,8 @@ CATALOG: Tuple[Resource, ...] = (
         built=10 * MB,
         minutes=(1, 2),
         recommended=True,
-        changes="Converti en SQLite : chaque mot avec ses synonymes.",
+        changes=("Converti en SQLite : chaque mot avec ses synonymes ; verbes pronominaux réécrits "
+                 "(« plier(se) » devient « se plier »)."),
     ),
     Resource(
         id="wolf",
@@ -269,7 +270,8 @@ CATALOG: Tuple[Resource, ...] = (
         built=2 * MB,
         minutes=(1, 2),
         recommended=True,
-        changes="Modèles appliqués à chaque verbe ; converti en SQLite.",
+        changes=("Liste des verbes et modèles de conjugaison convertis en SQLite ; temps composés, voix passive "
+                 "et formes pronominales construits par Tableauteur Libre."),
     ),
     Resource(
         id="gutenberg",

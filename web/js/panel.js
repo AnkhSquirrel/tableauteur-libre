@@ -111,6 +111,7 @@ function show(p, source, data) {
   p.data = data;
   showCredit(p, source, source.link ? source.link(p.query, data) : "");
   showContent(p, source.render(data, p.query));
+  if (data.note) addNote(p, data.note);
   if (source.toc) renderToc(p, source.toc(data)); else hideToc(p);
 }
 

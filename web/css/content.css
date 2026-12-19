@@ -52,3 +52,20 @@
 @media (prefers-reduced-motion: reduce) { .conj-tense.flash { animation: none; } }
 .conj-tense h5 { margin: 0 0 3px; font-size: 12.5px; color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
 .conj-rows { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.45; }
+
+/* Synonymes (sources/synonym-list.js): the closest ranked with bars, then the synonyms by meaning. A word is a
+   button that searches it. */
+.syn-word { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.syn-word:hover { color: var(--accent); text-decoration: underline; }
+.rank-list { display: grid; grid-template-columns: minmax(0, max-content) minmax(60px, 1fr) auto; gap: 1px 10px;
+             margin: 2px 0 6px; padding: 0; list-style: none; }
+.rank-list li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.rank-list .syn-word { text-align: left; overflow-wrap: anywhere; }
+.rank-bar { position: relative; height: 7px; border-radius: 4px; background: var(--bg); }
+.rank-bar > span { position: absolute; inset: 0 auto 0 0; width: var(--w, 0); border-radius: 4px; background: var(--bar); }
+.rank-score { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.syn-group { padding-left: 9px; border-left: 2px solid var(--line); }
+.syn-group + .syn-group { margin-top: 8px; }
+.syn-sense { margin: 0; font-size: 12.5px; font-style: italic; color: var(--muted); }
+.syn-line { margin: 0; }
+.syn-labels { font-size: 12px; color: var(--muted); }
