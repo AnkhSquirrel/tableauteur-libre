@@ -241,17 +241,19 @@ class Manager:
 
     def estimate(self, ids, raw_options=None):
         """What installing `ids` (with their dependencies) costs, and whether the disk has room: the confirmation
-        of the page asks this before it installs."""
+        of the page asks this before it installs. `downloads`: each one's download, for the categories' weights."""
         keep = bool(self.settings.get("keep_downloads"))
         with self.lock:
             plan = self._plan(ids, raw_options)
         totals = {"download": 0, "built": 0, "disk": 0}
+        downloads = {}
         for rid, options in plan:
             e = self.catalog[rid].estimate(options, keep)
+            downloads[rid] = e["download"]
             for k in totals:
                 totals[k] += e[k]
         free = self._free()
-        return {"ids": [rid for rid, _ in plan], **totals, "free": free,
+        return {"ids": [rid for rid, _ in plan], **totals, "downloads": downloads, "free": free,
                 "enough": free is None or totals["disk"] <= free}
 
     def install(self, ids, raw_options=None):

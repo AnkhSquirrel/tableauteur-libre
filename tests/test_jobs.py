@@ -242,6 +242,8 @@ class Jobs(unittest.TestCase):
         self.assertEqual(self.manager.jobs, {})
         estimate = self.manager.estimate(["extra"])
         self.assertEqual(estimate["ids"], ["base", "extra"])
+        self.assertEqual(list(estimate["downloads"]), ["base", "extra"])
+        self.assertEqual(sum(estimate["downloads"].values()), estimate["download"])
         self.assertFalse(estimate["enough"])
 
     def test_check_for_updates(self):

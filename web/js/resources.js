@@ -1,10 +1,11 @@
 // The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
-// resource under its category (the first panel it feeds), one folding section each; a resource has a box to tick,
-// its name, which unfolds what it is for, its licence and its sizes, and its options; what is installed, with its
-// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes; the
-// home page's "Installer les ressources" opens the list with the recommended set ticked, "Tout décocher" clears
-// it; the indispensable resource, needed by all the others, stays ticked), then one confirmation, drawn the same
-// way, that shows the licences, the sizes and the free space; then it runs alone on the server.
+// resource under its category (the first panel it feeds), one folding section each, with what those ticked weigh;
+// a resource has a box to tick, its name, which unfolds what it is for, its licence and its sizes, and its options;
+// what is installed, with its actions; the jobs under way, with their progress, and "Tout annuler". Installing is a
+// choice (ticked boxes; the home page's "Installer les ressources" opens the list with the recommended set ticked,
+// "Tout décocher" clears it, "Tout cocher" ticks every one; the indispensable resource, needed by all the others,
+// stays ticked), then one confirmation, drawn the same way, that shows the licences, the sizes and the free space;
+// then it runs alone on the server.
 import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
@@ -286,18 +287,26 @@ function planItem(r, panels) {
   return row;
 }
 
-// A category, folded unless opened: its name, then those of its resources and how many are installed. In the
-// confirmation (`plan`), unfolded, with what will be installed (planItem).
+// A category, folded unless opened: its name, then how many of its resources are installed and the place of its
+// weight (drawWeights). In the confirmation (`plan`), unfolded, with what will be installed (planItem), and no
+// weight: the facts under it give the sizes.
 function group(key, items, panels, plan = false) {
   const box = el("details", "rm-group");
   box.open = plan || openGroups.has(key);
   if (!plan) box.addEventListener("toggle", () => { if (box.open) openGroups.add(key); else openGroups.delete(key); });
   const line = el("summary");
-  line.append(el("b", "", panels[key]), el("span", "rm-group-names", items.map(r => r.name).join(", ")));
+  line.append(el("b", "", panels[key]));
   const n = plan ? 0 : items.filter(r => r.installed).length;
   if (n) {
     line.append(el("span", "rm-group-state", n < items.length ? `${n} sur ${items.length} installées`
       : n > 1 ? "installées" : "installée"));
+  }
+  if (!plan) {
+    const size = el("span", "rm-group-size");
+    size.dataset.key = key;
+    size.title = "À télécharger";
+    size.hidden = true;
+    line.append(size);
   }
   box.append(line, ...items.map(r => (plan ? planItem : item)(r, panels)));
   return box;
@@ -332,11 +341,23 @@ function overallBar(s) {
   return wrap;
 }
 
-// What the selection costs, and the buttons.
+// What the resources ticked in each category weigh to download, with their options: the server's estimate once it
+// has answered, meanwhile the catalog's. Nothing for a category with none ticked.
+function drawWeights(ids) {
+  for (const size of box.querySelectorAll(".rm-group-size")) {
+    const mine = ids.filter(id => groupOf(id) === size.dataset.key);
+    size.hidden = !mine.length;
+    size.textContent = mine.length
+      ? formatSize(mine.reduce((sum, id) => sum + (plan?.downloads?.[id] ?? byId(id).estimate.download), 0)) : "";
+  }
+}
+
+// What the selection costs, and the buttons; the categories' weights.
 function drawFoot() {
   const foot = box?.querySelector(".rm-foot");
-  if (!foot) return;
+  if (!foot || view !== "list") return;  // an estimate that comes after "Installer la sélection…" changes nothing
   const ids = selection();
+  drawWeights(ids);
   const text = el("p", "rm-total");
   if (!ids.length) {
     text.textContent = "Cochez les ressources à installer.";
@@ -366,7 +387,17 @@ function drawFoot() {
     askPlan();
   });
   none.disabled = ids.every(id => indispensable(byId(id)));
-  foot.replaceChildren(text, none, auto, go);
+  // Every resource that can be installed, with the options chosen; their categories unfold.
+  const all = button("", "Tout cocher", () => {
+    for (const id of tickable()) {
+      selected.add(id);
+      openGroups.add(groupOf(id));
+    }
+    drawList();
+    askPlan();
+  });
+  all.disabled = tickable().every(id => selected.has(id) || indispensable(byId(id)));
+  foot.replaceChildren(text, none, all, auto, go);
 }
 
 function drawList() {
@@ -460,9 +491,9 @@ function backToList() {
   askPlan();
 }
 
-// The recommended resources that can be installed: neither installed nor under way.
-const recommended = () => resources().resources
-  .filter(r => r.recommended && r.available && !r.installed && !busyJob(r)).map(r => r.id);
+// The resources that can be installed: available, neither installed nor under way; and the recommended among them.
+const tickable = () => resources().resources.filter(r => r.available && !r.installed && !busyJob(r)).map(r => r.id);
+const recommended = () => tickable().filter(id => byId(id).recommended);
 
 // Ticks them, with their default options, and unfolds their categories.
 function tickRecommended() {
