@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.DS_Store
+.claude/settings.local.json
+# A data folder kept inside the project by mistake (--data ./data): never commit downloaded data.
+/data/
+*.sqlite3
+*.part
