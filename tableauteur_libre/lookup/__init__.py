@@ -60,4 +60,4 @@ def lookups():
 def lists():
     """name -> function(store) -> text, for GET /api/lists/<name>."""
     from tableauteur_libre.lookup import words
-    return {"words": words.word_list, "homonyms": words.homonym_list, "adverbs": words.adverb_list}
+    return {"words": words.word_list}

@@ -1,6 +1,7 @@
 """The Lexique build (resources/build_lexique.py) and the word lookups (lookup/words.py), on a few rows written
 for the tests in Lexique's format (made-up frequencies, never an excerpt of the real table)."""
 import json
+import sqlite3
 import sys
 import urllib.parse
 import tempfile
@@ -150,15 +151,16 @@ class Lexique(unittest.TestCase):
         self.assertIn("à tue-tête", listed)
         self.assertNotIn("etc.", listed)
         self.assertIn("CC BY-SA 4.0", text)
-        homonyms = words.homonym_list(self.store).splitlines()
-        self.assertIn("fermée\tfermer\tfermé", homonyms)
-        self.assertIn("suis\tsuivre,être", homonyms)
-        self.assertIn("souriant\tsourire\tsouriant\tp", homonyms)
-        self.assertIn("chuchotant\tchuchoter\t\tp", homonyms)
-        self.assertIn("étudiant\tétudier\tétudiant", homonyms)
-        adverbs = words.adverb_list(self.store).splitlines()
-        self.assertIn("lentement", adverbs)
-        self.assertNotIn("appartement", adverbs)
+        db = sqlite3.connect(Path(self.folder.name) / "lexique.sqlite3")
+        self.addCleanup(db.close)
+        homonyms = {row[0]: row[1:] for row in db.execute("SELECT form, verbs, base, participle FROM homonyms")}
+        self.assertEqual(homonyms["fermée"], ("fermer", "fermé", 0))
+        self.assertEqual(homonyms["suis"], ("suivre,être", None, 0))
+        self.assertEqual(homonyms["souriant"], ("sourire", "souriant", 1))
+        self.assertEqual(homonyms["chuchotant"], ("chuchoter", None, 1))
+        self.assertEqual(homonyms["étudiant"], ("étudier", "étudiant", 0))
+        adverbs = [form for (form,) in db.execute("SELECT form FROM adverbs")]
+        self.assertEqual(adverbs, ["lentement"])
 
     def test_missing(self):
         empty = lookup.Store(FakeManager(Path(self.folder.name) / "nothing"))

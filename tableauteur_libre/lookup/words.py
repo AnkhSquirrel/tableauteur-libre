@@ -1,6 +1,5 @@
-"""What Lexique says of a word (GET /api/resolve), its close spellings when it does not know it, and the lists the
-page loads once (GET /api/lists/words|homonyms|adverbs, in the text formats of web/js/words.js, homonyms.js and
-adverbs.js)."""
+"""What Lexique says of a word (GET /api/resolve), its close spellings when it does not know it, and the words the
+search box suggests (GET /api/lists/words, in the text format of web/js/words.js)."""
 from tableauteur_libre.config import WORD_MAX
 from tableauteur_libre.lookup import BadRequest
 from tableauteur_libre.resources.build_lexique import PREFIX
@@ -138,20 +137,3 @@ def word_list(store):
     return _cached(store, "words", lambda db: (
         "# Mots proposés par la recherche, les plus fréquents dans les livres d'abord.\n" + CREDIT
         + "".join(w + "\n" for (w,) in db.execute("SELECT word FROM words ORDER BY rank"))))
-
-
-def homonym_list(store):
-    """Lines "spelling<TAB>verbs<TAB>base<TAB>p", as web/js/homonyms.js reads them."""
-    def make(db):
-        lines = []
-        for form, verbs, base, participle in db.execute("SELECT form, verbs, base, participle FROM homonyms ORDER BY key"):
-            lines.append("\t".join([form, verbs, base or "", "p" if participle else ""]).rstrip("\t") + "\n")
-        return ("# Formes à deux lectures : la forme, ses verbes, le nom ou l'adjectif qu'elle est aussi, « p » pour un\n"
-                "# participe présent avant tout.\n" + CREDIT + "".join(lines))
-    return _cached(store, "homonyms", make)
-
-
-def adverb_list(store):
-    return _cached(store, "adverbs", lambda db: (
-        "# Adverbes en « -ment ».\n" + CREDIT
-        + "".join(f + "\n" for (f,) in db.execute("SELECT form FROM adverbs ORDER BY key"))))

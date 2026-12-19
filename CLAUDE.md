@@ -55,7 +55,7 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `__init__.py`: `Store`, and `Missing` (503, with the resource to install), `NotFound` (404), `BadRequest`
   (400). `words.py`: `resolve` (entry the panels show: a verb form searches its infinitive, ranked by books and
   films together, so `suis` -> `être`; a word that is also a noun or adjective stays as such; pronoun kept),
-  close spellings (probes with up to two deletions, then Damerau-Levenshtein <= 2), and the lists.
+  close spellings (probes with up to two deletions, then Damerau-Levenshtein <= 2), and the words list.
 - `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
   `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
@@ -65,7 +65,7 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`)
-  and `GET /api/lists/words|homonyms|adverbs` (text, a `#` header with the credit).
+  and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 - `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
