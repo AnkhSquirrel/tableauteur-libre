@@ -77,21 +77,74 @@
 .toc-grid .tense.compound { background: color-mix(in srgb, var(--c) 15%, var(--panel)); }
 .toc-grid .tense:hover { background: color-mix(in srgb, var(--c) 55%, var(--panel)); }
 .toc-grid .tense[aria-current="true"] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--deep)); }
+/* "?" badge on the current tense's top-right corner: opens the bubble with its uses (tense-tip.js). */
+.toc-info { position: absolute; top: -7px; right: -6px; z-index: 1; width: 13px; height: 13px; padding: 0;
+            border: 1.5px solid var(--panel); border-radius: 50%; background: color-mix(in srgb, var(--c) 70%, var(--deep));
+            color: var(--panel); font: 700 8.5px/1 var(--font); cursor: help; }
+.toc-info:hover, .toc-info[aria-expanded="true"] { background: var(--ink); }
+.toc-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Narrow panels: smaller text so Indicatif's four columns still fit on one line each. */
 @container (max-width: 440px) {
   .toc-grid { gap: 1px; }
   .toc-grid .tense { font-size: 12px; padding: 1px 2px; }
 }
 
-/* Line above Définition for a word that is also a verb's form: the verbs, each a button that searches it. */
-.homo-note { --c: var(--verb); flex: none; display: flex; flex-wrap: wrap; align-items: center;
+/* Bubble of a "?" badge (a popover, placed by tip.js): the uses of the current tense, or the ways to do without
+   a poor word, a participle or an adverb, or what words taken for one another mean, or what to write in place of
+   a criticised use. Its colour, --c: the mood's (data-mood), or the kind's (data-kind); grey without either.
+   (.chart-tip is the chart's.) */
+.help-tip { position: fixed; inset: auto; margin: 0; width: max-content;
+            max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto;
+            padding: 8px 10px 9px; border: 1px solid var(--line); border-left: 4px solid var(--c, var(--muted));
+            border-radius: 6px; background: var(--panel); color: var(--ink);
+            box-shadow: 0 4px 16px var(--shadow); font-size: 12.5px; line-height: 1.4; }
+.help-tip[data-kind="poor"] { --c: var(--poor); }
+.help-tip[data-kind="confuse"] { --c: var(--accent); }
+.tip-title { font-weight: 700; color: color-mix(in srgb, var(--c, var(--muted)) 55%, var(--deep)); }
+.tip-sum { margin: 2px 0 6px; }
+.tip-uses { margin: 0; padding-left: 16px; }
+.tip-uses li + li { margin-top: 3px; }
+.tip-ex { display: block; font-style: italic; color: var(--muted); }
+.tip-way { font-weight: 600; }
+.tip-before, .tip-after { display: block; }
+.tip-before { color: var(--muted); }
+.tip-note { margin: 6px 0 0; padding-top: 5px; border-top: 1px solid var(--line); color: var(--muted); }
+
+/* Line above Définition for a word that is also a verb's form: the verbs, each a button that searches it. The
+   same, in the accent colour, for a word often taken for others (those words) or a criticised use (confuse-).
+   The words to search in the répertoire de conseils look the same (advice-word, in the colour of their kind). */
+.homo-note, .confuse-note { --c: var(--verb); flex: none; display: flex; flex-wrap: wrap; align-items: center;
              gap: 4px 8px; padding: 7px 10px; border: 1px solid var(--line); border-left: 4px solid var(--c);
              border-radius: 10px; background: var(--panel); font-size: 13px; line-height: 1.4; }
-.homo-note[hidden] { display: none; }
-.homo-verb { padding: 1px 9px; border: 1px solid var(--c); border-radius: 999px; background: none;
-             color: var(--c); font: inherit; cursor: pointer; }
-.homo-verb:hover { background: var(--c); color: var(--panel); }
-.homo-verb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.confuse-note { --c: var(--accent); }
+.homo-note[hidden], .confuse-note[hidden] { display: none; }
+.homo-verb, .confuse-word, .advice-word { padding: 1px 9px; border: 1px solid var(--c); border-radius: 999px;
+             background: none; color: var(--c); font: inherit; cursor: pointer; }
+.homo-verb:hover, .confuse-word:hover, .advice-word:hover { background: var(--c); color: var(--panel); }
+.homo-verb:focus-visible, .confuse-word:focus-visible,
+.advice-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Line above Définition for a poor word, or for a present participle (its verbs, in the verbs' colour) or an
+   adverb in "-ment" (which have no level); the colours of the levels are in base.css. */
+.poor-note { --c: var(--verb); flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+             padding: 7px 10px; border: 1px solid var(--line); border-left: 4px solid var(--poor-bg, var(--poor));
+             border-radius: 10px; background: color-mix(in srgb, var(--poor-bg, var(--poor)) 9%, var(--panel));
+             font-size: 13px; line-height: 1.4; }
+.poor-note[hidden] { display: none; }
+/* Its level, as rising bars: the ones not lit stay faint. */
+.poor-bars { display: inline-flex; align-items: flex-end; gap: 2px; }
+.poor-bars span { width: 4px; height: 13px; border-radius: 1px; background: var(--poor); opacity: .2; }
+.poor-bars span:nth-child(1) { height: 5px; }
+.poor-bars span:nth-child(2) { height: 9px; }
+.poor-bars .on { opacity: 1; }
+/* "?" badge: opens the bubble with the ways to do without the word; on a confuse- line, what the words mean,
+   or what to write instead. */
+.poor-info, .confuse-info { flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+             background: var(--poor); color: var(--panel); font: 700 11px/1 var(--font); cursor: help; }
+.confuse-info { background: var(--accent); }
+.poor-info:hover, .poor-info[aria-expanded="true"],
+.confuse-info:hover, .confuse-info[aria-expanded="true"] { background: var(--ink); }
+.poor-info:focus-visible, .confuse-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* Stacked columns: the lines on the word typed over the definition, itself over the words around it (bottom
    ~45 %), synonyms over their usage (bottom ~37 %), conjugation over the examples. A folded panel there is a

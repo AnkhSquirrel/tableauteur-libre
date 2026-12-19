@@ -1,10 +1,12 @@
 // The home page, in place of the panels while no word is searched (app.js, showHome): what the server
 // knows of the searches, drawn from the answers history.js gets (onHistory). Nothing more is asked.
-// Two cards: "Statistiques" (numbers, the most searched words) and "Historique" (the history, then the words
-// counted that it no longer has). A click on a word searches it. Before them, while a resource is missing,
-// the card of the resource manager (resources.js, `setFirstRun`).
+// Two cards: "Statistiques" (numbers, the most searched words, the poor words searched: poor.js) and
+// "Historique" (the history, then the words counted that it no longer has). A click on a word searches it.
+// Before them, while a resource is missing, the card of the resource manager (resources.js, `setFirstRun`).
+import { poorBars } from "./advice-body.js";
 import { historyWord, onHistory } from "./history.js";
 import { go } from "./nav.js";
+import { poorOf, poorTip } from "./poor.js";
 import { el } from "./util/ui.js";
 
 const RANKED = 10;  // words in each ranking
@@ -30,11 +32,12 @@ function tile(value, label, tip = "") {
 // The class giving a word its colour (css/base.css), as in the history: verbs, other words, or none if not known.
 const kindClass = verb => verb === null || verb === undefined ? "" : verb ? "hist-verb" : "hist-other";
 
-// `rows`: [{ word, count, verb }], the most searched first; each with a bar scaled to the first.
-function ranking(rows) {
-  const list = el("ol", "home-ranking");
+// `rows`: [{ word, count, verb, extra? }], the most searched first; each with a bar scaled to the first.
+// `extra`: an element shown after the word (the level of a poor word), in a column of its own (`className`).
+function ranking(rows, className = "") {
+  const list = el("ol", `home-ranking ${className}`.trim());
   const max = rows.length ? rows[0].count : 1;
-  for (const { word, count, verb } of rows) {
+  for (const { word, count, verb, extra } of rows) {
     const li = el("li", kindClass(verb));
     const name = el("button", "home-rank-word", word);
     name.type = "button";
@@ -46,7 +49,7 @@ function ranking(rows) {
     bar.firstChild.style.setProperty("--w", `${Math.max(2, Math.round(100 * count / max))}%`);
     const n = el("span", "home-count", number(count));
     n.title = searches(count);
-    li.append(name, bar, n);
+    li.append(name, ...(extra ? [extra] : []), bar, n);
     list.append(li);
   }
   return list;
@@ -72,14 +75,26 @@ function statsCard(words, counts, ranked, kinds) {
   const total = ranked.reduce((sum, r) => sum + r.count, 0);
   const known = words.filter(w => w.verb !== null);
   const verbs = known.filter(w => w.verb).length;
+  const poor = ranked.filter(r => poorOf(r.word));
+  const poorTotal = poor.reduce((sum, r) => sum + r.count, 0);
   const tiles = el("div", "home-tiles");
   tiles.append(
     tile(number(total), "Recherches", "Chaque recherche d’un mot, depuis tous les navigateurs"),
     tile(number(counts.size), "Mots différents"),
     tile(known.length ? percent(verbs, known.length) : "—", "Verbes",
       `${number(verbs)} sur les ${number(known.length)} mots de l’historique dont la nature est connue`),
-    tile(ranked.length ? number(ranked[0].count) : "—", "Record", ranked.length ? `« ${ranked[0].word} »` : ""));
-  card.append(tiles, heading("Les plus cherchés"), ranking(ranked.slice(0, RANKED).map(r => ({ ...r, verb: kinds.get(r.word) }))));
+    tile(total ? percent(poorTotal, total) : "—", "Mots pauvres",
+      `${searches(poorTotal)} de mots pauvres sur ${number(total)}`));
+  card.append(tiles, heading("Les plus cherchés"),
+    ranking(ranked.slice(0, RANKED).map(r => ({ ...r, verb: kinds.get(r.word) }))));
+  if (poor.length) {
+    card.append(heading("Mots pauvres les plus cherchés"), ranking(poor.slice(0, RANKED).map(r => {
+      const level = poorOf(r.word);
+      const bars = poorBars(level);
+      bars.title = poorTip(level);
+      return { ...r, verb: kinds.get(r.word) ?? (level.kind === "verb"), extra: bars };
+    }), "poor"));
+  }
   return card;
 }
 

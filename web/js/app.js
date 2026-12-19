@@ -1,7 +1,10 @@
 // Entry point: builds the panels, and runs a search whenever the URL hash changes. Lexique says first what a word
 // is (GET /api/resolve): a conjugated form searches its verb, a word Lexique does not know asks no other panel,
 // is not counted, and gets the close spellings. Each panel then asks its own sources, if their resources are
-// installed; else it names them, with a button that opens the resource manager.
+// installed; else it names them, with a button that opens the resource manager. Above Définition, the lines on
+// the word typed: the verbs it is also a form of, then the advice (advice-lines.js).
+import { adviceLines, hideAdvice, showAdvice } from "./advice-lines.js";
+import { setupAdvice } from "./advice.js";
 import { lookup } from "./api.js";
 import { BASE, PANELS } from "./config.js";
 import { setupCredits } from "./credits.js";
@@ -16,6 +19,7 @@ import { homeCard, openManager, setupResources } from "./resources.js";
 import { setupSettings } from "./settings.js";
 import { state } from "./state.js";
 import { setupSuggest } from "./suggest.js";
+import { hideTips } from "./tip.js";
 import { startUsage, synonymsShown } from "./usage.js";
 import { cleanWord, plain, stripPronoun } from "./util/text.js";
 import { button, el } from "./util/ui.js";
@@ -45,15 +49,20 @@ function showHomonyms(info, shown) {
   const verbs = info ? info.verbs.filter(v => plain(v) !== plain(stripPronoun(shown))) : [];
   homoNote.hidden = !verbs.length;
   if (!verbs.length) return;
-  const form = info.participle ? "le participe présent" : "une forme";
   homoNote.replaceChildren(
-    el("span", "", `« ${info.word} » est aussi ${form} ${verbs.length > 1 ? "des verbes" : "du verbe"}`),
+    el("span", "", `« ${info.word} » est aussi une forme ${verbs.length > 1 ? "des verbes" : "du verbe"}`),
     ...verbButtons(verbs));
 }
 
-// Three columns: the line on the word typed over the definition and the words around it; the synonyms over
+// No line above Définition: at a search's start, and when it stops on an error.
+function hideLines() {
+  homoNote.hidden = true;
+  hideAdvice();
+}
+
+// Three columns: the lines on the word typed over the definition and the words around it; the synonyms over
 // their usage; the conjugation over the examples.
-const COLUMNS = [[homoNote, "def", "around"], ["syn", "usage"], ["conj", "ex"]];
+const COLUMNS = [[homoNote, ...adviceLines, "def", "around"], ["syn", "usage"], ["conj", "ex"]];
 for (const column of COLUMNS) {
   const col = el("div", "col");
   col.append(...column.map(part => typeof part === "string" ? byId(part).el : part));
@@ -105,7 +114,8 @@ function goHome() {
   shownResources = null;
   document.title = TITLE;
   noCurrent();
-  homoNote.hidden = true;
+  hideLines();
+  hideTips();
   for (const p of panels) resetPanel(p);
   showHome(true);
 }
@@ -131,7 +141,7 @@ async function search(raw, again = false) {
   if (NARROW.matches) input.blur();  // closes the on-screen keyboard
   if (document.activeElement === input) input.select();  // the next word typed replaces this one
   for (const p of panels) waitPanel(p);
-  homoNote.hidden = true;
+  if (!again) hideLines();  // the same word again: the lines stay, and a bubble open with them
   await ordered;
   shownOrder = orderKey();
   shownResources = installedKey();
@@ -142,6 +152,7 @@ async function search(raw, again = false) {
   } catch (err) {
     if (token !== state.token) return;
     noCurrent();
+    hideLines();
     if (err.status === 503) {  // Lexique: Définition offers it, the others wait for it
       for (const p of panels) {
         if (p === def) showMissing(p, [BASE]); else showMsg(p, `Installez d'abord ${nameOf(BASE)}.`);
@@ -153,12 +164,14 @@ async function search(raw, again = false) {
   }
   if (token !== state.token) return;
   if (!info.known) {
+    hideLines();
     stopSearch(typed, info.close);
     return;
   }
   const word = info.entry;
   state.word = word;
-  showHomonyms(info, word);
+  if (showAdvice(info, typed)) homoNote.hidden = true;  // the participle line names the verbs
+  else showHomonyms(info, word);
   if (word !== counted) {
     counted = word;
     addHistory(word, info.verb);  // and one more in the counts, in the same request
@@ -190,6 +203,7 @@ onResources(s => {
 
 setupHome();
 setupHistory();
+setupAdvice();
 setupResources();
 setupCredits();
 setupSettings(applyOrder);

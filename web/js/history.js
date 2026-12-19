@@ -1,10 +1,11 @@
 // The words searched, shown in the header: the server's list, the same for every browser,
 // newest on the left; or (the button before them) the most searched of all those the
 // server has counted. A click searches the word again.
-// Verbs and other words have their own colour (css/base.css), and the number of searches, from 2, is on
-// the bottom corner.
+// Verbs and other words have their own colour (css/base.css), a poor word (poor.js) a "~" on the top corner,
+// and the number of searches, from 2, is on the bottom corner.
 import { addToHistory, deleteHistory, getHistory } from "./api.js";
 import { go } from "./nav.js";
+import { poorOf, poorTip } from "./poor.js";
 import { load, save } from "./util/storage.js";
 import { button, el } from "./util/ui.js";
 
@@ -100,11 +101,15 @@ export function historyWord({ word, verb }, count) {
   const b = button("hist-word", word);
   b.dataset.word = word;  // the button's text may also hold the badges
   if (verb !== null) b.classList.add(verb ? "hist-verb" : "hist-other");
-  const repeated = count > 1;  // a single search is not worth a mark
-  if (repeated) {
-    b.append(corner("count-badge", String(count)));
-    b.title = `${count} recherches`;
+  const poor = poorOf(word);
+  if (poor) {
+    b.dataset.poor = poor.level;
+    b.append(corner("poor-badge", "~"));
   }
+  const repeated = count > 1;  // a single search is not worth a mark
+  if (repeated) b.append(corner("count-badge", String(count)));
+  const title = [poor && poorTip(poor), repeated && `${count} recherches`].filter(Boolean).join("\n");
+  if (title) b.title = title;
   return b;
 }
 

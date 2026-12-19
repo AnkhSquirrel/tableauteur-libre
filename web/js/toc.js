@@ -3,10 +3,13 @@
 //   [{ title, rows: [{ id, label, lines: [[{ id, label }], …] }] }]
 // one section per voice, one row per mood, one line of simple tenses then one of compound tenses. `id` names the
 // element of the content it scrolls to (data-toc). The panel opens on the tense last clicked (p.tocFocus), else on
-// its spec.focus; p.onPick, if set, is told of each click.
+// its spec.focus; p.onPick, if set, is told of each click. The current tense has a "?" badge with its uses
+// (tense-tip.js).
+import { hideTenseTip, showTenseBadge } from "./tense-tip.js";
 import { button, el, segmented } from "./util/ui.js";
 
 export function hideToc(p) {
+  hideTenseTip(p);
   p.toc.hidden = true;
   p.toc.replaceChildren();
   p.tocSections = null;
@@ -35,6 +38,7 @@ export function renderToc(p, sections) {
 // One block per mood: its name, then its tenses in a grid where line 2 (compound tenses) is aligned under line 1
 // (simple tenses). The voice switch sits at the right of the first block's name.
 function draw(p) {
+  hideTenseTip(p);
   const sections = p.tocSections;
   const voices = sections.length > 1 &&
     segmented("Voix", sections.map(s => ({ key: s.title, text: s.title })), p.tocSection, title => {
@@ -87,10 +91,13 @@ function jump(p, row, item, byUser = true) {
   if (!target) return;
   p.toc.querySelectorAll("[aria-current]").forEach(b => b.removeAttribute("aria-current"));
   const b = [...p.toc.querySelectorAll(".tense")].find(x => x.dataset.target === item.id);
-  if (b) b.setAttribute("aria-current", "true");
+  const tense = item.id.split("/").pop();
+  if (b) {
+    b.setAttribute("aria-current", "true");
+    showTenseBadge(p, b, row.id, tense);
+  }
   p.content.querySelectorAll(".current").forEach(e => e.classList.remove("current"));
   target.classList.add("current");
-  const tense = item.id.split("/").pop();
   const section = p.tocSections?.find(s => s.title === p.tocSection);
   const voice = section?.voice || p.tocSection;
   if (!byUser) {

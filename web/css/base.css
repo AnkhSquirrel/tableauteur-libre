@@ -60,18 +60,32 @@ form button { display: flex; flex: none; align-items: center; padding: 7px 12px;
 .hist-word:hover { color: var(--word, var(--ink)); border-color: var(--word, var(--accent)); }
 .hist-word[aria-current] { color: var(--word, var(--muted)); border-color: var(--word, var(--muted)); font-weight: 600; }
 
+/* Poor words (poor.js), in the history and above Définition: red for level 1, fainter for 2 and 3. */
+[data-poor="1"] { --poor-bg: var(--poor); --poor-ink: var(--panel); }
+[data-poor="2"] { --poor-bg: color-mix(in srgb, var(--poor) 45%, var(--panel));
+                  --poor-ink: color-mix(in srgb, var(--poor) 45%, var(--deep)); }
+[data-poor="3"] { --poor-bg: color-mix(in srgb, var(--poor) 18%, var(--panel));
+                  --poor-ink: color-mix(in srgb, var(--poor) 72%, var(--deep)); }
+.poor-badge { flex: none; display: inline-flex; align-items: center; justify-content: center;
+              width: 15px; height: 15px; border-radius: 50%; background: var(--poor-bg);
+              color: var(--poor-ink); font: 700 12px/1 var(--font); }
+.hist-word .poor-badge { position: absolute; top: -6px; right: -4px; box-shadow: 0 0 0 1.5px var(--panel); }
+
 /* Number of searches of a word of the history: a long one grows to the left. */
 .count-badge { position: absolute; bottom: -6px; right: -4px; min-width: 14px; height: 14px; padding: 0 4px;
                border-radius: 7px; background: var(--line); color: var(--ink); box-shadow: 0 0 0 1.5px var(--panel);
                font: 600 10px/14px var(--font); text-align: center; font-variant-numeric: tabular-nums; }
 
-/* Settings: a gear at the right end, and its menu (a popover, positioned by settings.js). Before it, while
-   resources are being installed, the progress badge (resources.css). */
-#settings, #history-order { flex: none; display: flex; padding: 6px; border: 0; border-radius: 8px;
-                            background: none; color: var(--muted); cursor: pointer; }
-#settings { margin-left: auto; }
-#job-badge:not([hidden]) + #settings { margin-left: -6px; }
-#settings:hover, #settings:has(+ :popover-open), #history-order:hover { background: var(--bg); color: var(--ink); }
+/* Settings: a gear at the right end, and its menu (a popover, positioned by settings.js). The book before it
+   opens the répertoire de conseils (below); before the book, while resources are being installed, the progress
+   badge (resources.css). */
+#settings, #advice, #history-order { flex: none; display: flex; padding: 6px; border: 0; border-radius: 8px;
+                                     background: none; color: var(--muted); cursor: pointer; }
+#advice { margin-left: auto; }
+#job-badge:not([hidden]) + #advice { margin-left: -6px; }
+#settings { margin-left: -8px; }  /* next to the book */
+#settings:hover, #settings:has(+ :popover-open), #advice:hover, #advice:has(+ :popover-open),
+#history-order:hover { background: var(--bg); color: var(--ink); }
 #settings-menu { position: fixed; inset: auto; margin: 0; width: 270px; padding: 5px;
                  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
                  box-shadow: 0 4px 16px var(--shadow); font-size: 14px; }
@@ -79,7 +93,7 @@ form button { display: flex; flex: none; align-items: center; padding: 7px 12px;
                         background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 #settings-menu button:hover { background: var(--bg); }
 #settings-menu button[aria-disabled] { opacity: .5; cursor: default; }
-#settings:focus-visible, #history-order:focus-visible,
+#settings:focus-visible, #advice:focus-visible, #history-order:focus-visible,
 #settings-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 #settings-menu label { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
 #settings-menu label:hover { background: var(--bg); }
@@ -126,3 +140,52 @@ form button { display: flex; flex: none; align-items: center; padding: 7px 12px;
 
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--cols, repeat(3, minmax(0, 1fr)));
        gap: 10px; padding: 10px; }
+
+/* The répertoire de conseils (advice.js): a popover under the header, placed by advice.js. A head with the
+   filter, the tabs, then the list, which scrolls. While filtering, each tab's title replaces its introduction. */
+#advice-box { position: fixed; inset: auto; margin: 0; width: min(820px, calc(100vw - 20px)); padding: 0;
+              border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+              box-shadow: 0 4px 16px var(--shadow); font-size: 14px; }
+#advice-box:popover-open { display: flex; flex-direction: column; }
+#advice-box [hidden] { display: none; }
+.advice-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 8px 14px; }
+.advice-title { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.advice-filter { flex: 1; min-width: 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
+                 background: var(--panel); color: var(--ink); font: inherit; }
+.advice-filter:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.advice-close { flex: none; padding: 4px 9px; border: 0; border-radius: 6px; background: none; color: var(--muted);
+                font: inherit; cursor: pointer; }
+.advice-close:hover { background: var(--bg); color: var(--ink); }
+.advice-close:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+#advice-box .advice-tabs { align-self: flex-start; flex-wrap: wrap; margin: 0 14px 10px; }  /* wraps in a narrow window */
+#advice-box .advice-tabs button { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+#advice-box .advice-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.advice-list { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 14px; border-top: 1px solid var(--line); }
+.advice-kind { --c: var(--muted); }
+.advice-kind[data-kind="poor"] { --c: var(--poor); }
+.advice-kind[data-kind="confuse"] { --c: var(--accent); }
+.advice-kind-title { display: none; margin: 14px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+#advice-box.filtering .advice-kind-title { display: block; }
+#advice-box.filtering .advice-intro { display: none; }
+.advice-intro { margin: 12px 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.advice-group h4 { margin: 14px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+/* A piece of advice: a line, folded, with a chevron; unfolded, the text of its bubble (tip-* in panel.css). */
+.advice-entry { border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.advice-entry > summary { display: flex; align-items: center; gap: 8px; padding: 7px 6px; list-style: none;
+                          border-radius: 5px; cursor: pointer; }
+.advice-entry > summary::-webkit-details-marker { display: none; }
+.advice-entry > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px;
+                                  border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.advice-entry[open] > summary::before { transform: rotate(45deg); }
+.advice-entry > summary:hover { background: var(--bg); }
+.advice-entry > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.advice-name { flex: 0 1 auto; font-weight: 600; }
+.advice-entry[open] .advice-name { color: color-mix(in srgb, var(--c) 55%, var(--deep)); }
+.advice-sense { flex: none; color: var(--muted); }
+.advice-sum { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.advice-entry[open] .advice-sum { display: none; }
+.advice-entry > :not(summary) { margin-left: 22px; margin-right: 8px; }
+.advice-entry[open] > :last-child { margin-bottom: 10px; }
+.advice-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; color: var(--muted); }
+.advice-none { margin: 14px 0 0; color: var(--muted); }
+.advice-none:empty { display: none; }

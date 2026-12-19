@@ -24,6 +24,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - `docs/RESOURCES.md`: the resources checked before they went into the catalog (URL, size, checksum, format,
   licence, terms for automated clients), and those left out, with the reason. Update it with any change to
   the catalog.
+- `docs/ADVICE.md`: the advice (the lines above Définition, the bubbles, the tenses, the répertoire): the rules
+  its texts follow, the public-domain books they quote, what each file holds.
 - `server.py`: entry point only; calls `tableauteur_libre.app.main`.
 - `tableauteur_libre/config.py`: defaults, `REPOSITORY` and `USER_AGENT` (sent with every download),
   `PAGE_HEADERS` (the page's Content-Security-Policy), `WORD_MAX`, `HISTORY_MAX`, MIME types for `web/`.
@@ -109,11 +111,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
-  - `index.html`: the header (search box, history, the job badge, the settings menu), the Ressources and
-    Crédits windows (popovers), `main#panels`, `section#home`. `js/theme.js` is a plain script, run before the
-    page is drawn.
-  - `css/base.css` (the light theme's variables, the series of Usage, header, menu), `themes.css` (the other
-    themes), `panel.css` (panels, messages, "Installer" button, footer credit, folded strip), `content.css` (what
+  - `index.html`: the header (search box, history, the job badge, the répertoire's book, the settings menu),
+    the Répertoire de conseils, Ressources and Crédits windows (popovers), `main#panels`, `section#home`.
+    `js/theme.js` is a plain script, run before the page is drawn.
+  - `css/base.css` (the light theme's variables, the series of Usage, header, menu, the levels of the poor words,
+    the répertoire), `themes.css` (the other themes), `panel.css` (panels, messages, "Installer" button, footer
+    credit, folded strip, the lines above Définition, the "?" badges and their bubbles), `content.css` (what
     the panels draw), `chart.css` (Usage), `home.css`, `resources.css` (windows, manager, progress bars, job
     badge, credits, home card), `responsive.css` (narrow screens, loaded last).
   - `js/app.js`: entry point; places the panels, runs a search on each hash change: `resolve` first (a
@@ -139,14 +142,23 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   - `js/examples.js`: Exemples follows Conjugaison: it waits for its load, then searches the forms of the tense
     it opens on, and again on each tense clicked (`conj.onPick`); the word itself for any other word.
   - `js/toc.js`: the shortcuts above a panel (a source's `toc(data)`): voice switch, a block per mood, opens
-    on the tense last clicked or the panel's `focus` (Conjugaison: passé simple), tells `p.onPick`.
+    on the tense last clicked or the panel's `focus` (Conjugaison: passé simple), tells `p.onPick`; the current
+    tense has a "?" (`tense-tip.js`) with its uses.
+  - The advice, all in the page (`docs/ADVICE.md`): `advice-lines.js` (the lines above Définition: paronyms,
+    criticised use, present participle, adverb in "-ment", poor word; from resolve's answer), `advice.js` (the
+    Répertoire de conseils: tabs, filter, a `<details>` per piece), `advice-body.js` (a bubble's text, the same
+    in both), `tip.js` (a "?" badge and its bubble, a popover), `tense-tip.js`; the data, no DOM: `poor.js` (the
+    poor words, three levels), `rewrites.js` (how to do without each, the participle, the adverb; Albalat's and
+    Flaubert's corrections quoted), `confusions.js` (paronyms, criticised uses: no critic named), `tenses.js`
+    (the uses of each tense, by the shortcuts' ids).
   - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`.
     `resources.js`: the manager (grouped by panel, ticks with dependencies, options, actions, the confirmation
     with licences, sizes, free space and time; "Installation automatique"), and the home page's card.
     `credits.js`: the Crédits window (the app and the AGPL, each installed resource, the public-domain note).
   - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage, Crédits), `theme-menu.js`, `source-menu.js`
     and `order.js` (each panel's sources: order and off, from `/sources`).
-  - `js/history.js` (the shared history and counts), `home.js` (statistics, history, the resource card),
+  - `js/history.js` (the shared history and counts; a poor word has a "~"), `home.js` (statistics with the
+    share of poor words and their ranking, history, the resource card),
     `suggest.js` and `words.js` (suggestions: the history, then `api/lists/words`), `nav.js` (the hash),
     `state.js`, `util/` (`ui.js` DOM builders and `emphasised`, `ranking.js` the bars of Synonymes and Autour du
     mot, `text.js`, `storage.js` localStorage under `tableauteur-libre.`).
@@ -220,8 +232,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   ("Plus d'exemples"), `coeur` (`cœur` and `coeur` in bold), `été` and `ete` differ. Autour du mot: `prendre`
   (parti, congé…), `cœur` (battre, palpiter…), `maisons` and the Wiktionnaire (dérivés of `maison`, its
   etymology). With Ngram (5.3 GB): Usage for `maison` against its synonyms, the header's button of Synonymes
-  changes them, a click in the legend searches the synonym, the tooltip, the themes. Check the
-  themes, Stockage, Crédits, the history and its counts, and a narrow window.
+  changes them, a click in the legend searches the synonym, the tooltip, the themes. Advice: `faire` (a poor
+  verb, level 1: the bars, its bubble, "~" in the history and the home page's tile), `choses` (a poor noun),
+  `chuchotant` (the participle line in place of the verbs line), `étudiant` (the verbs line), `lentement`,
+  `conjoncture` and `apporter` (paronyms), `se rappeler` and `au final` (criticised uses); the "?" on the tense
+  chosen in Conjugaison, in either voice; the book: tabs, the filter (`conjoncture`), a word searched from it.
+  Check the themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 
 ## Commits
