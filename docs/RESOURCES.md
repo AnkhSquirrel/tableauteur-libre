@@ -8,17 +8,18 @@ catalog (`tableauteur_libre/resources/catalog.py`), and why some were left out.
 Checked on 2026-12-19 with HEAD requests and partial reads (nothing stored). Each licence text was read at its
 source.
 
-| id | Resource | Feeds | Licence | Download | Built (est.) | Recommended |
+| id | Resource | Feeds | Licence | Download | Built | Recommended |
 |---|---|---|---|---|---|---|
-| `lexique` | Lexique 3.83 | base: suggestions, lemmas, homonyms, participles, adverbs, close spellings, corpus forms | CC BY-SA 4.0 | 25.9 MB | ~40 MB | required |
-| `wiktionnaire` | French Wiktionary through wiktextract (kaikki.org) | Définition, Autour du mot (dérivés, apparentés, étymologie), Synonymes, auxiliaries | CC BY-SA 4.0 or GFDL (reuser's choice) | 736.6 MB | ~0.5 GB | yes |
-| `thesaurus` | Dictionnaire des synonymes myThes 2.3 (Dicollecte, Grammalecte package v7.7) | Synonymes | LGPL-2.1-or-later | 3.0 MB | ~10 MB | yes |
-| `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | ~5 MB | no (noisy) |
-| `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | ~2 MB | yes |
-| `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.2 GB or ~2.7 GB | yes ("Romans") |
-| `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | ~63 MB | no (opt-in) |
+| `lexique` | Lexique 3.83 | base: suggestions, lemmas, homonyms, participles, adverbs, close spellings, corpus forms | CC BY-SA 4.0 | 25.9 MB | 41 MB | required |
+| `wiktionnaire` | French Wiktionary through wiktextract (kaikki.org) | Définition, Autour du mot (dérivés, apparentés, étymologie), Synonymes, auxiliaries | CC BY-SA 4.0 or GFDL (reuser's choice) | 736.6 MB | 530 MB | yes |
+| `thesaurus` | Dictionnaire des synonymes myThes 2.3 (Dicollecte, Grammalecte package v7.7) | Synonymes | LGPL-2.1-or-later | 3.0 MB | 7.6 MB | yes |
+| `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | 8.2 MB | no (noisy) |
+| `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
+| `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.1 GB or ~2.4 GB (0.74 MB a book) | yes ("Romans") |
+| `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | 63 MB | no (opt-in) |
 
-Every resource depends on `lexique`.
+Every resource depends on `lexique`. The built sizes were measured on a full install on 2026-12-19 (Gutenberg: 28
+books); the catalog's estimates, used to check the free space, round them up.
 
 Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out until it has
 an official home again; Ngram opt-in (not part of "Installation automatique"); Wiktionnaire's quotations shown
