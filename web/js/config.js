@@ -3,6 +3,7 @@
 // default preference (sources/README.md; a panel without any yet waits for them); the settings menu ("Sources")
 // orders those of a panel that has several. `collapsible`: the panel folds into a strip when it has nothing for
 // the word. `focus`: the shortcut a panel with shortcuts opens on.
+import { GUTENBERG_EX } from "./sources/gutenberg.js";
 import { THESAURUS } from "./sources/thesaurus.js";
 import { VERBISTE } from "./sources/verbiste.js";
 import { WIKTIONNAIRE_DEF, WIKTIONNAIRE_SYN } from "./sources/wiktionnaire.js";
@@ -17,7 +18,7 @@ export const PANELS = [
   // Opens on the passé simple, the tense of narration; then on the tense last clicked (toc.js).
   { id: "conj", title: "Conjugaison", resources: ["verbiste"], sources: [VERBISTE], collapsible: true,
     focus: { mood: "indicatif", tense: "passe-simple" } },
-  { id: "ex", title: "Exemples", resources: ["gutenberg"], sources: [] },
+  { id: "ex", title: "Exemples", resources: ["gutenberg"], sources: [GUTENBERG_EX] },
 ];
 
 // The resource every search needs first: it says whether a word exists, and what to search for it.

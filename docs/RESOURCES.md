@@ -100,11 +100,18 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
 - Selection: 4,207 French texts (catalog of 2026-11-08). Each person must have a death year ≤ current year −
   71 (`Name, 1802-1885`; roles in `[…]`).
   - Illustrators, engravers, composers and the like are ignored: they add no text to a `.txt`.
-  - Any translator excludes the book: translations are out.
+  - Any translator excludes the book: translations are out. So does a subject "Translations into …" (added
+    while building: some translations name no translator).
   - Excluded by subject or bookshelf: erotic, dictionary, glossary, vocabulary, Bible or sacred texts.
   - Result: 3,184 books, of which 1,474 are "Romans" (bookshelves `Category: Novels`,
-    `Category: Short Stories`, `FR Nouvelles`, or subjects with `fiction`, `short stories`, `novels`).
-  - 580 books are left out because a death year is unknown, or the person is alive.
+    `Category: Short Stories`, `FR Nouvelles`, or subjects with `fiction`, `short stories`, `novels`). With the
+    catalog of 2026-12-19 and the subject rule above: 3,181 books, 1,496 "Romans".
+  - 580 books are left out because a death year is unknown, or the person is alive. "Various", "Anonymous" and
+    "active 16th century" give no death year, so they leave the book out too.
+  - Not caught by these rules: 23 of the 59 books on the shelf `FR Séduction et libertinage`, some of them
+    erotic, others not (*Les Liaisons dangereuses*). Left to the maintainer's decision.
+  - Found while building: a few old files lost their accents or were saved in a wrong encoding (no "é" at
+    all); the builder leaves out a text with fewer than one "é" in 2,000 characters.
 - Texts: the robot policy's `robot/harvest` endpoint now answers 404. The policy also points to mirrors, and
   `MIRRORS.ALL` lists `https://gutenberg.pglaf.org/`, run by Project Gutenberg, "including cache/generated
   files".
@@ -114,6 +121,8 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
   - 2 s between requests, as the policy's `wget -w 2`.
   - Strip everything up to `*** START OF THE PROJECT GUTENBERG EBOOK … ***`, from `*** END OF …` on, and the
     leading `Produced by …` lines.
+  - Measured on the first 30 "Romans": 0.7 MB of database per book (sentences and FTS5 index), so about
+    1.05 GB for the 1,496 novels; a minute and a half for the 30.
 - Credit and links: the permission page says "No permission is needed to credit Project Gutenberg as the
   source" and that non-commercial use of the name needs none. It asks for links to a book's landing page: ↗
   goes to `https://www.gutenberg.org/ebooks/<n>`.

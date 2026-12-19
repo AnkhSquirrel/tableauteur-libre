@@ -32,3 +32,18 @@ export function segmented(label, options, current, onPick) {
   seg.append(...buttons);
   return seg;
 }
+
+// `text` with its parts in bold (the word, in an example): offsets [[start, end]] in code points.
+export function emphasised(text, bold = []) {
+  const chars = Array.from(text);
+  const out = [];
+  let at = 0;
+  for (const [start, end] of [...bold].sort((a, b) => a[0] - b[0])) {
+    if (start < at || end <= start) continue;
+    if (start > at) out.push(chars.slice(at, start).join(""));
+    out.push(el("b", "", chars.slice(start, end).join("")));
+    at = end;
+  }
+  if (at < chars.length) out.push(chars.slice(at).join(""));
+  return out;
+}

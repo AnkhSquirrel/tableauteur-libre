@@ -91,13 +91,15 @@ function jump(p, row, item, byUser = true) {
   p.content.querySelectorAll(".current").forEach(e => e.classList.remove("current"));
   target.classList.add("current");
   const tense = item.id.split("/").pop();
+  const section = p.tocSections?.find(s => s.title === p.tocSection);
+  const voice = section?.voice || p.tocSection;
   if (!byUser) {
-    if (p.onPick) p.onPick({ voice: p.tocSection, mood: row.id, tense, item, initial: true });
+    if (p.onPick) p.onPick({ voice, mood: row.id, tense, item, initial: true });
     return;
   }
   target.classList.remove("flash");
   void target.offsetWidth;  // restarts the animation
   target.classList.add("flash");
   p.tocFocus = { mood: row.id, tense };
-  if (p.onPick) p.onPick({ voice: p.tocSection, mood: row.id, tense, item, initial: false });
+  if (p.onPick) p.onPick({ voice, mood: row.id, tense, item, initial: false });
 }

@@ -4,24 +4,9 @@
 import { lookup } from "../api.js";
 import { loadSynonyms, renderSynonyms } from "./synonym-list.js";
 import { go } from "../nav.js";
-import { button, el } from "../util/ui.js";
+import { button, el, emphasised } from "../util/ui.js";
 
 const EXAMPLES_SHOWN = 2;  // per sense; the others fold under "Autres exemples"
-
-// `text` with its parts in bold (the word, in an example): offsets [[start, end]] in code points.
-function emphasised(text, bold = []) {
-  const chars = Array.from(text);
-  const out = [];
-  let at = 0;
-  for (const [start, end] of [...bold].sort((a, b) => a[0] - b[0])) {
-    if (start < at || end <= start) continue;
-    if (start > at) out.push(chars.slice(at, start).join(""));
-    out.push(el("b", "", chars.slice(start, end).join("")));
-    at = end;
-  }
-  if (at < chars.length) out.push(chars.slice(at).join(""));
-  return out;
-}
 
 function example(ex) {
   const li = el("li", "def-example");

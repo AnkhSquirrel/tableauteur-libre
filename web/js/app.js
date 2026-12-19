@@ -5,6 +5,7 @@
 import { lookup } from "./api.js";
 import { BASE, PANELS } from "./config.js";
 import { setupCredits } from "./credits.js";
+import { pickTense, startExamples } from "./examples.js";
 import { addHistory, noCurrent, setupHistory } from "./history.js";
 import { setHomeTop, setupHome, showHome } from "./home.js";
 import { go, onSearch, typeToSearch, wordFromHash } from "./nav.js";
@@ -25,6 +26,8 @@ const panels = PANELS.map(makePanel);
 const byId = id => panels.find(p => p.spec.id === id);
 const def = byId("def");
 const conj = byId("conj");
+const ex = byId("ex");
+conj.onPick = pick => pickTense(ex, conj, pick);
 
 // Above Définition: the verbs the word typed is also a form of, each a button that searches it.
 const homoNote = el("div", "homo-note");
@@ -157,12 +160,16 @@ async function search(raw, again = false) {
     addHistory(word, info.verb);  // and one more in the counts, in the same request
   }
   const query = { word, typed, info };
+  let conjLoad = null;
   for (const p of panels) {
     if (p === conj && !info.verb) {  // "été", "fermée": the line above Définition offers the verb
       skipPanel(p, word, `« ${word} » n'est pas un verbe.`);
       continue;
     }
-    if (!cannotAsk(p)) loadPanel(p, query, token);
+    if (cannotAsk(p)) continue;
+    if (p === ex) startExamples(ex, query, token, conjLoad);  // after Conjugaison, placed before it
+    else if (p === conj) conjLoad = loadPanel(p, query, token);
+    else loadPanel(p, query, token);
   }
   if (word !== typed) addNote(def, `${typed} → ${word}`);  // after the load emptied the header
 }

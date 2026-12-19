@@ -83,9 +83,11 @@ class Context:
         self.fraction = max(0.0, min(1.0, fraction))
         self._report(status, step, self.fraction, detail)
 
-    def fetch(self, file, span=(0.0, 0.0), step=None, **options):
+    def fetch(self, file, span=(0.0, 0.0), step=None, quiet=False, **options):
         """The path of `file`, downloaded unless it is already here (checked); its fallback is tried if it fails.
-        `span`: the part of the job's progress this download covers. Raises DownloadError or Cancelled."""
+        `span`: the part of the job's progress this download covers. `quiet`: one of many small files (Gutenberg's
+        books), whose progress the builder reports itself and which `meta` does not list. Raises DownloadError or
+        Cancelled."""
         step = step or f"Téléchargement de {file.name}"
         start, end = span
         candidates = [file] + ([file.fallback] if file.fallback else [])
@@ -94,13 +96,15 @@ class Context:
             dest = self.downloads / candidate.name
             if dest.exists() and candidate.pinned:
                 if verify(dest, candidate.size, candidate.sha256, candidate.md5, self.cancel) is None:
-                    self.files[candidate.name] = self._kept_info(candidate)
-                    self.progress(end, step, "downloading")
+                    if not quiet:
+                        self.files[candidate.name] = self._kept_info(candidate)
+                        self.progress(end, step, "downloading")
                     return dest
                 dest.unlink()
             elif dest.exists():  # a file that changes, downloaded by an earlier attempt of this job
-                self.files[candidate.name] = self._kept_info(candidate)
-                self.progress(end, step, "downloading")
+                if not quiet:
+                    self.files[candidate.name] = self._kept_info(candidate)
+                    self.progress(end, step, "downloading")
                 return dest
 
             def on_progress(done, total, size=candidate.size):
@@ -111,13 +115,14 @@ class Context:
             try:
                 info = self._fetcher(
                     candidate.url, dest, size=candidate.size if candidate.pinned else None, sha256=candidate.sha256,
-                    md5=candidate.md5, cancel=self.cancel, progress=on_progress, interval=self.resource.interval,
-                    **{**self._fetch_options, **options})
+                    md5=candidate.md5, cancel=self.cancel, progress=None if quiet else on_progress,
+                    interval=self.resource.interval, **{**self._fetch_options, **options})
             except DownloadError as err:
                 errors.append(str(err))
                 continue
-            self.files[candidate.name] = info
-            self._write_kept_info(candidate, info)
+            if not quiet:
+                self.files[candidate.name] = info
+                self._write_kept_info(candidate, info)
             return dest
         raise DownloadError(" ; puis ".join(errors))
 
