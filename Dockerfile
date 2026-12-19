@@ -25,4 +25,11 @@ ENV TABLEAUTEUR_LIBRE_HOST=0.0.0.0 \
 USER 1000:1000
 VOLUME /data
 EXPOSE 8000
+# Like Ctrl+C: as process 1, Python ignores the usual SIGTERM, and Docker would wait 10 s, then kill it. A job stopped
+# either way shows as interrupted, and resumes on request.
+STOPSIGNAL SIGINT
+# The page, asked from inside the container: 127.0.0.1 always passes the Host check. No proxy, whatever the
+# environment says. A long timeout: a small board can be busy building a resource.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=20s \
+    CMD ["python3", "-c", "import os, urllib.request as r; r.build_opener(r.ProxyHandler({})).open('http://127.0.0.1:' + os.environ['TABLEAUTEUR_LIBRE_PORT'] + '/', timeout=8)"]
 CMD ["python3", "-m", "tableauteur_libre", "--no-browser"]

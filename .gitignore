@@ -9,3 +9,6 @@ __pycache__/
 /data/
 *.sqlite3
 *.part
+# The settings of compose.yaml on this machine.
+.env
+compose.override.yaml

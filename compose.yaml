@@ -1,24 +1,46 @@
-# Tableauteur Libre on a Raspberry Pi, or any machine with Docker:
+# Tableauteur Libre with Docker Compose, on any machine with Docker: a Raspberry Pi, a home server, a NAS, a PC.
+# This file is all the machine needs:
 #
-#   docker compose up -d
+#   docker compose up -d                           start (and again at each boot)
+#   docker compose pull && docker compose up -d    update
+#   docker compose logs -f                         what the server says
+#   docker compose down                            stop (the data stays)
 #
-# then open http://raspberrypi.local:8000/ from another machine of the network. In TABLEAUTEUR_LIBRE_ALLOWED_HOSTS,
-# put the name (or the address) the other machines use to reach this one, several separated by commas: the server
-# refuses any other (a defence against DNS rebinding). localhost always works.
+# The settings go in a file `.env` next to this one, so that a newer compose.yaml can replace this one as it is:
 #
-# The resources, the history and the counts stay in the volume `data`, across updates:
+#   TABLEAUTEUR_LIBRE_ALLOWED_HOSTS  the names or addresses typed in the browser to reach the page, without the port,
+#                                    separated by commas (raspberrypi.local,192.168.1.10). The server refuses any
+#                                    other: a defence against DNS rebinding. localhost always works.
+#   TABLEAUTEUR_LIBRE_PORT           the port on this machine: 8000 by default; 127.0.0.1:8000 for a reverse proxy on
+#                                    the same machine only.
+#   TABLEAUTEUR_LIBRE_IMAGE          another image: a version (ghcr.io/ankhsquirrel/tableauteur-libre:1.2), a commit
+#                                    (…:sha-<commit>), or one built here (docker build -t tableauteur-libre .).
+#   TABLEAUTEUR_LIBRE_VOLUME         where the data goes: the volume `data` by default, or a folder of this machine
+#                                    (/mnt/disk/tableauteur-libre), made beforehand and owned by user 1000.
 #
-#   docker compose pull && docker compose up -d
+# The resources, the history and the counts stay there across updates.
 services:
   tableauteur-libre:
-    image: ghcr.io/ankhsquirrel/tableauteur-libre:latest
+    image: ${TABLEAUTEUR_LIBRE_IMAGE:-ghcr.io/ankhsquirrel/tableauteur-libre:latest}
+    container_name: tableauteur-libre
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "${TABLEAUTEUR_LIBRE_PORT:-8000}:8000"
     environment:
-      TABLEAUTEUR_LIBRE_ALLOWED_HOSTS: raspberrypi.local
+      TABLEAUTEUR_LIBRE_ALLOWED_HOSTS: ${TABLEAUTEUR_LIBRE_ALLOWED_HOSTS:-}
     volumes:
-      - data:/data
+      - ${TABLEAUTEUR_LIBRE_VOLUME:-data}:/data
+    # Nothing writable but /data, and /tmp in memory: SQLite's temporary files while a resource is built.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: # capped, for an SD card
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "3"
 
 volumes:
   data:

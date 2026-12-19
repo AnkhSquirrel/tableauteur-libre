@@ -105,26 +105,87 @@ A search reads the local databases only, and the page loads nothing from outside
 allows its own server only). The server goes on the network only for a download or an update check started in
 the resource manager. The ↗ links open a source's own page, when you click them.
 
-## Docker, and a Raspberry Pi
+## Docker: a server, a NAS, a Raspberry Pi
 
-An image for amd64, arm64 and arm/v7 is built from this repository: `ghcr.io/ankhsquirrel/tableauteur-libre`. It
-holds the code only; the data goes in the `/data` volume.
+An image for amd64, arm64 and arm/v7 (a PC; a Raspberry Pi with a 64-bit or a 32-bit system) is built from this
+repository: `ghcr.io/ankhsquirrel/tableauteur-libre`, tagged `latest`, each version (`1.2.0`, `1.2`) and
+`sha-<commit>`. It holds the code only; the data goes in the `/data` volume, and stays there across updates. The
+server runs as user 1000.
+
+### With Docker Compose
+
+`compose.yaml` is all the machine needs. Put it in a folder, with a file `.env` beside it for the settings (each
+line can be left out):
 
 ```sh
-docker compose up -d   # with compose.yaml: set TABLEAUTEUR_LIBRE_ALLOWED_HOSTS to the Pi's name first
+# The names or addresses typed in the browser, without the port, separated by commas. localhost always works.
+TABLEAUTEUR_LIBRE_ALLOWED_HOSTS=raspberrypi.local,192.168.1.10
+# The port on this machine (8000). 127.0.0.1:8000: reachable from this machine only, for a reverse proxy.
+TABLEAUTEUR_LIBRE_PORT=8000
+# Another image: a version, a commit (sha-<commit>), or one built here (tableauteur-libre).
+TABLEAUTEUR_LIBRE_IMAGE=ghcr.io/ankhsquirrel/tableauteur-libre:latest
+# Where the data goes: the volume `data`, or a folder of this machine, made beforehand and owned by user 1000.
+#TABLEAUTEUR_LIBRE_VOLUME=/mnt/disk/tableauteur-libre
 ```
 
-or
+Then, in that folder:
+
+```sh
+docker compose up -d                          # start; it starts again with the machine
+docker compose pull && docker compose up -d   # update
+docker compose logs -f                        # what the server says
+docker compose down                           # stop; the data stays
+```
+
+The page is at `http://raspberrypi.local:8000/` (the machine's name or address) from the other machines of the
+network. Any name left out of `TABLEAUTEUR_LIBRE_ALLOWED_HOSTS` gets "Hôte refusé". The container's root is
+read-only (only `/data` and `/tmp` can be written), it has no Linux capabilities, and its logs are capped at 3 MB.
+`docker compose ps` shows `healthy` once the page answers.
+
+### With Docker alone
 
 ```sh
 docker run -d --name tableauteur-libre --restart unless-stopped -p 8000:8000 -v tableauteur-libre:/data \
   -e TABLEAUTEUR_LIBRE_ALLOWED_HOSTS=raspberrypi.local ghcr.io/ankhsquirrel/tableauteur-libre
 ```
 
-To build it yourself: `docker build -t tableauteur-libre .` The server runs as user 1000.
+To build the image yourself, on any of these machines: `docker build -t tableauteur-libre .`, then
+`TABLEAUTEUR_LIBRE_IMAGE=tableauteur-libre` in `.env`.
 
-On a Pi, give the data folder room: the recommended set takes 1.7 GB, and Ngram needs 1.2 GB more while it reads
-its largest file. The builds were written for 1 to 4 GB of memory.
+### Behind a reverse proxy
+
+The page uses relative addresses only: it works behind nginx, Caddy or Traefik, at the root of a name or under a
+path. The proxy must pass the `Host` header, and that name must be in `TABLEAUTEUR_LIBRE_ALLOWED_HOSTS`. With nginx,
+under `/tableauteur-libre/`:
+
+```nginx
+location /tableauteur-libre/ {
+    proxy_pass http://127.0.0.1:8000/;
+    proxy_set_header Host $host;
+}
+```
+
+When the proxy runs in a container, put both on its Docker network (`proxy`, say) in a `compose.override.yaml`
+beside `compose.yaml` (Compose reads both), and point the proxy to `http://tableauteur-libre:8000`:
+
+```yaml
+services:
+  tableauteur-libre:
+    networks: [default, proxy]
+networks:
+  proxy:
+    external: true
+```
+
+Whoever reaches the page can install and delete resources and clear the history. Keep it on your own network, or
+ask for a password at the proxy (nginx's `auth_basic`).
+
+### On a Raspberry Pi
+
+A Raspberry Pi with 1 GB of memory or more (the builds were written for 1 to 4 GB), Raspberry Pi OS (64-bit or
+32-bit) and Docker. Give the data folder room: the recommended set takes 1.7 GB, and Ngram needs 1.2 GB more while
+it reads its largest file. An SD card is slow to write: on a USB disk, the resources build faster
+(`TABLEAUTEUR_LIBRE_VOLUME`).
 
 ## Licence and credits
 

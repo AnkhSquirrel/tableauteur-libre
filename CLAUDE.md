@@ -14,6 +14,7 @@ python3 -m tableauteur_libre --no-browser --data /tmp/tl-data
 TABLEAUTEUR_LIBRE_HOST=0.0.0.0 TABLEAUTEUR_LIBRE_ALLOWED_HOSTS=raspberrypi.local python3 -m tableauteur_libre
 python3 -m unittest discover -s tests
 docker build -t tableauteur-libre .   # the image: code only, data in the /data volume
+docker compose up -d                  # compose.yaml, settings in .env (TABLEAUTEUR_LIBRE_IMAGE=tableauteur-libre)
 ```
 
 Settings (`--host`, `--port`, `--allowed-hosts`, `--data`, or `TABLEAUTEUR_LIBRE_HOST`, `…_PORT`,
@@ -26,9 +27,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   and the Pi, the licences. Update it with the catalog, the settings or the panels.
 - `LICENSE`: the AGPL-3.0 text, from gnu.org, unchanged.
 - `Dockerfile` (python alpine; the last stage has no `RUN`, so the ARM images build without emulation; `/data`,
-  owned by user 1000, comes from a stage run on the build platform), `.dockerignore` (everything but `LICENSE`,
-  `server.py`, `tableauteur_libre/`, `web/`), `compose.yaml` (for a Raspberry Pi: the image from ghcr.io, the
-  allowed host, a named volume).
+  owned by user 1000, comes from a stage run on the build platform; stops on SIGINT, which Python as process 1 does
+  not ignore; a health check asks the page on 127.0.0.1), `.dockerignore` (everything but `LICENSE`, `server.py`,
+  `tableauteur_libre/`, `web/`), `compose.yaml` (any machine with Docker, a Raspberry Pi for one: allowed hosts,
+  port, image and data folder from a `.env` beside it, the rest in a `compose.override.yaml`, both git-ignored,
+  so the file is replaced as it is; read-only root with `/tmp` in memory for SQLite's temporary files, no
+  capabilities, `no-new-privileges`, logs capped).
 - `.github/workflows/image.yml`: the tests on Python 3.8 and 3.14 (in `python:*-slim` containers), the syntax of
   each JS module, then, on a push to `main` or a `v*` tag, the image for amd64, arm64 and arm/v7 on
   `ghcr.io/<owner>/tableauteur-libre` (`latest`, the version, the commit).
@@ -241,8 +245,11 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - `python3 -m unittest discover -s tests`.
 - On each changed JS file, `node --input-type=module --check < file.js` (without the `<`, `node --check`
   misses the errors of an ES module).
-- After a change to the Dockerfile, `.dockerignore` or what the server reads at start-up: `docker build`, then run
-  the image on an empty volume (the page, `Hôte refusé` for another host, `/data` writable).
+- After a change to the Dockerfile, `.dockerignore`, `compose.yaml` or what the server reads or writes: `docker
+  build`, then `compose.yaml` from a scratch folder with a `.env` (`TABLEAUTEUR_LIBRE_IMAGE=tableauteur-libre`, another
+  port, `-p` another project name) on an empty volume: the page, `Hôte refusé` for another host, `healthy`, Lexique
+  installed under the read-only root, `docker compose stop` in under a second (a download stopped shows as
+  interrupted). Also `docker buildx build --platform linux/arm64,linux/arm/v7 .`.
 - Run the server on an empty `--data` folder: the home page offers "Installer les ressources" (the manager with
   the recommended set ticked; "Tout décocher" leaves only Lexique, ticked and locked, then is greyed; "Tout cocher" ticks every resource, then is greyed; each category weighs those ticked, with their options); a search names Lexique in Définition. Install Lexique from the manager (cancel, resume; "Tout annuler" from the home card and the window: back to the
   welcome card, `downloads/` empty), then
