@@ -1,7 +1,8 @@
 // A "?" badge and its bubble, for the tenses (tense-tip.js), the poor words, the present participles, the adverbs
-// in "-ment", the paronyms and the criticised uses (advice-lines.js). The bubble is a popover, in the top layer,
-// so a scrolling zone does not clip it. Hover or focus shows it, a click pins it open. The caller places the
-// badge and fills `tip`, with the text of advice-body.js; the styles are in css/panel.css.
+// in "-ment", the paronyms and the criticised uses (advice-lines.js), the downloads kept (settings.js). The bubble
+// is a popover, in the top layer, so a scrolling zone does not clip it. Hover or focus shows it, a click pins it
+// open. The caller places the badge and fills `tip`, with the text of advice-body.js; the styles are in
+// css/panel.css.
 import { button, el } from "./util/ui.js";
 
 let shown = null;  // what makeTip returned for the open bubble
@@ -14,9 +15,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(show
 window.addEventListener("resize", () => { if (shown) place(shown); });
 document.addEventListener("scroll", () => { if (shown) place(shown); }, true);
 
-// `className`: of the badge; `label`: what the bubble tells, for screen readers.
+// `className`: of the badge; `label`: what the bubble tells, for screen readers; `parent`: where the bubble goes in
+// the page: inside a popover (a list of the settings menu), so that a click in the bubble does not close it.
 // Returns { badge, tip, pinned, timer }.
-export function makeTip(className, label) {
+export function makeTip(className, label, parent = document.body) {
   const badge = button(className, "?");
   badge.setAttribute("aria-label", label);
   badge.setAttribute("aria-expanded", "false");
@@ -24,7 +26,7 @@ export function makeTip(className, label) {
   tip.id = `help-tip-${++count}`;
   tip.setAttribute("popover", "manual");
   badge.setAttribute("aria-controls", tip.id);
-  document.body.append(tip);
+  parent.append(tip);
   const i = { badge, tip, pinned: false, timer: 0 };
   const later = () => {  // leaves time to move the pointer from the badge to the bubble
     clearTimeout(i.timer);

@@ -76,7 +76,7 @@ const resourceQuery = (ids, options) => query([
   ...Object.entries(options).flatMap(([id, opts]) => Object.entries(opts).map(([k, v]) => ["opt", `${id}.${k}=${v}`])),
 ]);
 
-// What installing `ids` (and their missing dependencies) costs: { ids, download, built, disk, minutes, free, enough }.
+// What installing `ids` (and their missing dependencies) costs: { ids, download, built, disk, free, enough }.
 export const estimate = (ids, options = {}) => ask("resources/estimate?" + resourceQuery(ids, options));
 
 // Queues `ids` (their dependencies too) with their options. The server answers 409, with a reason, if the disk is
@@ -87,6 +87,9 @@ export const install = (ids, options = {}) => ask("resources?" + resourceQuery(i
 // cancel, retry, resume, update or check (a request to the resource's site for its last version: only on demand).
 export const resourceAction = (id, action) =>
   ask(`resources/${encodeURIComponent(id)}?action=${action}`, "PATCH", "L'action a échoué");
+
+// Stops every installation and forgets it, with what it had downloaded; what is installed stays.
+export const cancelAll = () => ask("resources?action=cancel", "PATCH", "L'annulation a échoué");
 
 export const removeResource = id =>
   ask(`resources/${encodeURIComponent(id)}`, "DELETE", "La ressource n'a pas pu être supprimée");

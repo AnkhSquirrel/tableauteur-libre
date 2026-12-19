@@ -1,9 +1,10 @@
 // The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
-// resource grouped by the panel it feeds, each with a box to tick, what it is for, its licence, its sizes and
-// options; what is installed, with its actions; the jobs under way, with their progress. Installing is a choice
-// (ticked boxes, or the recommended set: "Installation automatique"), then one confirmation that shows the
-// licences, the sizes, the free space and the time; then it runs alone on the server.
-import { estimate, install, removeResource, resourceAction } from "./api.js";
+// resource under its category (the first panel it feeds), one folding section each; a resource has a box to tick,
+// its name, which unfolds what it is for, its licence and its sizes, and its options; what is installed, with its
+// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes, or
+// the recommended set: "Installation automatique"), then one confirmation that shows the licences, the sizes and
+// the free space; then it runs alone on the server.
+import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
 import { button, el } from "./util/ui.js";
@@ -22,12 +23,13 @@ let box = null;
 let view = "list";  // or "confirm"
 let selected = new Set();  // ids ticked, to install
 const chosen = {};  // id -> { option: value }, as the page shows them
-let plan = null;  // the server's estimate for the selection: { ids, download, built, disk, minutes, free, enough }
+let plan = null;  // the server's estimate for the selection: { ids, download, built, disk, free, enough }
 let planAsked = 0;
 let message = "";
 let shape = "";  // what the list shows, but the progress: a new shape redraws it all, else only the states
+const openGroups = new Set();  // the categories unfolded (keys of panels), kept from one drawing to the next
+const openItems = new Set();  // the resources whose name was clicked: what they are is shown
 
-const minutes = n => n < 90 ? `${n}\u00a0min` : `${(n / 60).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0h`;
 const link = (text, href, title = "") => {
   const a = el("a", "", text);
   a.href = href;
@@ -37,6 +39,7 @@ const link = (text, href, title = "") => {
   return a;
 };
 const byId = id => resources().resources.find(r => r.id === id);
+const groupOf = id => byId(id)?.panels[0];
 const busyJob = r => r.job && (r.job.status === "queued" || RUNNING.includes(r.job.status));
 
 // The options of `r` as chosen here: those installed, else the defaults, changed by the page.
@@ -187,42 +190,112 @@ function stateLine(r) {
   return line;
 }
 
+// What a resource is, shown under its name once clicked (nameButton): its description, the other panels it feeds and
+// its site; in the list (`full`), its licence and sizes too, which the confirmation gives on its own line.
+function about(r, panels, full = true) {
+  const detail = el("div", "rm-detail");
+  const others = r.panels.slice(1).map(k => panels[k]);
+  const meta = el("p", "rm-meta");
+  if (full) {
+    meta.append("Licence : ", link(r.licence.name, r.licence.url, r.licence.summary),
+      ` · ${formatSize(r.estimate.download)} à télécharger · ${formatSize(r.estimate.built)} sur le disque · `);
+  }
+  if (others.length) meta.append(`Sert aussi à : ${others.join(", ")} · `);
+  meta.append(link("site", r.homepage));
+  detail.append(el("p", "rm-desc", r.description), meta);
+  if (full && r.note) detail.append(el("p", "rm-note", r.note));
+  return detail;
+}
+
+let details = 0;  // ids of the `about` blocks
+
+// A resource's name, which shows or hides `detail` (about). `kept`: the set that remembers it shown, or null.
+function nameButton(r, detail, kept = null) {
+  detail.id = `rm-about-${++details}`;
+  detail.hidden = !kept?.has(r.id);
+  const b = button("rm-more", r.name, () => {
+    detail.hidden = !detail.hidden;
+    b.setAttribute("aria-expanded", String(!detail.hidden));
+    if (kept && detail.hidden) kept.delete(r.id); else kept?.add(r.id);
+  });
+  b.setAttribute("aria-expanded", String(!detail.hidden));
+  b.setAttribute("aria-controls", detail.id);
+  b.title = "Ce qu'est cette ressource";
+  return b;
+}
+
 function item(r, panels) {
   const row = el("div", "rm-item");
   row.dataset.id = r.id;
   const tick = el("input");
   tick.type = "checkbox";
+  tick.setAttribute("aria-label", `Installer ${r.name}`);
   // A dependency of a resource ticked: ticked too, and it stays so while that one is.
   const needed = !r.installed && selection().some(id => id !== r.id && byId(id).depends.includes(r.id));
   tick.checked = Boolean(r.installed) || (r.available && (selected.has(r.id) || needed)) || busyJob(r);
-  if (r.installed) tick.title = "Installée";
-  if (!r.available) tick.title = "Pas encore disponible dans cette version";
+  tick.title = r.installed ? "Installée" : !r.available ? "Pas encore disponible dans cette version"
+    : busyJob(r) ? "En cours d'installation" : "À installer";
   tick.disabled = Boolean(r.installed) || busyJob(r) || needed || !r.available;
   tick.addEventListener("change", () => {
     if (tick.checked) selected.add(r.id); else selected.delete(r.id);
+    for (const id of selection()) openGroups.add(groupOf(id));  // a dependency added is seen
     drawList();
     askPlan();
   });
-  const label = el("label", "rm-name");
-  label.append(tick, el("b", "", r.name));
+  const detail = about(r, panels);
   const head = el("div", "rm-head-line");
-  head.append(label);
+  head.append(tick, nameButton(r, detail, openItems));
   if (r.recommended) head.append(badge("recommandée"));
   if (!r.available) head.append(badge("bientôt", "rm-base"));
   if (!r.depends.length) head.append(badge("indispensable", "rm-base"));
   if (needed) head.append(badge("ajoutée : les ressources cochées en ont besoin"));
-  const e = r.estimate;
-  const others = r.panels.slice(1).map(k => panels[k]);
-  const meta = el("p", "rm-meta");
-  meta.append("Licence : ", link(r.licence.name, r.licence.url, r.licence.summary),
-    ` · ${formatSize(e.download)} à télécharger · ${formatSize(e.built)} sur le disque · ~${minutes(e.minutes[0])}`
-    + ` (Raspberry Pi : ~${minutes(e.minutes[1])})`, others.length ? ` · Sert aussi à : ${others.join(", ")}` : "",
-    " · ", link("site", r.homepage));
-  row.append(head, el("p", "rm-desc", r.description), meta);
-  if (r.note) row.append(el("p", "rm-note", r.note));
+  if (!r.installed) {
+    const size = el("span", "rm-size", formatSize(r.estimate.download));
+    size.title = "À télécharger";
+    head.append(size);
+  }
+  row.append(head, detail);
   if (r.options.length) row.append(optionControls(r));
   row.append(stateLine(r));
   return row;
+}
+
+// A category, folded unless opened: its name, then those of its resources and how many are installed.
+function group(key, items, panels) {
+  const box = el("details", "rm-group");
+  box.open = openGroups.has(key);
+  box.addEventListener("toggle", () => { if (box.open) openGroups.add(key); else openGroups.delete(key); });
+  const line = el("summary");
+  line.append(el("b", "", panels[key]), el("span", "rm-group-names", items.map(r => r.name).join(", ")));
+  const n = items.filter(r => r.installed).length;
+  if (n) {
+    line.append(el("span", "rm-group-state", n < items.length ? `${n} sur ${items.length} installées`
+      : n > 1 ? "installées" : "installée"));
+  }
+  box.append(line, ...items.map(r => item(r, panels)));
+  return box;
+}
+
+// "Tout annuler": the installation stops, and what it downloaded is deleted; the resources installed stay. One
+// click, no question. `onError(text)` says why it failed.
+function cancelAllButton(onError) {
+  const b = button("rm-danger rm-cancel-all", "Tout annuler", async () => {
+    b.disabled = true;
+    try {
+      takeSnapshot(await cancelAll());
+    } catch (err) {
+      b.disabled = false;
+      onError(err.message);
+    }
+  });
+  b.title = "Arrête l'installation et efface ce qu'elle a téléchargé ; les ressources déjà installées restent.";
+  return b;
+}
+
+function overallBar(s) {
+  const wrap = el("span", "rm-overall-bar");
+  wrap.append(bar(s.overall, "Progression d'ensemble"), el("span", "", `${Math.round((s.overall || 0) * 100)}\u202f%`));
+  return wrap;
 }
 
 // What the selection costs, and the buttons.
@@ -252,23 +325,24 @@ function drawList() {
   const s = resources();
   shape = shapeOf(s);
   const list = el("div", "rm-list");
-  if (s.busy) {
+  if (s.resources.some(r => r.job)) {
     const all = el("div", "rm-overall");
-    all.append(el("span", "", "Progression d'ensemble"), bar(s.overall, "Progression d'ensemble"),
-      el("span", "", `${Math.round((s.overall || 0) * 100)}\u202f%`));
+    all.append(el("span", "", s.busy ? "Progression d'ensemble" : "Installation arrêtée"));
+    if (s.busy) all.append(overallBar(s));
+    all.append(cancelAllButton(text => {
+      message = text;
+      drawList();
+    }));
     list.append(all);
   }
   if (message) list.append(el("p", "rm-message rm-said", message));
   const groups = new Map(Object.keys(s.panels).map(k => [k, []]));
   for (const r of s.resources) groups.get(r.panels[0])?.push(r);
   for (const [key, items] of groups) {
-    if (!items.length) continue;
-    list.append(el("h3", "rm-group", s.panels[key]), ...items.map(r => item(r, s.panels)));
+    if (items.length) list.append(group(key, items, s.panels));
   }
-  const keep = el("label", "rm-keep");
-  keep.title = "Les réglages de Stockage permettent de changer ce choix.";
-  keep.append(`Les fichiers téléchargés sont ${s.keep_downloads ? "gardés" : "effacés"} après la construction de chaque ressource.`);
-  list.append(keep);
+  list.append(el("p", "rm-keep", `Les fichiers téléchargés sont ${s.keep_downloads ? "gardés" : "effacés"} une fois `
+    + "chaque ressource installée (Paramètres › Stockage)."));
   const scroll = box.querySelector(".rm-body");
   const top = scroll.scrollTop;
   scroll.replaceChildren(list);
@@ -284,9 +358,7 @@ function drawStates() {
     const row = box.querySelector(`.rm-item[data-id="${r.id}"] .rm-state`);
     if (row) row.replaceWith(stateLine(r));
   }
-  const all = box.querySelector(".rm-overall");
-  if (all) all.replaceChildren(el("span", "", "Progression d'ensemble"), bar(s.overall, "Progression d'ensemble"),
-    el("span", "", `${Math.round((s.overall || 0) * 100)}\u202f%`));
+  box.querySelector(".rm-overall-bar")?.replaceWith(overallBar(s));
 }
 
 const shapeOf = s => JSON.stringify([s.busy, s.keep_downloads, s.resources.map(r =>
@@ -309,6 +381,7 @@ async function confirmView(ids) {
   }
   const wrap = el("div", "rm-confirm");
   wrap.append(el("h3", "", p.ids.length > 1 ? "Installer ces ressources ?" : "Installer cette ressource ?"));
+  const panels = resources().panels;
   const list = el("ul", "rm-plan");
   for (const id of p.ids) {
     const r = byId(id);
@@ -318,8 +391,10 @@ async function confirmView(ids) {
       const choice = o.choices.find(c => c.value === String(value));
       return choice ? choice.label : o.name === "max_books" && !Number(value) ? "" : `${o.label} : ${value}`;
     }).filter(Boolean);
-    li.append(el("b", "", r.name), opts.length ? ` (${opts.join(", ")})` : "", " — ",
-      link(r.licence.name, r.licence.url, r.licence.summary), el("span", "rm-licence", ` : ${r.licence.summary}`));
+    const detail = about(r, panels, false);
+    li.append(el("b", "", panels[r.panels[0]]), " · ", nameButton(r, detail), opts.length ? ` (${opts.join(", ")})` : "",
+      " — ", link(r.licence.name, r.licence.url, r.licence.summary), el("span", "rm-licence", ` : ${r.licence.summary}`),
+      detail);
     list.append(li);
   }
   const facts = el("dl", "rm-facts");
@@ -327,7 +402,6 @@ async function confirmView(ids) {
   fact("À télécharger", formatSize(p.download));
   fact("Espace disque nécessaire", formatSize(p.disk));
   fact("Espace libre", p.free === null ? "inconnu" : formatSize(p.free));
-  fact("Durée estimée", `~${minutes(p.minutes[0])} sur un ordinateur récent, ~${minutes(p.minutes[1])} sur un Raspberry Pi 4`);
   wrap.append(list, facts,
     el("p", "rm-note", "Chaque fichier vient du site officiel de sa ressource. L'installation continue si vous "
       + "fermez la page ; elle s'arrête avec le serveur, et reprend sur demande."));
@@ -340,6 +414,7 @@ async function confirmView(ids) {
       takeSnapshot(await install(p.ids, optionQuery(p.ids)));
       message = "";
       selected = new Set();
+      for (const id of p.ids) openGroups.add(groupOf(id));  // their progress
       backToList();
     } catch (err) {
       ok.disabled = false;
@@ -378,7 +453,11 @@ export async function openManager({ select = [], auto = false } = {}) {
   if (!resources()) await refreshResources();
   if (!resources()) return;
   message = "";
-  for (const id of select) if (!byId(id)?.installed) selected.add(id);
+  for (const id of select) {
+    if (!byId(id)?.installed) selected.add(id);
+    if (byId(id)) openGroups.add(groupOf(id));
+  }
+  for (const r of resources().resources) if (r.job) openGroups.add(r.panels[0]);  // the jobs' progress
   if (!box.matches(":popover-open")) box.showPopover();
   if (auto) {
     startAuto();
@@ -410,35 +489,23 @@ export function setupResources() {
 
 // --- the home page -----------------------------------------------------------------------------------------
 
-// The card the home page shows first (home.js, setHomeTop): with nothing installed, what each resource is for and
-// the two ways to install them; while jobs run or wait, their progress. null when there is nothing to say.
+// The card the home page shows first (home.js, setHomeTop): with nothing installed, one sentence and the two ways to
+// install the resources, which the manager lists; while jobs run or wait, their progress and "Tout annuler". null
+// when there is nothing to say.
 export function homeCard(s) {
   if (!s) return null;
   const installed = s.resources.filter(r => r.installed);
   const jobs = s.resources.filter(r => r.job);
   if (installed.length && !jobs.length) return null;
   const card = el("section", "home-card home-wide rm-home");
-  if (!installed.length && !jobs.length) {
-    card.append(el("h2", "", "Bienvenue dans Tableauteur Libre"),
-      el("p", "home-msg", "Pour montrer un mot sous tous ses angles, Tableauteur Libre a besoin de données libres : "
-        + "des dictionnaires, une base de conjugaison, des livres du domaine public. Vous les téléchargez une fois, "
-        + "depuis leurs sites officiels ; ensuite, tout fonctionne sur cette machine, sans connexion."));
-    const list = el("ul", "rm-intro-list");
-    for (const r of s.resources) {
-      const li = el("li");
-      li.append(el("b", "", r.name), ` — ${r.panels.map(k => s.panels[k]).join(", ")}`,
-        r.recommended ? el("span", "rm-badge", "recommandée") : "",
-        r.available ? "" : el("span", "rm-badge rm-base", "bientôt"), el("span", "rm-desc", r.description));
-      list.append(li);
-    }
-    const auto = s.resources.filter(r => r.recommended && r.available);
-    const size = auto.reduce((n, r) => n + r.estimate.download, 0);
-    const buttons = el("div", "rm-home-buttons");
+  const buttons = el("div", "rm-home-buttons");
+  if (!jobs.length) {
     buttons.append(button("rm-primary", "Installation automatique", () => openManager({ auto: true })),
       button("", "Choisir les ressources", () => openManager()));
-    card.append(list, buttons, el("p", "home-msg rm-small",
-      `L'installation automatique prend les ressources recommandées (${auto.map(r => r.name).join(", ")}) : `
-      + `${formatSize(size)} à télécharger. Les autres s'ajoutent quand vous voulez, depuis Paramètres › Ressources.`));
+    card.append(el("h2", "", "Bienvenue dans Tableauteur Libre"),
+      el("p", "home-msg", "Tableauteur Libre a besoin de données libres (dictionnaires, conjugaisons, livres du "
+        + "domaine public) : vous les téléchargez une fois depuis leurs sites officiels, puis tout fonctionne sur "
+        + "cette machine, sans connexion."), buttons);
     return card;
   }
   card.append(el("h2", "", s.busy ? "Installation en cours" : "Installation arrêtée"));
@@ -446,11 +513,13 @@ export function homeCard(s) {
   const list = el("ul", "rm-intro-list");
   for (const r of jobs) {
     const li = el("li");
-    li.append(el("b", "", r.name), ` — ${STATUS[r.job.status] || r.job.status}`,
+    li.append(el("b", "", s.panels[r.panels[0]]), ` · ${r.name} — ${STATUS[r.job.status] || r.job.status}`,
       RUNNING.includes(r.job.status) ? ` · ${r.job.step || ""} · ${Math.round((r.job.fraction || 0) * 100)}\u202f%` : "",
       r.job.message ? el("span", "rm-desc", r.job.message) : "");
     list.append(li);
   }
-  card.append(list, button("", "Voir les ressources", () => openManager()));
+  buttons.append(cancelAllButton(text => card.append(el("p", "home-msg err", text))),
+    button("", "Voir les ressources", () => openManager()));
+  card.append(list, buttons);
   return card;
 }

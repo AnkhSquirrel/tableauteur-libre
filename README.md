@@ -40,12 +40,12 @@ python3 server.py
 
 It opens `http://127.0.0.1:8000/`. With nothing installed, the home page offers two buttons:
 
-- **Installation automatique** installs the recommended resources: about 1.1 GB to download and 1.7 GB on disk,
-  in about an hour and a half on a PC (most of it is the 2-second wait between two books from Project Gutenberg)
-  and, by our estimate, three hours on a Raspberry Pi. Before it starts, it lists them with their licences, the
-  sizes and the time, and checks the free space. One confirmation, then it runs alone; the page can be closed
-  meanwhile.
-- **Choisir les ressources** shows every resource, by panel, with its description, licence, sizes and options.
+- **Installation automatique** installs the recommended resources: about 1.1 GB to download and 1.7 GB on disk
+  (most of the time goes to the 2-second wait between two books from Project Gutenberg). Before it starts, it lists
+  them with their licences and the sizes, and checks the free space. One confirmation, then it runs alone; the
+  page can be closed meanwhile. "Tout annuler" stops it and deletes what it downloaded.
+- **Choisir les ressources** shows every resource under the panel it feeds first, one folding section per panel; a
+  click on a resource's name shows its description, licence and sizes.
 
 Both stay in the settings menu (Paramètres → Ressources). The app works as soon as Lexique is installed, and each
 panel turns on when its resource is ready.
@@ -87,9 +87,10 @@ How they are installed:
   checked (size, and checksum when the file is versioned). It can be cancelled.
 - Each resource becomes one SQLite database in the data folder. The build reads each download as a stream and
   writes in batches: it never holds a dump in memory. It replaces the previous database only once it succeeds;
-  then the downloads are deleted, unless Paramètres → Stockage → "Garder les téléchargements" is ticked.
-- Paramètres → Ressources: cancel, retry, resume, check for updates, update, delete. Paramètres → Stockage: the
-  space each resource takes.
+  then the downloads are deleted, unless Paramètres → Stockage → "Garder les fichiers téléchargés" is ticked.
+- Paramètres → Ressources: cancel, retry, resume, check for updates, update, delete; "Tout annuler" stops every
+  installation and deletes what it downloaded (what is installed stays). Paramètres → Stockage: the space each
+  resource takes, under its panel, and the files downloaded.
 
 **Books.** Only books whose authors all died at least 71 years ago (in 2026: in 1955 or earlier) are used; a book
 whose authors' death years are unknown is left out, as are translations, dictionaries and erotic literature (by

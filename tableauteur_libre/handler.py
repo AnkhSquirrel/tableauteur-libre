@@ -147,6 +147,8 @@ class Handler(BaseHTTPRequestHandler):
         PATCH /resources/<id>?action=cancel|retry|resume|update|check acts on one resource; `check` asks its site
         whether a new version is out (the only request to the network besides a download). The answer is that of
         GET /resources, with "check": the result of a check.
+        PATCH /resources?action=cancel stops every installation and forgets it, with what it had downloaded (the
+        resources installed stay). The answer is that of GET /resources.
         """
         parts = self.checked_url()
         if parts is None:
@@ -159,6 +161,7 @@ class Handler(BaseHTTPRequestHandler):
             "/history": self.change_history,
             "/sources": self.set_sources,
             "/settings": self.set_setting,
+            "/resources": self.act_on_all,
         }
         if parts.path not in routes:
             return self.send_text(404, "Introuvable")
@@ -176,6 +179,11 @@ class Handler(BaseHTTPRequestHandler):
         if parts.path == "/history":
             return self.send_history(self.history.clear())
         return self.send_text(404, "Introuvable")
+
+    def act_on_all(self, query):
+        if query.get("action", [""])[0] != "cancel":
+            return self.send_json({"error": "Action inconnue"}, 400)
+        return self.manage(lambda m: (m.cancel_all(), m.snapshot())[1])
 
     def manage(self, act):
         """Answers with act(manager), as JSON; a refusal is a 409, an unknown resource or option a 400, both with

@@ -394,6 +394,16 @@ class ResourceRoutes(ServerCase):
         self.assertIsNone(self.json("/resources/base", "DELETE")["resources"][0]["installed"])
         self.assertEqual(self.json("/credits")["resources"], [])
 
+    def test_cancel_all(self):
+        self.assertEqual(self.ask("/resources?action=cancel", "GET")[0].status, 200)  # a GET cancels nothing
+        self.json("/resources?id=base", "PUT")
+        state = self.json("/resources?action=cancel", "PATCH")
+        self.assertIn("resources", state)
+        self.assertTrue(self.manager.wait_idle(10))
+        base = self.json("/resources")["resources"][0]
+        self.assertIsNone(base["job"])
+        self.assertIn("inconnue", self.error("/resources?action=dance", "PATCH", 400))
+
     def test_refusals(self):
         self.assertIn("inconnue", self.error("/resources?id=nope", "PUT", 400))
         self.assertIn("inconnue", self.error("/resources/nope?action=cancel", "PATCH", 400))

@@ -58,7 +58,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     `meta` table, then replaces the old one; downloads are deleted unless `keep_downloads`. `open_ro` for lookups.
   - `jobs.py`: `Manager`, one worker thread, the queue in catalog order (Lexique first), `resources/state.json`
     (a job running at a restart becomes `interrupted`), free-space check, cancel, retry, resume, update, check,
-    remove, sizes, credits. Installed = `<id>.sqlite3` exists; its version and options come from `meta`.
+    remove, sizes, credits; `cancel_all` stops and forgets every job with its downloads (the installed stay). The
+    catalog's `minutes` only weigh the overall progress: no time is shown. Installed = `<id>.sqlite3` exists; its
+    version and options come from `meta`.
   - `builders.py`: id -> build function.
   - `build_lexique.py`: Lexique 3.83 -> `forms` (every row, `oe` written `œ`), `spellings` and `deletes` (a
     SymSpell index: first 7 letters, one deleted), `words` (base forms by book frequency), `homonyms` (also a
@@ -114,7 +116,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   extensions 404), gzip; `GET /history`, `/counts`, `/sources`, `/settings`, `/sizes`, `/resources`,
   `/resources/estimate?id=…&opt=…`, `/credits`; `PATCH /history?word=…` (a search: first in the history and one
   more in the counts; `&verb=0|1` gives its colour), `PATCH /sources?panel=…&order=…&off=…`,
-  `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
+  `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`,
+  `PATCH /resources?action=cancel` (all);
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`,
   `definition?w=`, `conjugation?w=`, `synonyms?w=&source=&lemma=`, `examples?w=&f=form|form&romans=0|1&offset=`,
@@ -157,16 +160,20 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     tense has a "?" (`tense-tip.js`) with its uses.
   - The advice, all in the page (`docs/ADVICE.md`): `advice-lines.js` (the lines above Définition: paronyms,
     criticised use, present participle, adverb in "-ment", poor word; from resolve's answer), `advice.js` (the
-    Répertoire de conseils: tabs, filter, a `<details>` per piece), `advice-body.js` (a bubble's text, the same
-    in both), `tip.js` (a "?" badge and its bubble, a popover), `tense-tip.js`; the data, no DOM: `poor.js` (the
-    poor words, three levels), `rewrites.js` (how to do without each, the participle, the adverb; Albalat's and
+    Répertoire de conseils: tabs, none open at first, filter, a `<details>` per piece), `advice-body.js` (a
+    bubble's text, the same in both), `tip.js` (a "?" badge and its bubble, a popover, in the body or in a given
+    popover), `tense-tip.js`; the data, no DOM: `poor.js` (the poor words, three levels), `rewrites.js` (how to do without each, the participle, the adverb; Albalat's and
     Flaubert's corrections quoted), `confusions.js` (paronyms, criticised uses: no critic named), `tenses.js`
     (the uses of each tense, by the shortcuts' ids).
-  - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`.
-    `resources.js`: the manager (grouped by panel, ticks with dependencies, options, actions, the confirmation
-    with licences, sizes, free space and time; "Installation automatique"), and the home page's card.
+  - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`;
+    `panelOf` (a resource's category: its first panel). `resources.js`: the manager (a folding section per
+    category, the category bold and the names plain; a name unfolds the description, licence and sizes; ticks
+    with dependencies, options, actions, "Tout annuler"; the confirmation with licences, sizes and free space;
+    "Installation automatique"), and the home page's card (one sentence and the two buttons, or the jobs and
+    "Tout annuler").
     `credits.js`: the Crédits window (the app and the AGPL, each installed resource, the public-domain note).
-  - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage, Crédits), `theme-menu.js`, `source-menu.js`
+  - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage: sizes under each category, the files downloaded
+    and "?" on keeping them; Crédits), `theme-menu.js`, `source-menu.js`
     and `order.js` (each panel's sources: order and off, from `/sources`).
   - `js/history.js` (the shared history and counts; a poor word has a "~"), `home.js` (statistics with the
     share of poor words and their ranking, history, the resource card),
@@ -232,7 +239,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - After a change to the Dockerfile, `.dockerignore` or what the server reads at start-up: `docker build`, then run
   the image on an empty volume (the page, `Hôte refusé` for another host, `/data` writable).
 - Run the server on an empty `--data` folder: the home page offers "Installation automatique" and "Choisir les
-  ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume), then
+  ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume; "Tout annuler" from the home card and the window: back to the
+  welcome card, `downloads/` empty), then
   search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,
   `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. With the
   Wiktionnaire: `maison` (senses, examples, ↗), `maisons` (-> "Pluriel de maison"), `pomme de terre`,
@@ -249,7 +257,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   verb, level 1: the bars, its bubble, "~" in the history and the home page's tile), `choses` (a poor noun),
   `chuchotant` (the participle line in place of the verbs line), `étudiant` (the verbs line), `lentement`,
   `conjoncture` and `apporter` (paronyms), `se rappeler` and `au final` (criticised uses); the "?" on the tense
-  chosen in Conjugaison, in either voice; the book: tabs, the filter (`conjoncture`), a word searched from it.
+  chosen in Conjugaison, in either voice; the book: no tab at first, tabs (a second click closes one), the filter
+  (`conjoncture`), a word searched from it.
   Check the themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 

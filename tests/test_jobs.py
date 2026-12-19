@@ -203,6 +203,27 @@ class Jobs(unittest.TestCase):
         self.assertTrue(self.manager.wait_idle(10))
         self.assertFalse((self.data / "resources" / "extra.sqlite3").exists())
 
+    def test_cancel_all(self):
+        self.install("base")
+        self.install("bad")  # an error: stopped, what it downloaded still there
+        self.assertEqual(self.job("bad")["status"], "error")
+        self.manager.install(["slow"])
+        self.assertTrue(self.started.wait(10))
+        self.manager.install(["extra"])  # waits behind it
+        self.assertEqual(self.job("extra")["status"], "queued")
+        self.manager.cancel_all()
+        self.assertTrue(self.manager.wait_idle(10))
+        snap = self.manager.snapshot()
+        self.assertEqual([r["id"] for r in snap["resources"] if r["job"]], [])
+        self.assertFalse(snap["busy"])
+        self.assertIsNotNone(snap["resources"][0]["installed"])  # what is installed stays
+        for rid in ("slow", "extra", "bad"):
+            self.assertFalse((self.data / "resources" / f"{rid}.sqlite3").exists(), rid)
+            self.assertFalse((self.data / "resources" / "downloads" / rid).exists(), rid)
+        self.assertEqual(json.loads((self.data / "resources" / "state.json").read_text())["jobs"], {})
+        self.manager.cancel_all()  # nothing left: nothing to do
+        self.assertEqual(self.install("extra"), ["extra"])  # and a new installation runs as before
+
     def test_delete(self):
         self.install("extra")
         with self.assertRaisesRegex(Refused, "Ressource extra en dépend"):

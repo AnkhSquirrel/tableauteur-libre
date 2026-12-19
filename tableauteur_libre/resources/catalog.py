@@ -51,7 +51,6 @@ class Choice:
     # a maximum number of them scales the estimates.
     download: Optional[int] = None
     built: Optional[int] = None
-    minutes: Optional[Tuple[int, int]] = None
     items: int = 0
 
 
@@ -86,7 +85,9 @@ class Resource:
     attribution: str  # who to credit, as Crédits shows it
     files: Tuple[File, ...]
     built: int  # bytes of the built database, an estimate
-    minutes: Tuple[int, int]  # estimated time on a recent computer, and on a Raspberry Pi 4
+    # Rough time to install it on a recent computer, and on a Raspberry Pi 4: the first weighs it in the overall
+    # progress bar (jobs.py). Never shown: the bars say how far an installation is.
+    minutes: Tuple[int, int]
     version: str = ""  # "" when the date of the file is its version
     depends: Tuple[str, ...] = ("lexique",)
     recommended: bool = False
@@ -109,28 +110,26 @@ class Resource:
         return {o.name: o.default for o in self.options}
 
     def estimate(self, options=None, keep_downloads=False):
-        """{download, built, minutes: [pc, pi], disk}: what installing it with `options` costs. `disk`: the most it
-        takes at once while it is built, the old version of an update not included."""
+        """{download, built, disk}: what installing it with `options` costs. `disk`: the most it takes at once
+        while it is built, the old version of an update not included."""
         opts = {**self.defaults(), **(options or {})}
-        download, built, minutes, scale = self.download, self.built, self.minutes, 1.0
+        download, built, scale = self.download, self.built, 1.0
         for option in self.options:
             choice = next((c for c in option.choices if c.value == opts.get(option.name)), None)
             if choice:
                 download = choice.download if choice.download is not None else download
                 built = choice.built if choice.built is not None else built
-                minutes = choice.minutes or minutes
                 limit = opts.get("max_books") or 0
                 if choice.items and limit and limit < choice.items:
                     scale = limit / choice.items
         fixed = sum(f.size for f in self.files)  # the catalog of Gutenberg: not scaled by the number of books
         download = int(fixed + (download - fixed) * scale)
         built = int(built * scale)
-        minutes = [max(1, round(m * scale)) for m in minutes]
         if self.streamed and not keep_downloads:
             disk = max(f.size for f in self.files) + built
         else:
             disk = download + built
-        return {"download": download, "built": built, "minutes": minutes, "disk": disk}
+        return {"download": download, "built": built, "disk": disk}
 
 
 # Where each resource is used: the groups of "Choisir les ressources", in this order.
@@ -280,7 +279,7 @@ CATALOG: Tuple[Resource, ...] = (
             "Des livres en français du domaine public : les exemples tirés de romans, et les mots associés "
             "d'Autour du mot. Seuls sont gardés les livres dont tous les auteurs sont morts depuis plus de "
             "70 ans ; ni traductions, ni dictionnaires, ni littérature érotique. Les livres sont demandés un par "
-            "un, à deux secondes d'intervalle, comme le site le demande : comptez plus d'une heure."),
+            "un, à deux secondes d'intervalle, comme le site le demande."),
         panels=("ex", "around"),
         homepage="https://www.gutenberg.org/",
         licence=Licence(
@@ -298,8 +297,7 @@ CATALOG: Tuple[Resource, ...] = (
         options=(
             Option("set", "Livres", "romans", (
                 Choice("romans", "Romans et nouvelles", items=1474),
-                Choice("tous", "Tous les livres", download=21_300_000 + 750 * MB, built=int(2.7 * GB),
-                       minutes=(120, 180), items=3184),
+                Choice("tous", "Tous les livres", download=21_300_000 + 750 * MB, built=int(2.7 * GB), items=3184),
             ), help="« Romans » suffit pour des exemples de prose ; « Tous » ajoute le théâtre, la poésie, "
                     "l'histoire, les essais…"),
             Option("max_books", "Nombre maximum de livres", 0, help="0 : tous les livres choisis."),
@@ -335,7 +333,6 @@ CATALOG: Tuple[Resource, ...] = (
         built=63 * MB,
         minutes=(20, 300),
         streamed=True,
-        note="5,3 Go à télécharger : plusieurs heures sur un Raspberry Pi.",
         changes=("Formes de Lexique seulement, majuscules confondues, entrées étiquetées (_NOUN…) écartées, "
                  "années 1800 à 2019 ; converti en SQLite."),
     ),

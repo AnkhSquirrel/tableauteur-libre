@@ -1,14 +1,15 @@
 // The settings menu (gear at the right end of the header): the theme, the sources, the resources (opens the
-// manager), "Stockage" (the space each resource takes, the history, the counts, and whether to keep the downloads)
-// and the credits. All but the theme are for every browser. The menu and its lists are popovers: the browser opens
+// manager), "Stockage" (the space each resource takes, under its category, the history, the counts, and the files
+// downloaded: their space, whether to keep them, and a "?" that says what they are) and the credits. All but the theme are for every browser. The menu and its lists are popovers: the browser opens
 // them, and closes them on Escape or a click elsewhere in the page (a list: elsewhere in the menu too).
 import { getSettings, getSizes, setSetting } from "./api.js";
 import { openCredits } from "./credits.js";
 import { clearHistory } from "./history.js";
-import { nameOf } from "./progress.js";
+import { nameOf, panelOf } from "./progress.js";
 import { openManager } from "./resources.js";
 import { setupSources } from "./source-menu.js";
 import { setupThemes } from "./theme-menu.js";
+import { hideTip, makeTip } from "./tip.js";
 import { savedSize } from "./util/storage.js";
 import { formatSize } from "./util/text.js";
 import { el } from "./util/ui.js";
@@ -23,6 +24,18 @@ function sizeRow(label, bytes) {
   return row;
 }
 
+// The installed resources (the server sends them in the catalog's order), under their categories, the first panel
+// each feeds: "Synonymes", then "Dictionnaire des synonymes" and "WOLF".
+function resourceRows(sizes) {
+  const groups = new Map();
+  for (const [id, bytes] of Object.entries(sizes)) {
+    const panel = panelOf(id);
+    if (!groups.has(panel)) groups.set(panel, []);
+    groups.get(panel).push(sizeRow(nameOf(id), bytes));
+  }
+  return [...groups].flatMap(([panel, rows]) => panel ? [el("p", "size-group", panel), ...rows] : rows);
+}
+
 async function showSizes() {
   const n = ++asked;
   let sizes = {};
@@ -31,10 +44,11 @@ async function showSizes() {
   document.getElementById("history-size").textContent = sizeText(sizes.history);
   document.getElementById("counts-size").textContent = sizeText(sizes.counts);
   document.getElementById("total-size").textContent = sizeText(sizes.total + savedSize());  // this browser's is not on the server
-  const rows = Object.entries(sizes.resources || {}).map(([id, bytes]) => sizeRow(nameOf(id), bytes));
-  if (sizes.downloads) rows.push(sizeRow("Téléchargements gardés", sizes.downloads));
+  const rows = resourceRows(sizes.resources || {});
   if (!rows.length) rows.push(el("p", "size-row", "Aucune ressource installée."));
   document.getElementById("storage-resources").replaceChildren(...rows);
+  document.getElementById("downloads-line").hidden = !sizes.downloads;
+  document.getElementById("downloads-size").textContent = sizeText(sizes.downloads);
 }
 
 async function showKeep() {
@@ -83,12 +97,26 @@ export function setupSettings(onClose) {
   const showSources = setupSources(text => { sourcesMsg.textContent = text; });
   document.getElementById("resources-button").addEventListener("click", () => openManager());
   document.getElementById("credits-button").addEventListener("click", openCredits);
-  document.getElementById("storage-list").addEventListener("beforetoggle", e => {
+  const storage = document.getElementById("storage-list");
+  storage.addEventListener("beforetoggle", e => {
     if (e.newState !== "open") return;
     msg.textContent = "";
     showSizes();
     showKeep();
   });
+
+  // What the files downloaded are, and what keeping them changes: a "?" after the box. The bubble is in the list,
+  // and closes with it.
+  const keepTip = makeTip("keep-info", "Les fichiers téléchargés", storage);
+  keepTip.tip.append(el("p", "", "Chaque ressource est d'abord téléchargée depuis son site, puis convertie en une "
+    + "base de données : seule la base sert aux recherches."),
+  el("p", "", "Case décochée (par défaut) : les fichiers téléchargés sont effacés dès que la base est prête, pour "
+    + "libérer de la place."),
+  el("p", "", "Case cochée : ils restent sur le disque, et réinstaller la ressource (avec d'autres options, par "
+    + "exemple) ne les télécharge pas de nouveau."),
+  el("p", "", "Le choix vaut pour les installations suivantes."));
+  document.getElementById("keep-line").append(keepTip.badge);
+  storage.addEventListener("toggle", e => { if (e.newState === "closed") hideTip(keepTip); });
 
   document.getElementById("clear-history").addEventListener("click", async () => {
     try {
@@ -104,7 +132,8 @@ export function setupSettings(onClose) {
   keep.addEventListener("change", async () => {
     try {
       keep.checked = Boolean((await setSetting("keep_downloads", keep.checked)).keep_downloads);
-      msg.textContent = keep.checked ? "Les prochains téléchargements seront gardés." : "Les prochains téléchargements seront effacés après construction.";
+      msg.textContent = keep.checked ? "Les prochains fichiers téléchargés seront gardés."
+        : "Les prochains fichiers téléchargés seront effacés une fois la ressource installée.";
     } catch (err) {
       keep.checked = !keep.checked;
       msg.textContent = err.message;

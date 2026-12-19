@@ -1,9 +1,9 @@
 // The répertoire de conseils (the closed book left of the gear): every piece of advice the page gives on a word
 // searched (poor words, present participles, adverbs in "-ment", paronyms, criticised uses: poor.js, rewrites.js,
 // confusions.js) and the uses of the tenses (tenses.js), to read without searching a word. A window under the
-// header, one tab per kind, each piece of advice folded (<details>) and drawn as in its bubble (advice-body.js); a
-// field filters them all, accents or not. It is a popover: the browser closes it on Escape or a click elsewhere.
-// Built when first opened; nothing is asked of the server.
+// header, one tab per kind, none open at first (a click on the open one closes it), each piece of advice folded
+// (<details>) and drawn as in its bubble (advice-body.js); a field filters them all, accents or not. It is a popover:
+// the browser closes it on Escape or a click elsewhere. Built when first opened; nothing is asked of the server.
 import { paronymBody, poorBars, rewriteBody, tenseBody } from "./advice-body.js";
 import { misuseList, paronymGroups } from "./confusions.js";
 import { go } from "./nav.js";
@@ -82,7 +82,7 @@ const TABS = [
       tenses.map(([tense, usage]) => entry({ head: [name(tense)], sum: usage.sum, body: tenseBody(usage) }))]) },
 ];
 
-let tab = TABS[0].key;  // the tab shown while the filter is empty; kept from one opening to the next
+let tab = null;  // the tab shown while the filter is empty, none at first; kept from one opening to the next
 let view = null;  // what build() made
 
 function build() {
@@ -98,9 +98,9 @@ function build() {
   const head = el("div", "advice-head");
   head.append(el("h2", "advice-title", "Répertoire de conseils"), filter, shut);
 
-  // A click on a tab while filtering empties the filter.
+  // A click on a tab while filtering empties the filter; on the tab open, closes it.
   const tabs = segmented("Rubriques", TABS.map(t => ({ key: t.key, text: t.title })), tab, key => {
-    tab = key;
+    tab = key === tab && !filter.value ? null : key;
     filter.value = "";
     show();
   });
@@ -130,11 +130,13 @@ function build() {
   view = { filter, tabs, sections, none, list };
 }
 
-// The tab chosen, or, for a text in the filter, what every tab has with it; a single piece found is unfolded.
+// The tab chosen, or, for a text in the filter, what every tab has with it; a single piece found is unfolded. With
+// neither, only the tabs: the window is as short as they are.
 function show() {
   const { filter, tabs, sections, none, list } = view;
   const q = norm(plain(filter.value));
   box.classList.toggle("filtering", Boolean(q));
+  list.hidden = !q && !tab;
   tabs.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(!q && TABS[i].key === tab)));
   const found = [];
   for (const s of sections) {
@@ -151,16 +153,17 @@ function show() {
   if (found.length === 1) found[0].el.open = true;
   none.textContent = q && !found.length ? `Aucun conseil ne contient « ${filter.value.trim()} ».` : "";
   list.scrollTop = 0;
+  place();
 }
 
-// Under the header, its right edge with the gear's, as high as the window allows (fixed: a shorter tab does not
-// make it jump). The width is in css/base.css.
+// Under the header, its right edge with the gear's. While it shows advice, as high as the window allows (fixed: a
+// shorter tab does not make it jump); with the tabs only, as high as they are. The width is in css/base.css.
 function place() {
   const top = document.querySelector("header").getBoundingClientRect().bottom + 6;
   const gear = document.getElementById("settings").getBoundingClientRect();
   box.style.top = `${top}px`;
   box.style.right = `${Math.max(10, document.documentElement.clientWidth - gear.right)}px`;
-  box.style.height = `${Math.min(720, innerHeight - top - 10)}px`;
+  box.style.height = view?.list.hidden ? "" : `${Math.min(720, innerHeight - top - 10)}px`;
 }
 
 export function setupAdvice() {

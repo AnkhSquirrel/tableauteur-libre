@@ -59,9 +59,12 @@
       <div id="storage-resources"></div>
       <button id="clear-history" type="button">Effacer l'historique <span id="history-size" class="size"></span></button>
       <p id="counts-line">Compte des recherches <span id="counts-size" class="size">…</span></p>
-      <label id="keep-line" title="Garder les fichiers téléchargés après la construction de chaque ressource : une reconstruction ne télécharge rien, mais ils prennent de la place."><input id="keep-downloads" type="checkbox"> Garder les téléchargements</label>
+      <div id="downloads">
+        <p id="downloads-line" hidden title="Gardés, ou d'une installation en cours ou arrêtée">Fichiers téléchargés <span id="downloads-size" class="size"></span></p>
+        <div id="keep-line"><label><input id="keep-downloads" type="checkbox"> Garder les fichiers téléchargés</label></div>
+      </div>
       <p id="settings-msg" role="status"></p>
-      <p id="settings-total" title="Tout le dossier de données : ressources, téléchargements gardés, historique, compte des recherches et réglages du serveur, plus les réglages de ce navigateur">Total sur le disque <span id="total-size" class="size">…</span></p>
+      <p id="settings-total" title="Tout le dossier de données : ressources, fichiers téléchargés, historique, compte des recherches et réglages du serveur, plus les réglages de ce navigateur">Total sur le disque <span id="total-size" class="size">…</span></p>
     </div>
     <button id="credits-button" class="window" type="button" title="Auteurs et licences des ressources installées, et code source de Tableauteur Libre">Crédits</button>
   </div>

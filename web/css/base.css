@@ -128,10 +128,24 @@ form button { display: flex; flex: none; align-items: center; padding: 7px 12px;
 .swatch { flex: none; width: 16px; height: 16px; border: 4px solid var(--panel); border-radius: 50%;
           background: var(--accent); box-shadow: 0 0 0 1px var(--line); }
 #settings-menu .size { margin-left: auto; padding-left: 10px; white-space: nowrap; color: var(--muted); }
-/* Stockage: one line per resource, then the history (a button), the counts, the choice to keep downloads. */
+/* Stockage: the resources under their categories, then the history (a button), the counts, then the files downloaded
+   (their space, the choice to keep them, and a "?" whose bubble, tip.js, is in the list). */
 #settings-menu .size-row { display: flex; margin: 0; padding: 6px 10px; border: 0; font-size: 14px; color: var(--ink); }
-#storage-list #counts-line { display: flex; margin: 0; padding: 8px 10px; border: 0; font-size: 14px; color: var(--ink); }
+#settings-menu .size-group { margin: 0; padding: 8px 10px 2px; border: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+#settings-menu .size-group ~ .size-row { padding-left: 22px; }
+#storage-list :is(#counts-line, #downloads-line) { display: flex; margin: 0; padding: 8px 10px; border: 0; font-size: 14px;
+                                                   color: var(--ink); }
+#storage-list #downloads-line[hidden] { display: none; }
 #storage-resources { padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+#downloads { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+#keep-line { display: flex; align-items: center; }
+#keep-line label { flex: 1; min-width: 0; }
+#settings-menu .keep-info { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-right: 8px;
+                            padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: none;
+                            color: var(--muted); font: 700 11px/1 var(--font); cursor: help; }
+#settings-menu .keep-info:hover, #settings-menu .keep-info[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+#settings-menu .help-tip p { margin: 0; padding: 0; border: 0; font-size: inherit; color: inherit; }
+#settings-menu .help-tip p + p { margin-top: 5px; }
 .source-none { margin: 0; padding: 6px 10px; font-size: 13px; color: var(--muted); }
 #settings-menu p { margin: 5px 0 0; padding: 7px 10px 4px; border-top: 1px solid var(--line);
                    font-size: 12.5px; color: var(--muted); }

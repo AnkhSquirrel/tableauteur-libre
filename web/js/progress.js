@@ -30,6 +30,10 @@ export const isAvailable = id => Boolean(resourceOf(id)?.available);
 // Its name ("Wiktionnaire"), or the id while the catalog is not known.
 export const nameOf = id => resourceOf(id)?.name || id;
 
+// Its category: the first panel it feeds ("Définition"), as the manager and Stockage group the resources; "" while
+// the catalog is not known.
+export const panelOf = id => snapshot?.panels[resourceOf(id)?.panels[0]] || "";
+
 // The ids installed, as a text that changes when one is installed or removed.
 export const installedKey = () => (snapshot?.resources || []).filter(r => r.installed).map(r => r.id).join(",");
 

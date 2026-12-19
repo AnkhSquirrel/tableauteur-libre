@@ -5,8 +5,8 @@ running when the server stopped shows as "interrupted", and resumes on request. 
 database (<id>.sqlite3) is there; what it holds (version, date, options) is read from its `meta` table.
 
 Job states: queued, downloading, building, then gone once installed; or error, cancelled, interrupted, which stay
-until the job is resumed (retry, resume) or dropped (cancel). The network is used only by a job and by `check`,
-both started by the user.
+until the job is resumed (retry, resume) or dropped (cancel). `cancel_all` stops and drops every job at once. The
+network is used only by a job and by `check`, both started by the user.
 """
 from __future__ import annotations
 
@@ -81,6 +81,7 @@ class Manager:
         self.queue = []  # ids waiting, in the catalog's order (Lexique first)
         self.current = None  # the id being installed
         self.cancel_event = None
+        self.dropped = set()  # ids whose job is forgotten once it stops (cancel_all)
         self.batch = {}  # id -> weight, for the overall progress of the jobs started since the queue was empty
         self.batch_done = set()
         self._meta_cache = {}  # id -> ((mtime, size), meta)
@@ -244,12 +245,11 @@ class Manager:
         keep = bool(self.settings.get("keep_downloads"))
         with self.lock:
             plan = self._plan(ids, raw_options)
-        totals = {"download": 0, "built": 0, "disk": 0, "minutes": [0, 0]}
+        totals = {"download": 0, "built": 0, "disk": 0}
         for rid, options in plan:
             e = self.catalog[rid].estimate(options, keep)
-            for k in ("download", "built", "disk"):
+            for k in totals:
                 totals[k] += e[k]
-            totals["minutes"] = [a + b for a, b in zip(totals["minutes"], e["minutes"])]
         free = self._free()
         return {"ids": [rid for rid, _ in plan], **totals, "free": free,
                 "enough": free is None or totals["disk"] <= free}
@@ -301,9 +301,7 @@ class Manager:
                     self.batch.pop(rid, None)
                     job.update(status="cancelled", message="Annulé avant de commencer.")
                 else:  # stopped: give it up, and what it had downloaded
-                    del self.jobs[rid]
-                    if not self.installed(rid):
-                        shutil.rmtree(self.folder / "downloads" / rid, ignore_errors=True)
+                    self._forget(rid)
             elif name in ("retry", "resume"):
                 if job is None or job["status"] not in STOPPED:
                     raise Refused("Rien à reprendre.")
@@ -319,6 +317,31 @@ class Manager:
             self._save()
             self.lock.notify_all()
         return None
+
+    def cancel_all(self):
+        """Stops every installation: the one running, those waiting and those stopped. Each is forgotten, with
+        what it had downloaded; the page is back to where it was before them. What is installed stays."""
+        with self.lock:
+            for rid in list(self.jobs):
+                if rid == self.current:
+                    self.dropped.add(rid)
+                    self.cancel_event.set()
+                    self.jobs[rid]["message"] = "Annulation…"
+                else:
+                    self._forget(rid)
+            self.queue.clear()
+            self._save()
+            self.lock.notify_all()
+
+    def _forget(self, rid):
+        """Drops the job of `rid` (not running), and its downloads unless the resource is installed: those are
+        the ones the settings keep. Called with the lock held."""
+        self.jobs.pop(rid, None)
+        if rid in self.queue:
+            self.queue.remove(rid)
+        self.batch.pop(rid, None)
+        if not self.installed(rid):
+            shutil.rmtree(self.folder / "downloads" / rid, ignore_errors=True)
 
     def check(self, rid):
         """Asks the resource's site whether its files have changed since they were installed (HEAD: ETag,
@@ -453,6 +476,9 @@ class Manager:
                     self._meta_cache.pop(rid, None)
                 else:
                     job.update(status=outcome[0], message=outcome[1], step=None, detail=None)
+                if rid in self.dropped:  # cancel_all: forgotten, whatever came of it
+                    self.dropped.discard(rid)
+                    self._forget(rid)
                 self._save()
                 self.lock.notify_all()
             self.log(f"  Ressource {rid} : " + ("installée" if outcome is None else f"{outcome[0]} : {outcome[1]}"))
