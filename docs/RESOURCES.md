@@ -16,7 +16,7 @@ source.
 | `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | ~5 MB | no (noisy) |
 | `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | ~2 MB | yes |
 | `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.2 GB or ~2.7 GB | yes ("Romans") |
-| `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | ~50 MB | no (opt-in) |
+| `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | ~63 MB | no (opt-in) |
 
 Every resource depends on `lexique`.
 
@@ -144,6 +144,9 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
   | `1-00005-of-00006.gz` | 1,175,184,377 | `529b0479f978576324a37451ff2ca890` |
 
 - Lines: `ngram<TAB>year,match,volume<TAB>…`. Many are tagged `_NOUN` or are numbers; 3.5× unpacked (~18 GB).
+- Measured on 2026-12-19: the whole build took about 6 minutes on a desktop computer (download at about 25 MB/s,
+  each file read in about a minute); 120,354 of Lexique's forms found; database of 63 MB. The shares rise after
+  2010 for many words: the corpus itself changes then (its yearly totals double between 2010 and 2016).
   `totalcounts-1`: tab-separated `year,match,page,volume`.
 - Licence on datasetsv3.html: "This compilation is licensed under a Creative Commons Attribution 3.0
   Unported License".

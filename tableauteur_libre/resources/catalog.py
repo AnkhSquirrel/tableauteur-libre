@@ -332,8 +332,8 @@ CATALOG: Tuple[Resource, ...] = (
             _ngram("1-00005-of-00006.gz", 1_175_184_377, "529b0479f978576324a37451ff2ca890"),
         ),
         version="20200217",
-        built=50 * MB,
-        minutes=(60, 300),
+        built=63 * MB,
+        minutes=(20, 300),
         streamed=True,
         note="5,3 Go à télécharger : plusieurs heures sur un Raspberry Pi.",
         changes=("Formes de Lexique seulement, majuscules confondues, entrées étiquetées (_NOUN…) écartées, "

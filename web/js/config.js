@@ -5,6 +5,7 @@
 // the word. `focus`: the shortcut a panel with shortcuts opens on.
 import { GUTENBERG_AROUND, WIKTIONNAIRE_AROUND } from "./sources/around.js";
 import { GUTENBERG_EX } from "./sources/gutenberg.js";
+import { NGRAM_USAGE } from "./sources/ngram.js";
 import { THESAURUS } from "./sources/thesaurus.js";
 import { VERBISTE } from "./sources/verbiste.js";
 import { WIKTIONNAIRE_DEF, WIKTIONNAIRE_SYN } from "./sources/wiktionnaire.js";
@@ -16,7 +17,7 @@ export const PANELS = [
     sources: [GUTENBERG_AROUND, WIKTIONNAIRE_AROUND] },
   { id: "syn", title: "Synonymes", resources: ["thesaurus", "wiktionnaire", "wolf"],
     sources: [THESAURUS, WIKTIONNAIRE_SYN, WOLF] },
-  { id: "usage", title: "Usage", resources: ["ngram"], sources: [] },
+  { id: "usage", title: "Usage", resources: ["ngram"], sources: [NGRAM_USAGE] },
   // Opens on the passé simple, the tense of narration; then on the tense last clicked (toc.js).
   { id: "conj", title: "Conjugaison", resources: ["verbiste"], sources: [VERBISTE], collapsible: true,
     focus: { mood: "indicatif", tense: "passe-simple" } },

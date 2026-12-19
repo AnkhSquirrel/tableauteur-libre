@@ -67,6 +67,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     stop it). Header and licence stripped, paragraphs (headings, tables of contents, bracketed notes dropped;
     `--` becomes a dash), sentences of 30 to 600 characters; a text without accents is left out. -> `books`,
     `sentences` (FTS5, else FTS4, `remove_diacritics 0`; rowid = book << 20 | n), `freq` (Lexique's forms).
+  - `build_ngram.py`: the totals, then the six 1-gram files one at a time (read as a gzip stream, deleted once
+    read; what each gave saved as `<file>.counts.gz` so a resumed job skips it; a fresh one drops it): Lexique's
+    forms only, capitals merged, tagged n-grams (`_NOUN`) left out -> `counts` (key -> zlib of 220 uint32,
+    1800-2019, merged across files) and `totals`.
   - Resources without a builder show as "bientôt" (`available: false`) and cannot be queued.
 - `tableauteur_libre/lookup/`: the page's questions, from the installed databases only (read-only).
   `__init__.py`: `Store`, and `Missing` (503, with the resource to install), `NotFound` (404), `BadRequest`
@@ -89,7 +93,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   forms marked (code points), "Romans" only when the books are not all novels. `around.py`: Mots associés
   (up to 2,000 sentences spread over those holding a form of the lemma, ±5 words, grouped by lemma, nouns,
   adjectives, verbs but the auxiliaries and "-ment" adverbs, ranked by Dunning's G² against `freq`), or the
-  Wiktionnaire's dérivés and apparentés (the lemma's for a form); both with its etymology.
+  Wiktionnaire's dérivés and apparentés (the lemma's for a form); both with its etymology. `usage.py`: each
+  word's count over the year's total, smoothed ±3 years (the 1-grams have single words: `se lever` -> `lever`).
 - `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
   `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
@@ -100,17 +105,17 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`,
   `definition?w=`, `conjugation?w=`, `synonyms?w=&source=&lemma=`, `examples?w=&f=form|form&romans=0|1&offset=`,
-  `around?w=&source=gutenberg|wiktionnaire&lemma=`)
+  `around?w=&source=gutenberg|wiktionnaire&lemma=`, `usage?w=&s=synonym|synonym`)
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
   - `index.html`: the header (search box, history, the job badge, the settings menu), the Ressources and
     Crédits windows (popovers), `main#panels`, `section#home`. `js/theme.js` is a plain script, run before the
     page is drawn.
-  - `css/base.css` (the light theme's variables, header, menu), `themes.css` (the other themes), `panel.css`
-    (panels, messages, "Installer" button, footer credit, folded strip), `content.css` (what the panels draw),
-    `home.css`, `resources.css` (windows, manager, progress bars, job badge, credits, home card),
-    `responsive.css` (narrow screens, loaded last).
+  - `css/base.css` (the light theme's variables, the series of Usage, header, menu), `themes.css` (the other
+    themes), `panel.css` (panels, messages, "Installer" button, footer credit, folded strip), `content.css` (what
+    the panels draw), `chart.css` (Usage), `home.css`, `resources.css` (windows, manager, progress bars, job
+    badge, credits, home card), `responsive.css` (narrow screens, loaded last).
   - `js/app.js`: entry point; places the panels, runs a search on each hash change: `resolve` first (a
     verb's form searches its verb, an unknown word gets close spellings and is not counted), then each panel,
     or its missing resources; searches again when the installed set changes.
@@ -125,7 +130,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     differ, then by meaning, then the antonyms; a word searches it), `gutenberg.js` (Exemples: the tense or the
     word, "Romans | Tout" when both exist, excerpts with the form in bold, author, title and ↗, "Plus
     d'exemples"), `around.js` (Autour du mot: the associated words with bars, or the derived and related words;
-    the etymology under both, credited to the Wiktionnaire when Gutenberg is the panel's source).
+    the etymology under both, credited to the Wiktionnaire when Gutenberg is the panel's source), `ngram.js`
+    (Usage: the legend, whose synonyms search their word, and the chart).
+  - `js/chart/draw.js`: the chart, ported from Tableauteur: SVG axes, a line per word (the word's thick, named, on
+    top), a tooltip on hover; colours from the theme (`--s1`…`--s6`), set as styles.
+  - `js/usage.js`: Usage follows Synonymes: after its load, and on its header's button, the word against the
+    first five of the ranking of the source shown.
   - `js/examples.js`: Exemples follows Conjugaison: it waits for its load, then searches the forms of the tense
     it opens on, and again on each tense clicked (`conj.onPick`); the word itself for any other word.
   - `js/toc.js`: the shortcuts above a panel (a source's `toc(data)`): voice switch, a block per mood, opens
@@ -138,8 +148,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     and `order.js` (each panel's sources: order and off, from `/sources`).
   - `js/history.js` (the shared history and counts), `home.js` (statistics, history, the resource card),
     `suggest.js` and `words.js` (suggestions: the history, then `api/lists/words`), `nav.js` (the hash),
-    `state.js`, `util/` (`ui.js` DOM builders and `emphasised`, `ranking.js` the bars of Synonymes and Autour du mot, `text.js`, `storage.js` localStorage under
-    `tableauteur-libre.`).
+    `state.js`, `util/` (`ui.js` DOM builders and `emphasised`, `ranking.js` the bars of Synonymes and Autour du
+    mot, `text.js`, `storage.js` localStorage under `tableauteur-libre.`).
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 - `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
   or change a file's version. `tests/test_download.py` (resume, If-Range, checksum, size, backoff, cancel,
@@ -152,6 +162,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   three sources and the route, on files written for the tests.
 - `tests/test_around.py`: G², the associated words (a word near the word only, one near it and everywhere
   else, auxiliaries), the derived words, the etymology and the lemma's fallback, the route.
+- `tests/test_ngram.py`: the Ngram build (capitals merged across files, tags and other words left out, years
+  outside the range, a resumed job skipping the files read, a fresh one not), Usage (shares, smoothing), route.
 - `tests/test_gutenberg.py`: the choice of books (dates, roles, subjects, "Romans"), the texts cut into
   sentences, the build with books that fail, Exemples (tenses, accents, ligatures, novels, pages), the route.
 - `tests/test_verbiste.py`: the Verbiste build and the conjugations (compound tenses, passive, pronominal,
@@ -207,7 +219,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `prit` (Exemples on the passé simple, then on the tense clicked in Conjugaison, in either voice), `maison`
   ("Plus d'exemples"), `coeur` (`cœur` and `coeur` in bold), `été` and `ete` differ. Autour du mot: `prendre`
   (parti, congé…), `cœur` (battre, palpiter…), `maisons` and the Wiktionnaire (dérivés of `maison`, its
-  etymology). Check the
+  etymology). With Ngram (5.3 GB): Usage for `maison` against its synonyms, the header's button of Synonymes
+  changes them, a click in the legend searches the synonym, the tooltip, the themes. Check the
   themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 

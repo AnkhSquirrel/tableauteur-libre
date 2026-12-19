@@ -16,6 +16,7 @@ import { homeCard, openManager, setupResources } from "./resources.js";
 import { setupSettings } from "./settings.js";
 import { state } from "./state.js";
 import { setupSuggest } from "./suggest.js";
+import { startUsage, synonymsShown } from "./usage.js";
 import { cleanWord, plain, stripPronoun } from "./util/text.js";
 import { button, el } from "./util/ui.js";
 
@@ -27,7 +28,10 @@ const byId = id => panels.find(p => p.spec.id === id);
 const def = byId("def");
 const conj = byId("conj");
 const ex = byId("ex");
+const syn = byId("syn");
+const usage = byId("usage");
 conj.onPick = pick => pickTense(ex, conj, pick);
+syn.onShow = shown => synonymsShown(usage, shown);
 
 // Above Définition: the verbs the word typed is also a form of, each a button that searches it.
 const homoNote = el("div", "homo-note");
@@ -161,6 +165,7 @@ async function search(raw, again = false) {
   }
   const query = { word, typed, info };
   let conjLoad = null;
+  let synLoad = null;
   for (const p of panels) {
     if (p === conj && !info.verb) {  // "été", "fermée": the line above Définition offers the verb
       skipPanel(p, word, `« ${word} » n'est pas un verbe.`);
@@ -168,7 +173,9 @@ async function search(raw, again = false) {
     }
     if (cannotAsk(p)) continue;
     if (p === ex) startExamples(ex, query, token, conjLoad);  // after Conjugaison, placed before it
+    else if (p === usage) startUsage(usage, query, token, synLoad);  // after Synonymes, likewise
     else if (p === conj) conjLoad = loadPanel(p, query, token);
+    else if (p === syn) synLoad = loadPanel(p, query, token);
     else loadPanel(p, query, token);
   }
   if (word !== typed) addNote(def, `${typed} → ${word}`);  // after the load emptied the header

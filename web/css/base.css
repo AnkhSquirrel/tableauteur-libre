@@ -8,6 +8,9 @@
   --deep: #000;  /* mixed with a colour to make it stand out from the panel */
   --shadow: rgba(0, 0, 0, .14);  /* under the menus, bubbles and windows */
   --bar: var(--accent);  /* the bars of the rankings and of the progress */
+  /* The series of Usage: the searched word, then its synonyms. In this order, neighbours stay distinct for
+     colour-blind readers. */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
 }
 :root {
   --other: var(--ink);  /* words that are not verbs, in the history */

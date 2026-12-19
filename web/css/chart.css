@@ -1,0 +1,38 @@
+/* Usage (sources/ngram.js, chart/draw.js): the legend, the plot filling the panel, and the tooltip. The searched
+   word (.main) stands out in all three. Each series' colour comes as a style: var(--s1)…var(--s6). */
+.panel[data-id="usage"] .panel-content { display: flex; flex-direction: column; height: 100%; padding: 0; }
+.usage { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.usage-plot { position: relative; flex: 1; min-height: 160px; }
+.usage-note { margin: 0; padding: 4px 10px 6px; font-size: 12px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 3px 12px; padding: 6px 10px; font-size: 13px;
+          border-bottom: 1px solid var(--line); }
+.legend:empty { display: none; }
+.key { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font: inherit; font-size: 13px;
+       border: 0; background: none; padding: 0; }
+.key i { width: 14px; height: 2px; border-radius: 1px; flex: none; }
+.key.main { font-weight: 700; }
+.key.main i { height: 4px; border-radius: 2px; }
+button.key { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.key .none { color: var(--muted); font-weight: 400; }
+.plot { position: absolute; inset: 0; }
+.plot svg { display: block; touch-action: none; }
+.plot .grid { stroke: color-mix(in srgb, var(--line) 60%, var(--panel)); stroke-width: 1; shape-rendering: crispEdges; }
+.plot text { font-size: 11px; fill: var(--muted); }
+.plot .line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot .line.main { stroke-width: 3.5; }
+.plot .line.halo { stroke: var(--panel); stroke-width: 6.5; }
+.plot text.name { font-size: 13px; font-weight: 700; fill: var(--ink); stroke: var(--panel); stroke-width: 4;
+                  stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+.plot .dot { stroke: var(--panel); stroke-width: 2; }
+.plot .cross { stroke: var(--muted); stroke-width: 1; shape-rendering: crispEdges; }
+.chart-tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line);
+       border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.5; box-shadow: 0 2px 8px var(--shadow);
+       white-space: nowrap; }
+.chart-tip[hidden] { display: none; }
+.chart-tip .yr { font-weight: 600; }
+.chart-tip .row { display: flex; align-items: center; gap: 6px; }
+.chart-tip .row i { width: 10px; height: 2px; border-radius: 1px; flex: none; }
+.chart-tip .row.main { font-weight: 700; }
+.chart-tip .row.main i { height: 4px; border-radius: 2px; }
+.chart-tip .v { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
