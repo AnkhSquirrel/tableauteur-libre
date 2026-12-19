@@ -1,7 +1,9 @@
 // The panels, in the order app.js places them, and the resources that feed each: a panel without any of them
 // installed names them, with a button that opens the resource manager. `sources`: the panel's sources, by
 // default preference (sources/README.md; a panel without any yet waits for them); the settings menu ("Sources")
-// orders those of a panel that has several. `collapsible`: the panel folds into a strip when it has nothing for the word.
+// orders those of a panel that has several. `collapsible`: the panel folds into a strip when it has nothing for
+// the word. `focus`: the shortcut a panel with shortcuts opens on.
+import { VERBISTE } from "./sources/verbiste.js";
 import { WIKTIONNAIRE_DEF } from "./sources/wiktionnaire.js";
 
 export const PANELS = [
@@ -9,7 +11,9 @@ export const PANELS = [
   { id: "around", title: "Autour du mot", resources: ["gutenberg", "wiktionnaire"], sources: [] },
   { id: "syn", title: "Synonymes", resources: ["thesaurus", "wiktionnaire", "wolf"], sources: [] },
   { id: "usage", title: "Usage", resources: ["ngram"], sources: [] },
-  { id: "conj", title: "Conjugaison", resources: ["verbiste"], sources: [], collapsible: true },
+  // Opens on the passé simple, the tense of narration; then on the tense last clicked (toc.js).
+  { id: "conj", title: "Conjugaison", resources: ["verbiste"], sources: [VERBISTE], collapsible: true,
+    focus: { mood: "indicatif", tense: "passe-simple" } },
   { id: "ex", title: "Exemples", resources: ["gutenberg"], sources: [] },
 ];
 

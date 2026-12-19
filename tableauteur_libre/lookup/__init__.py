@@ -53,8 +53,9 @@ class Store:
 
 def lookups():
     """name -> function(store, query) for GET /api/<name>; query: the parsed query string."""
-    from tableauteur_libre.lookup import definition, words
-    return {"resolve": words.resolve_query, "definition": definition.definition_query}
+    from tableauteur_libre.lookup import conjugation, definition, words
+    return {"resolve": words.resolve_query, "definition": definition.definition_query,
+            "conjugation": conjugation.conjugation_query}
 
 
 def lists():

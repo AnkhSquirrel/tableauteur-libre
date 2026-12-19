@@ -1,9 +1,10 @@
 /* What the panels draw from the server's answers: text in the panel's colours, links in the accent. Each panel's
    sources add their own rules below, prefixed by the panel. */
 .panel-content { font-size: 14.5px; line-height: 1.5; }
-.panel-content h3 { margin: 14px 0 4px; font-size: 15px; }
-.panel-content h3:first-child { margin-top: 0; }
-.panel-content ol, .panel-content ul { margin: 4px 0; padding-left: 22px; }
+/* :where() keeps these rules weaker than each source's own. */
+.panel-content :where(h3) { margin: 14px 0 4px; font-size: 15px; }
+.panel-content :where(h3:first-child) { margin-top: 0; }
+.panel-content :where(ol, ul) { margin: 4px 0; padding-left: 22px; }
 .panel-content a { color: var(--accent); }
 .panel-content a:focus-visible, .panel-content button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .panel-content .quote { font-family: var(--serif); }
@@ -33,3 +34,21 @@
 .def-more .def-examples { padding-left: 0; }
 .def-notes h4 { margin: 12px 0 2px; font-size: 13.5px; }
 .def-notes p { margin: 2px 0; font-size: 13.5px; }
+
+/* Conjugaison (sources/verbiste.js): the auxiliary, then a card per tense, grouped by mood, coloured as its
+   shortcuts (panel.css). The tense last opened is outlined; a click on its shortcut makes it flash. */
+.conj-aux { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.conj-voice + .conj-voice { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.conj-voice-title { margin: 0 0 6px; }
+.conj-mood + .conj-mood { margin-top: 12px; }
+.conj-mood-title { margin: 0 0 6px; font-size: 13.5px; color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.conj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.conj-tense { padding: 6px 9px; border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 6px;
+              scroll-margin-top: 6px; }
+.conj-tense.compound { background: color-mix(in srgb, var(--c) 6%, var(--panel)); }
+.conj-tense.current { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--panel)); }
+.conj-tense.flash { animation: conj-flash 1.2s ease-out; }
+@keyframes conj-flash { from { background: color-mix(in srgb, var(--c) 30%, var(--panel)); } }
+@media (prefers-reduced-motion: reduce) { .conj-tense.flash { animation: none; } }
+.conj-tense h5 { margin: 0 0 3px; font-size: 12.5px; color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.conj-rows { margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.45; }

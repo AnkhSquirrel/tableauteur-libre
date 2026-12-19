@@ -158,7 +158,7 @@ async function search(raw, again = false) {
   }
   const query = { word, typed, info };
   for (const p of panels) {
-    if (p === conj && !info.verb && !info.verbs.length) {
+    if (p === conj && !info.verb) {  // "été", "fermée": the line above Définition offers the verb
       skipPanel(p, word, `« ${word} » n'est pas un verbe.`);
       continue;
     }

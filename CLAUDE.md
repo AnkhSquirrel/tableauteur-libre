@@ -55,6 +55,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     `entries` (one compressed JSON per word and part of speech, without translations, categories, audio,
     anagrams or conjugation tables), `inflections` (entries that are only a form: one row each), `links`
     (synonyms, antonyms, with their sense), `auxiliaries` (from the compound infinitive: "avoir pris").
+  - `build_verbiste.py`: two XML files read from Verbiste's tarball (no extraction to disk) -> `verbs` (key,
+    template, aspirate h) and `templates` (endings per mood, tense and person, as JSON).
   - Resources without a builder show as "bientôt" (`available: false`) and cannot be queued.
 - `tableauteur_libre/lookup/`: the page's questions, from the installed databases only (read-only).
   `__init__.py`: `Store`, and `Missing` (503, with the resource to install), `NotFound` (404), `BadRequest`
@@ -64,7 +66,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   word Lexique lacks is known if the Wiktionnaire has it (`pomme de terre`). `definition.py`: the
   Wiktionnaire's entries (the word's, else those of the words it is a form of; for `se lever`, then `lever`;
   other capitals last), with the link to the page. `labels.py`: French names for wiktextract's English tags
-  and topics.
+  and topics. `conjugation.py`: Verbiste's simple tenses, and the compound tenses, passive and pronominal
+  forms built here with agreement and elision (`j'`, `m'`, `qu'il`; none before an aspirate h); auxiliary
+  from the Wiktionnaire's tables, else the lists `ETRE` and `BOTH`; passive for avoir-verbs with every person,
+  unless the Wiktionnaire says intransitive only (it does not tag every transitive verb).
 - `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
   `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
@@ -74,7 +79,7 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`,
-  `definition?w=`)
+  `definition?w=`, `conjugation?w=`)
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
@@ -93,7 +98,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     asks its installed sources in order and shows the first that has the word, the header's button asks the
     next; `showMissing` names the resources, opens the manager on them.
   - `js/sources/`: what fills the panels, one file per resource (contract in `README.md`): `wiktionnaire.js`
-    (Définition: senses, labels, examples with their reference, forms leading to their word).
+    (Définition: senses, labels, examples with their reference, forms leading to their word), `verbiste.js`
+    (Conjugaison: a card per tense, by voice and mood, and the shortcuts).
+  - `js/toc.js`: the shortcuts above a panel (a source's `toc(data)`): voice switch, a block per mood, opens
+    on the tense last clicked or the panel's `focus` (Conjugaison: passé simple), tells `p.onPick`.
   - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`.
     `resources.js`: the manager (grouped by panel, ticks with dependencies, options, actions, the confirmation
     with licences, sizes, free space and time; "Installation automatique"), and the home page's card.
@@ -112,6 +120,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - `tests/test_lexique.py`: the Lexique build and the word lookups, on rows written for the tests.
 - `tests/test_wiktionnaire.py`: the Wiktionnaire build, Définition and the headword fallback, on entries
   written for the tests in wiktextract's format.
+- `tests/test_verbiste.py`: the Verbiste build and the conjugations (compound tenses, passive, pronominal,
+  elision, agreement, defective verbs, auxiliaries from the Wiktionnaire), on templates written for the tests.
 
 ## Constraints
 
@@ -155,7 +165,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,
   `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. With the
   Wiktionnaire: `maison` (senses, examples, ↗), `maisons` (-> "Pluriel de maison"), `pomme de terre`,
-  `se lever`, `été`. Check the
+  `se lever`, `été`. With Verbiste: Conjugaison opens on the passé simple; `prendre` (both voices: the tense
+  stays), `se lever` (`je me suis levé`), `s'enfuit` (`nous nous sommes enfuis`), `aller` (être), `haïr`,
+  `pleuvoir`; `maison`, `été` and `pomme de terre` fold it. Check the
   themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 

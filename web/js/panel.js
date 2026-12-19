@@ -5,6 +5,7 @@
 import { isAvailable, isInstalled, nameOf, resourceOf } from "./progress.js";
 import { openManager } from "./resources.js";
 import { state } from "./state.js";
+import { hideToc, renderToc } from "./toc.js";
 import { button, el } from "./util/ui.js";
 
 export function makePanel(spec) {
@@ -40,6 +41,11 @@ export function makePanel(spec) {
     query: null,  // what the panel shows: { word, typed, info } (sources/README.md)
     asked: [],  // the sources it can ask for it: used and installed, by preference
     source: null,  // the one shown
+    data: null,  // what it answered
+    tocSection: "",  // the shortcuts' section shown (a voice in Conjugaison), and the shortcut last clicked
+    tocFocus: null,
+    tocSections: null,
+    onPick: null,  // told of each shortcut clicked (toc.js)
     onShow: null,  // called with { source, data } once a source has the word (the next search starts afresh)
   };
   next.addEventListener("click", () => askNext(p));
@@ -99,11 +105,13 @@ function offerNext(p, source) {
   p.next.setAttribute("aria-label", p.next.title);
 }
 
-// Draws what `source` has for the word.
+// Draws what `source` has for the word, and its shortcuts if it has any (toc.js).
 function show(p, source, data) {
   p.source = source;
+  p.data = data;
   showCredit(p, source, source.link ? source.link(p.query, data) : "");
   showContent(p, source.render(data, p.query));
+  if (source.toc) renderToc(p, source.toc(data)); else hideToc(p);
 }
 
 const missText = misses => misses.map(m => m.error ? `${m.source.name} : ${m.error}` : m.source.name).join(" ; ");

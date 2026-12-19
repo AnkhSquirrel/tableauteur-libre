@@ -59,6 +59,12 @@
              container-type: inline-size; }
 .panel-toc[hidden] { display: none; }
 .toc-block { --c: var(--muted); min-width: 0; border-left: 3px solid var(--c); padding-left: 3px; }
+/* Each mood its colour, from the theme's: the same in the shortcuts and the cards (content.css). */
+[data-mood="indicatif"] { --c: var(--accent); }
+[data-mood="subjonctif"] { --c: var(--verb); }
+[data-mood="conditionnel"] { --c: color-mix(in srgb, var(--accent) 50%, var(--verb)); }
+[data-mood="imperatif"] { --c: var(--poor); }
+[data-mood="infinitif"], [data-mood="participe"], [data-mood="gerondif"] { --c: var(--muted); }
 .toc-block:first-child { flex-basis: 100%; }
 .toc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 1px; }
 .toc-head .seg { margin-left: auto; }
