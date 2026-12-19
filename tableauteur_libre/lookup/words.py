@@ -1,7 +1,7 @@
 """What Lexique says of a word (GET /api/resolve), its close spellings when it does not know it, and the words the
 search box suggests (GET /api/lists/words, in the text format of web/js/words.js)."""
 from tableauteur_libre.config import WORD_MAX
-from tableauteur_libre.lookup import BadRequest
+from tableauteur_libre.lookup import BadRequest, definition
 from tableauteur_libre.resources.build_lexique import PREFIX
 from tableauteur_libre.text import clean, plain, split_pronoun
 
@@ -72,8 +72,9 @@ def readings(db, word):
 def resolve(store, raw):
     """What the page searches for `raw`:
 
-    - known: Lexique has it (or, for "se lever", the verb without its pronoun). An unknown word gets `close`,
-      its close spellings, and the page asks nothing else.
+    - known: Lexique has it (or, for "se lever", the verb without its pronoun), or else the Wiktionnaire, if
+      installed ("pomme de terre": the entry as the Wiktionnaire writes it, or the word it is a form of). An
+      unknown word gets `close`, its close spellings, and the page asks nothing else.
     - entry: the word the panels show. A conjugated form searches its verb ("prit" -> "prendre", "s'enfuit" ->
       "s'enfuir", the pronoun as typed). A word that is also a noun or an adjective stays as such ("été",
       "anticipé"), by its base form ("fermée" -> "fermé"). Other words stay as typed ("actrice").
@@ -90,6 +91,11 @@ def resolve(store, raw):
         answer = {"word": word, "known": bool(found), "entry": word, "verb": False, "verbs": [], "base": None,
                   "participle": False, "adverb": False, "lemma": word, "pos": None, "readings": found, "close": []}
         if not found:
+            heads = definition.headwords(store, word)
+            if heads:  # a word Lexique does not have, but the Wiktionnaire does: "pomme de terre"
+                head, pos = heads[0]
+                answer.update(known=True, entry=head, lemma=head, pos=pos, verb=pos == "verb")
+                return answer
             answer["close"] = [pronoun + w for w in close_spellings(db, bare)]
             return answer
         homonym = db.execute("SELECT verbs, base, participle FROM homonyms WHERE key = ?", (plain(bare),)).fetchone()

@@ -125,7 +125,7 @@ def rows(ctx, path, rules):
             lemma = spelled(lemme)
             rules.add(spelled(ortho), lemma, pos, number(books), verb_info)
             if n % 10_000 == 0:
-                ctx.progress(0.3 + 0.4 * min(n / ROWS, 1), "Lecture de Lexique", detail={"done": n, "total": ROWS})
+                ctx.progress(0.3 + 0.4 * min(n / ROWS, 1), "Lecture de Lexique", detail={"done": n, "total": ROWS, "unit": "lignes"})
             if form:
                 yield (form, plain(form), lemma or ligatures(lemme.strip()), pos, gender or None, num or None,
                        number(books), number(films), verb_info or None)
@@ -155,7 +155,7 @@ def build(ctx):
     def keys():
         for n, (sid, key) in enumerate(db.execute("SELECT id, key FROM spellings").fetchall(), 1):
             if n % 20_000 == 0:
-                ctx.progress(0.75 + 0.2 * n / total, "Index de l'orthographe", detail={"done": n, "total": total})
+                ctx.progress(0.75 + 0.2 * n / total, "Index de l'orthographe", detail={"done": n, "total": total, "unit": "mots"})
             for k in deletes(key):
                 yield k, sid
     ctx.insert("INSERT OR IGNORE INTO deletes VALUES (?, ?)", keys())

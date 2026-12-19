@@ -53,7 +53,7 @@ function selection() {
   const ids = new Set();
   for (const id of selected) {
     const r = byId(id);
-    if (!r || busyJob(r)) continue;
+    if (!r || !r.available || busyJob(r)) continue;
     if (r.installed && !optionsChanged(r)) continue;
     ids.add(id);
     for (const dep of r.depends) if (!byId(dep)?.installed) ids.add(dep);
@@ -147,6 +147,14 @@ async function remove(r) {
   selected.delete(r.id);
 }
 
+// What a step has done: bytes ("12 Mo / 25,9 Mo"), or things counted ("20 000 / 142 694 lignes", "1 200 entrées").
+function detailText(detail) {
+  if (!detail || detail.done === undefined) return "";
+  const n = x => x.toLocaleString("fr-FR");
+  if (!detail.unit) return detail.total ? ` · ${formatSize(detail.done)} / ${formatSize(detail.total)}` : "";
+  return ` · ${n(detail.done)}${detail.total ? ` / ${n(detail.total)}` : ""} ${detail.unit}`;
+}
+
 // The line under a resource: its job and its progress, or what is installed; with the actions that apply.
 function stateLine(r) {
   const line = el("div", "rm-state");
@@ -154,7 +162,7 @@ function stateLine(r) {
   if (job) {
     const parts = [el("span", `rm-status rm-${job.status}`, STATUS[job.status] || job.status)];
     if (RUNNING.includes(job.status)) {
-      const detail = job.detail && job.detail.total ? ` · ${formatSize(job.detail.done)} / ${formatSize(job.detail.total)}` : "";
+      const detail = detailText(job.detail);
       parts.push(bar(job.fraction, `${r.name} : progression`),
         el("span", "rm-step", `${job.step || ""}${detail} · ${Math.round((job.fraction || 0) * 100)}\u202f%`));
     }
@@ -186,9 +194,10 @@ function item(r, panels) {
   tick.type = "checkbox";
   // A dependency of a resource ticked: ticked too, and it stays so while that one is.
   const needed = !r.installed && selection().some(id => id !== r.id && byId(id).depends.includes(r.id));
-  tick.checked = Boolean(r.installed) || selected.has(r.id) || needed || busyJob(r);
+  tick.checked = Boolean(r.installed) || (r.available && (selected.has(r.id) || needed)) || busyJob(r);
   if (r.installed) tick.title = "Installée";
-  tick.disabled = Boolean(r.installed) || busyJob(r) || needed;
+  if (!r.available) tick.title = "Pas encore disponible dans cette version";
+  tick.disabled = Boolean(r.installed) || busyJob(r) || needed || !r.available;
   tick.addEventListener("change", () => {
     if (tick.checked) selected.add(r.id); else selected.delete(r.id);
     drawList();
@@ -199,6 +208,7 @@ function item(r, panels) {
   const head = el("div", "rm-head-line");
   head.append(label);
   if (r.recommended) head.append(badge("recommandée"));
+  if (!r.available) head.append(badge("bientôt", "rm-base"));
   if (!r.depends.length) head.append(badge("indispensable", "rm-base"));
   if (needed) head.append(badge("ajoutée : les ressources cochées en ont besoin"));
   const e = r.estimate;
@@ -350,7 +360,7 @@ function backToList() {
 
 function startAuto() {
   const s = resources();
-  const ids = s.resources.filter(r => r.recommended && !r.installed && !busyJob(r)).map(r => r.id);
+  const ids = s.resources.filter(r => r.recommended && r.available && !r.installed && !busyJob(r)).map(r => r.id);
   if (!ids.length) {
     message = "Les ressources recommandées sont déjà installées.";
     drawList();
@@ -417,10 +427,11 @@ export function homeCard(s) {
     for (const r of s.resources) {
       const li = el("li");
       li.append(el("b", "", r.name), ` — ${r.panels.map(k => s.panels[k]).join(", ")}`,
-        r.recommended ? el("span", "rm-badge", "recommandée") : "", el("span", "rm-desc", r.description));
+        r.recommended ? el("span", "rm-badge", "recommandée") : "",
+        r.available ? "" : el("span", "rm-badge rm-base", "bientôt"), el("span", "rm-desc", r.description));
       list.append(li);
     }
-    const auto = s.resources.filter(r => r.recommended);
+    const auto = s.resources.filter(r => r.recommended && r.available);
     const size = auto.reduce((n, r) => n + r.estimate.download, 0);
     const buttons = el("div", "rm-home-buttons");
     buttons.append(button("rm-primary", "Installation automatique", () => openManager({ auto: true })),

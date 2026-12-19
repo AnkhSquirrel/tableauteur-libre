@@ -24,6 +24,9 @@ export const resourceOf = id => snapshot?.resources.find(r => r.id === id);
 
 export const isInstalled = id => Boolean(resourceOf(id)?.installed);
 
+// This version can install it (the server has its builder).
+export const isAvailable = id => Boolean(resourceOf(id)?.available);
+
 // Its name ("Wiktionnaire"), or the id while the catalog is not known.
 export const nameOf = id => resourceOf(id)?.name || id;
 

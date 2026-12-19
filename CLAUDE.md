@@ -51,11 +51,20 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     SymSpell index: first 7 letters, one deleted), `words` (base forms by book frequency), `homonyms` (also a
     noun or adjective, several verbs, or a present participle first of all), `adverbs` (`-ment`, adverb in at
     least half its uses).
+  - `build_wiktionnaire.py`: wiktextract's gzipped JSON lines, read as a stream, French entries only ->
+    `entries` (one compressed JSON per word and part of speech, without translations, categories, audio,
+    anagrams or conjugation tables), `inflections` (entries that are only a form: one row each), `links`
+    (synonyms, antonyms, with their sense), `auxiliaries` (from the compound infinitive: "avoir pris").
+  - Resources without a builder show as "bientôt" (`available: false`) and cannot be queued.
 - `tableauteur_libre/lookup/`: the page's questions, from the installed databases only (read-only).
   `__init__.py`: `Store`, and `Missing` (503, with the resource to install), `NotFound` (404), `BadRequest`
   (400). `words.py`: `resolve` (entry the panels show: a verb form searches its infinitive, ranked by books and
   films together, so `suis` -> `être`; a word that is also a noun or adjective stays as such; pronoun kept),
-  close spellings (probes with up to two deletions, then Damerau-Levenshtein <= 2), and the words list.
+  close spellings (probes with up to two deletions, then Damerau-Levenshtein <= 2), and the words list; a
+  word Lexique lacks is known if the Wiktionnaire has it (`pomme de terre`). `definition.py`: the
+  Wiktionnaire's entries (the word's, else those of the words it is a form of; for `se lever`, then `lever`;
+  other capitals last), with the link to the page. `labels.py`: French names for wiktextract's English tags
+  and topics.
 - `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
   `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
@@ -64,7 +73,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   more in the counts; `&verb=0|1` gives its colour), `PATCH /sources?panel=…&order=…&off=…`,
   `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
-  `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`)
+  `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`,
+  `definition?w=`)
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
@@ -78,9 +88,12 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   - `js/app.js`: entry point; places the panels, runs a search on each hash change: `resolve` first (a
     verb's form searches its verb, an unknown word gets close spellings and is not counted), then each panel,
     or its missing resources; searches again when the installed set changes.
-  - `js/api.js`: every request to the server. `config.js`: the panels and the resources that feed each.
-    `panel.js`: a panel's header, body, footer, messages, and `showMissing` (names the resources, opens the
-    manager on them).
+  - `js/api.js`: every request to the server. `config.js`: the panels, their sources and the resources that
+    feed each. `panel.js`: a panel's header, body, footer (source, page link, licence), messages; `loadPanel`
+    asks its installed sources in order and shows the first that has the word, the header's button asks the
+    next; `showMissing` names the resources, opens the manager on them.
+  - `js/sources/`: what fills the panels, one file per resource (contract in `README.md`): `wiktionnaire.js`
+    (Définition: senses, labels, examples with their reference, forms leading to their word).
   - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`.
     `resources.js`: the manager (grouped by panel, ticks with dependencies, options, actions, the confirmation
     with licences, sizes, free space and time; "Installation automatique"), and the home page's card.
@@ -97,6 +110,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   interval, HEAD) and `tests/test_jobs.py` (dependencies, options, failed build keeps the old database,
   restart -> interrupted, cancel, delete, free space, update check) use it.
 - `tests/test_lexique.py`: the Lexique build and the word lookups, on rows written for the tests.
+- `tests/test_wiktionnaire.py`: the Wiktionnaire build, Définition and the headword fallback, on entries
+  written for the tests in wiktextract's format.
 
 ## Constraints
 
@@ -138,7 +153,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - Run the server on an empty `--data` folder: the home page offers "Installation automatique" and "Choisir les
   ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume), then
   search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,
-  `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. Check the
+  `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. With the
+  Wiktionnaire: `maison` (senses, examples, ↗), `maisons` (-> "Pluriel de maison"), `pomme de terre`,
+  `se lever`, `été`. Check the
   themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 

@@ -9,7 +9,7 @@ import { addHistory, noCurrent, setupHistory } from "./history.js";
 import { setHomeTop, setupHome, showHome } from "./home.js";
 import { go, onSearch, typeToSearch, wordFromHash } from "./nav.js";
 import { orderKey, refreshOrder } from "./order.js";
-import { addNote, makePanel, resetPanel, showMissing, showMsg, skipPanel, waitPanel } from "./panel.js";
+import { addNote, loadPanel, makePanel, resetPanel, showMissing, showMsg, skipPanel, waitPanel } from "./panel.js";
 import { installedKey, isInstalled, nameOf, onResources, setupProgress } from "./progress.js";
 import { homeCard, openManager, setupResources } from "./resources.js";
 import { setupSettings } from "./settings.js";
@@ -56,8 +56,14 @@ for (const column of COLUMNS) {
 // Narrow screens, where the panels are stacked: same width as css/responsive.css.
 const NARROW = matchMedia("(max-width: 900px)");
 
-// The panels that the resource of `p` is not installed for: they name it.
-const missing = p => p.spec.resources.some(isInstalled) ? null : p.spec.resources;
+// A panel none of whose sources can be asked: it names the resources it lacks, or says it is to come (its sources
+// are not written yet).
+function cannotAsk(p) {
+  if (p.spec.used.some(s => isInstalled(s.resource))) return false;
+  const needs = p.spec.resources.filter(r => !isInstalled(r));
+  if (needs.length) showMissing(p, needs); else showMsg(p, `${p.spec.title} arrive dans une prochaine version.`);
+  return true;
+}
 
 // A word Lexique does not know: the other panels ask nothing, the word is neither counted nor kept, and
 // Définition offers the close spellings.
@@ -146,19 +152,19 @@ async function search(raw, again = false) {
   const word = info.entry;
   state.word = word;
   showHomonyms(info, word);
-  if (word !== typed) addNote(def, `${typed} → ${word}`);
   if (word !== counted) {
     counted = word;
     addHistory(word, info.verb);  // and one more in the counts, in the same request
   }
+  const query = { word, typed, info };
   for (const p of panels) {
     if (p === conj && !info.verb && !info.verbs.length) {
       skipPanel(p, word, `« ${word} » n'est pas un verbe.`);
       continue;
     }
-    const needs = missing(p);
-    if (needs) showMissing(p, needs);
+    if (!cannotAsk(p)) loadPanel(p, query, token);
   }
+  if (word !== typed) addNote(def, `${typed} → ${word}`);  // after the load emptied the header
 }
 
 // A resource installed or removed: the panels of the word shown take it into account, and the home page's card

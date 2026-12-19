@@ -2,8 +2,9 @@
 // page draws itself from the server's answers (no frame, nothing from elsewhere), and a footer that credits the
 // source and its licence. A panel whose resources are not installed names them, with a button that opens the
 // resource manager on them.
-import { nameOf, resourceOf } from "./progress.js";
+import { isAvailable, isInstalled, nameOf, resourceOf } from "./progress.js";
 import { openManager } from "./resources.js";
+import { state } from "./state.js";
 import { button, el } from "./util/ui.js";
 
 export function makePanel(spec) {
@@ -18,7 +19,9 @@ export function makePanel(spec) {
   open.target = "_blank";
   open.rel = "noopener noreferrer";
   open.hidden = true;
-  head.append(title, site, note, open);
+  const next = button("next-source", "");
+  next.hidden = true;
+  head.append(title, site, note, next, open);
   const toc = el("nav", "panel-toc");
   toc.hidden = true;
   toc.setAttribute("aria-label", "Raccourcis");
@@ -30,7 +33,16 @@ export function makePanel(spec) {
   const foot = el("footer", "panel-foot");
   foot.hidden = true;
   root.append(head, toc, body, foot);
-  const p = { spec, el: root, head, site, note, open, toc, body, msg, content, foot, collapsed: false, loadId: 0 };
+  const p = {
+    spec, el: root, head, site, note, open, next, toc, body, msg, content, foot,
+    collapsed: false,
+    loadId: 0,  // the latest load; an older one that finishes late is dropped
+    query: null,  // what the panel shows: { word, typed, info } (sources/README.md)
+    asked: [],  // the sources it can ask for it: used and installed, by preference
+    source: null,  // the one shown
+    onShow: null,  // called with { source, data } once a source has the word (the next search starts afresh)
+  };
+  next.addEventListener("click", () => askNext(p));
   if (spec.collapsible) {
     const strip = button("strip", "", () => setCollapsed(p, false));
     strip.title = "Déplier";
@@ -49,6 +61,7 @@ export function addNote(p, text) { setNote(p, [text, p.note.textContent].filter(
 // entry on the source's own site, if it has one (`link`). Nothing for null.
 export function showCredit(p, source, link = "") {
   p.site.textContent = source ? `· ${source.name}` : "";
+  offerNext(p, source);
   p.open.hidden = !link;
   if (link) {
     p.open.href = link;
@@ -64,7 +77,95 @@ export function showCredit(p, source, link = "") {
   licence.target = "_blank";
   licence.rel = "noopener noreferrer";
   licence.title = res.licence.summary;
-  p.foot.replaceChildren(el("span", "", `${source.credit || source.name} · `), licence);
+  const parts = [el("span", "", source.credit || source.name)];
+  if (link) {
+    const page = el("a", "", "page de l'entrée");
+    page.href = link;
+    page.target = "_blank";
+    page.rel = "noopener noreferrer";
+    parts.push(" (", page, ")");
+  }
+  p.foot.replaceChildren(...parts, " · ", licence);
+}
+
+// The header's button, which asks the next source: only with another one to ask.
+function offerNext(p, source) {
+  const others = source ? p.asked.filter(s => s !== source) : [];
+  p.next.hidden = !others.length;
+  if (!others.length) return;
+  const after = p.asked[(p.asked.indexOf(source) + 1) % p.asked.length];
+  p.next.textContent = `${after.name} ›`;
+  p.next.title = `Source suivante : ${after.name}`;
+  p.next.setAttribute("aria-label", p.next.title);
+}
+
+// Draws what `source` has for the word.
+function show(p, source, data) {
+  p.source = source;
+  showCredit(p, source, source.link ? source.link(p.query, data) : "");
+  showContent(p, source.render(data, p.query));
+}
+
+const missText = misses => misses.map(m => m.error ? `${m.source.name} : ${m.error}` : m.source.name).join(" ; ");
+
+// Asks the panel's sources for `query` in turn, the installed ones by preference, and shows the first that has
+// the word. Resolves to { source, data }, or null (nothing, or a newer search or load). `token`: the search's.
+export async function loadPanel(p, query, token) {
+  waitPanel(p);
+  p.query = query;
+  p.asked = p.spec.used.filter(s => isInstalled(s.resource));
+  const id = p.loadId;
+  const wanted = () => token === state.token && id === p.loadId;
+  const misses = [];
+  for (const source of p.asked) {
+    p.site.textContent = `· ${source.name}`;
+    let data = null;
+    try {
+      data = await source.load(query);
+    } catch (err) {
+      if (!wanted()) return null;
+      misses.push({ source, error: err.message });
+      continue;
+    }
+    if (!wanted()) return null;
+    if (data) {
+      show(p, source, data);
+      return { source, data };
+    }
+    misses.push({ source });
+  }
+  showCredit(p, null);
+  const failed = misses.some(m => m.error);
+  showMsg(p, failed ? `Erreur : ${missText(misses)}` : `Rien pour « ${query.word} » (${missText(misses)}).`, failed);
+  if (p.spec.collapsible && !failed) setCollapsed(p, true, query.word);
+  return null;
+}
+
+// The header's button: the same word in the next source only, whatever it answers. A click while it loads goes on
+// to the one after.
+async function askNext(p) {
+  if (!p.query || p.asked.length < 2) return;
+  const source = p.asked[(p.asked.indexOf(p.source) + 1) % p.asked.length];
+  const id = ++p.loadId;
+  p.source = source;
+  p.site.textContent = `· ${source.name}`;
+  offerNext(p, source);
+  setNote(p, "");
+  showMsg(p, "Chargement…");
+  let data = null;
+  try {
+    data = await source.load(p.query);
+  } catch (err) {
+    if (id === p.loadId) showMsg(p, `${source.name} : ${err.message}`, true);
+    return;
+  }
+  if (id !== p.loadId) return;
+  if (!data) {
+    showMsg(p, `${source.name} n'a rien pour « ${p.query.word} ».`);
+    return;
+  }
+  show(p, source, data);
+  if (p.onShow) p.onShow({ source, data });
 }
 
 // Folds a panel into a strip; the other columns share the freed width.
@@ -117,15 +218,21 @@ export function skipPanel(p, word, text) {
   if (p.spec.collapsible) setCollapsed(p, true, word);
 }
 
-// None of the resources `ids` is installed: says which, with a button that opens the manager on them.
+// None of the resources `ids` is installed: says which, with a button that opens the manager on those this version
+// can install. The others are to come.
 export function showMissing(p, ids) {
   p.loadId++;
   showCredit(p, null);
   const names = ids.map(nameOf);
+  const ready = ids.filter(isAvailable);
+  if (!ready.length) {
+    showMsg(p, `${p.spec.title} arrive bientôt : ${names.join(", ")} ne s'installe pas encore dans cette version.`);
+    return;
+  }
   const text = ids.length > 1
     ? `${p.spec.title} a besoin de ${names.slice(0, -1).join(", ")} ou ${names[names.length - 1]} : aucune n'est installée.`
     : `${p.spec.title} a besoin de ${names[0]}, qui n'est pas installée.`;
-  const install = button("panel-install", ids.length > 1 ? "Voir ces ressources" : `Installer ${names[0]}`,
-    () => openManager({ select: ids }));
+  const install = button("panel-install", ready.length > 1 ? "Voir ces ressources" : `Installer ${nameOf(ready[0])}`,
+    () => openManager({ select: ready }));
   showMsg(p, text, false, install);
 }

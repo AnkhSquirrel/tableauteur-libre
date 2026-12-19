@@ -1,0 +1,117 @@
+"""French names for the labels wiktextract gives in English (tags and topics of a sense, gender of an entry), as
+the Définition panel shows them. A label without a name here is not shown: wiktextract keeps in `raw_tags`, in
+French, those it could not name, and they are shown as they are."""
+
+TAGS = {
+    "figuratively": "figuré", "broadly": "par extension", "familiar": "familier", "dated": "vieilli",
+    "especially": "en particulier", "obsolete": "désuet", "slang": "argot", "analogy": "par analogie",
+    "metonymically": "par métonymie", "ellipsis": "par ellipse", "pronominal": "pronominal",
+    "pejorative": "péjoratif", "rare": "rare", "physical": "au sens propre", "Anglicism": "anglicisme",
+    "colloquial": "populaire", "intransitive": "intransitif", "vulgar": "vulgaire", "transitive": "transitif",
+    "literary": "littéraire", "uncountable": "indénombrable", "Ancient": "Antiquité", "ironic": "ironique",
+    "hyperbole": "par hyperbole", "archaic": "archaïque", "neologism": "néologisme", "poetic": "poétique",
+    "collective": "collectif", "offensive": "injurieux", "formal": "soutenu", "literally": "littéralement",
+    "rhetoric": "rhétorique", "specifically": "spécialement", "euphemism": "par euphémisme",
+    "childish": "enfantin", "impersonal": "impersonnel", "collectively": "collectivement",
+    "informal": "familier", "generically": "génériquement", "toponymic": "toponyme",
+    "polite": "poli", "Ancient-Roman": "Antiquité romaine", "Middle-Ages": "Moyen Âge",
+    "very-familiar": "très familier", "auxiliary": "auxiliaire", "Biblical": "biblique",
+    "idiomatic": "locution", "generally": "généralement", "countable": "dénombrable", "reflexive": "réfléchi",
+    "litotes": "par litote", "proverb": "proverbe", "indirect": "indirect", "plural-only": "au pluriel",
+    "singular-only": "au singulier", "plural": "au pluriel", "singular": "au singulier",
+    "diminutive": "diminutif", "augmentative": "augmentatif", "superlative": "superlatif",
+    "comparative": "comparatif", "abbreviation": "abréviation", "partitive": "partitif",
+    "Judaism": "judaïsme", "Hinduism": "hindouisme", "European-Union": "Union européenne",
+    "Marxism": "marxisme", "Nazism": "nazisme", "masculine": "masculin", "feminine": "féminin",
+    "invariable": "invariable", "reciprocal": "réciproque", "second-person": "deuxième personne",
+}
+
+# The entry's own tags shown beside its part of speech ("Nom commun, masculin").
+ENTRY_TAGS = ("masculine", "feminine", "invariable", "plural-only", "singular-only", "transitive",
+              "intransitive", "pronominal", "impersonal", "reciprocal", "indirect")
+
+TOPICS = {
+    "botany": "botanique", "geography": "géographie", "computing": "informatique", "military": "militaire",
+    "music": "musique", "chemistry": "chimie", "nautical": "marine", "medicine": "médecine",
+    "linguistic": "linguistique", "religion": "religion", "law": "droit", "history": "histoire",
+    "heraldry": "héraldique", "astronautics": "astronautique", "cuisine": "cuisine", "finance": "finance",
+    "mathematics": "mathématiques", "architecture": "architecture", "anatomy": "anatomie",
+    "electricity": "électricité", "zoology": "zoologie", "telecommunications": "télécommunications",
+    "metrology": "métrologie", "sports": "sport", "astronomy": "astronomie", "technical": "technique",
+    "agriculture": "agriculture", "cartography": "cartographie", "ornithology": "ornithologie",
+    "mechanical": "mécanique", "aeronautics": "aéronautique", "art": "art", "politics": "politique",
+    "grammar": "grammaire", "construction": "construction", "transport": "transports",
+    "education": "éducation", "commerce": "commerce", "philosophy": "philosophie", "biology": "biologie",
+    "geology": "géologie", "automobile": "automobile", "typography": "typographie", "hunting": "chasse",
+    "clothing": "habillement", "fishing": "pêche", "geometry": "géométrie", "textiles": "textile",
+    "programming": "programmation", "entomology": "entomologie", "metallurgy": "métallurgie",
+    "psychology": "psychologie", "forestry": "foresterie", "mineralogy": "minéralogie",
+    "astrology": "astrologie", "games": "jeux", "colorimetry": "colorimétrie", "theater": "théâtre",
+    "sexuality": "sexualité", "film": "cinéma", "mammalogy": "mammalogie", "ichthyology": "ichtyologie",
+    "carpentry": "menuiserie", "technology": "technologie", "masonry": "maçonnerie",
+    "literature": "littérature", "railways": "chemin de fer", "Christianity": "christianisme",
+    "numismatics": "numismatique", "ecology": "écologie", "meteorology": "météorologie",
+    "equestrianism": "équitation", "oenology": "œnologie", "furniture": "mobilier", "marketing": "marketing",
+    "sociology": "sociologie", "Catholicism": "catholicisme", "mycology": "mycologie",
+    "biochemistry": "biochimie", "dance": "danse", "television": "télévision", "soccer": "football",
+    "jewelry": "joaillerie", "science": "sciences", "anthropology": "anthropologie", "sewing": "couture",
+    "logic": "logique", "hairdressing": "coiffure", "mythology": "mythologie", "journalism": "journalisme",
+    "nobility": "noblesse", "beverages": "boissons", "surgery": "chirurgie", "cycling": "cyclisme",
+    "Internet": "Internet", "police": "police", "falconry": "fauconnerie", "statistics": "statistiques",
+    "chess": "échecs", "editing": "édition", "virology": "virologie", "topology": "topologie",
+    "tennis": "tennis", "cooking": "cuisine", "biogeography": "biogéographie", "hydrology": "hydrologie",
+    "algebra": "algèbre", "fencing": "escrime", "physiology": "physiologie", "golf": "golf", "rugby": "rugby",
+    "accounting": "comptabilité", "photography": "photographie", "weaving": "tissage", "poetry": "poésie",
+    "billiards": "billard", "tourism": "tourisme", "theology": "théologie", "management": "gestion",
+    "pedology": "pédologie", "baseball": "baseball", "telephony": "téléphonie", "circus": "cirque",
+    "aviation": "aviation", "pharmacology": "pharmacologie", "school": "école", "psychiatry": "psychiatrie",
+    "petrography": "pétrographie", "insurance": "assurance", "mountaineering": "alpinisme",
+    "archeology": "archéologie", "comics": "bande dessinée", "malacology": "malacologie",
+    "fortification": "fortification", "horticulture": "horticulture", "beekeeping": "apiculture",
+    "martial-arts": "arts martiaux", "psychoanalysis": "psychanalyse", "arts": "arts",
+    "plumbing": "plomberie", "cryptography": "cryptographie", "histology": "histologie",
+    "motorcycling": "moto", "information": "information", "neurology": "neurologie",
+    "diplomacy": "diplomatie", "oceanography": "océanographie", "Islam": "islam", "alchemy": "alchimie",
+    "poker": "poker", "swimming": "natation", "taxation": "fiscalité", "money": "monnaie",
+    "broadcasting": "radiodiffusion", "paleography": "paléographie", "topography": "topographie",
+    "herpetology": "herpétologie", "vexillology": "vexillologie", "boxing": "boxe",
+    "arithmetic": "arithmétique", "engraving": "gravure", "business": "affaires", "basketball": "basket-ball",
+    "dentistry": "dentisterie", "philately": "philatélie", "bodybuilding": "musculation",
+    "calligraphy": "calligraphie", "glaciology": "glaciologie", "volleyball": "volley-ball",
+    "lexicography": "lexicographie", "ethnology": "ethnologie", "bullfighting": "tauromachie",
+    "juggling": "jonglerie", "bacteriology": "bactériologie", "thermodynamics": "thermodynamique",
+    "feminism": "féminisme", "food": "alimentation", "morphology": "morphologie",
+    "paleontology": "paléontologie", "artillery": "artillerie", "taxonomy": "taxinomie",
+    "demography": "démographie", "crafts": "artisanat", "microbiology": "microbiologie",
+    "machining": "usinage", "anarchism": "anarchisme", "bridge": "bridge", "media": "médias",
+    "phytopathology": "phytopathologie", "crystallography": "cristallographie",
+    "ophthalmology": "ophtalmologie", "beer": "brasserie", "performing-arts": "spectacle",
+    "Protestantism": "protestantisme", "astrophysics": "astrophysique", "embryology": "embryologie",
+    "epidemiology": "épidémiologie", "Buddhism": "bouddhisme", "oncology": "oncologie",
+    "electromagnetism": "électromagnétisme", "volcanology": "volcanologie", "conchology": "conchyliologie",
+    "skating": "patinage", "immunology": "immunologie", "handball": "handball", "feudalism": "féodalité",
+    "bowling": "bowling", "curling": "curling", "dermatology": "dermatologie", "robotics": "robotique",
+    "socialism": "socialisme", "geomorphology": "géomorphologie", "petrology": "pétrologie",
+    "Egyptology": "égyptologie", "diving": "plongée", "monarchy": "monarchie", "archery": "tir à l'arc",
+    "Sufism": "soufisme", "cricket": "cricket", "occultism": "occultisme", "ufology": "ufologie",
+    "climatology": "climatologie", "farriery": "maréchalerie", "pathology": "pathologie",
+    "phonology": "phonologie", "epistemology": "épistémologie", "hydrography": "hydrographie",
+    "gambling": "jeux d'argent", "hobbies": "loisirs", "narratology": "narratologie", "tools": "outils",
+    "networking": "réseaux", "obstetrics": "obstétrique", "dialectology": "dialectologie",
+    "manufacturing": "industrie", "trigonometry": "trigonométrie", "parasitology": "parasitologie",
+    "wrestling": "lutte", "cryptocurrencies": "cryptomonnaies", "arachnology": "arachnologie",
+    "ontology": "ontologie", "syntax": "syntaxe", "ethics": "éthique", "phycology": "phycologie",
+    "skydiving": "parachutisme", "physics": "physique", "economics": "économie", "genetics": "génétique",
+    "biotechnology": "biotechnologie", "electronics": "électronique", "optics": "optique",
+    "pharmacy": "pharmacie", "veterinary": "médecine vétérinaire", "printing": "imprimerie",
+}
+
+
+def label_list(tags=(), topics=(), raw=()):
+    """The labels of a sense, in French, in the order Wiktionnaire tends to give them: domain, register, then
+    those wiktextract left in French."""
+    out = []
+    for name in [TOPICS.get(t) for t in topics] + [TAGS.get(t) for t in tags] + list(raw):
+        if name and name not in out:
+            out.append(name)
+    return out

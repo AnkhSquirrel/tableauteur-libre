@@ -162,6 +162,7 @@ class Manager:
             "homepage": res.homepage, "attribution": res.attribution, "cite": res.cite, "version": res.version,
             "licence": {"name": lic.name, "spdx": lic.spdx, "url": lic.url, "summary": lic.summary},
             "depends": list(res.depends), "recommended": res.recommended, "note": res.note,
+            "available": res.id in self.builders,
             "options": [{"name": o.name, "label": o.label, "default": o.default, "help": o.help, "minimum": o.minimum,
                          "choices": [{"value": c.value, "label": c.label} for c in o.choices]} for o in res.options],
         }
@@ -223,6 +224,9 @@ class Manager:
             for dep in self.catalog[rid].depends:
                 if dep not in wanted and not self.installed(dep):
                     wanted[dep] = self._options(dep, (raw_options or {}).get(dep))
+        for rid in wanted:
+            if rid not in self.builders:
+                raise Refused(f"{self.catalog[rid].name} n'est pas encore disponible dans cette version.")
         busy = set(self.queue) | ({self.current} if self.current else set())
         plan = []
         for rid in self.order:

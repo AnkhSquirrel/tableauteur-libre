@@ -7,3 +7,29 @@
 .panel-content a { color: var(--accent); }
 .panel-content a:focus-visible, .panel-content button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .panel-content .quote { font-family: var(--serif); }
+
+/* Définition (sources/wiktionnaire.js): the forms the word is, then each entry with its numbered senses. */
+.def-form { margin: 0 0 8px; }
+.def-lemma { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline;
+             cursor: pointer; }
+.def-entry + .def-entry { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.def-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.def-word { font-size: 17px; }
+.def-pos { font-weight: 400; font-style: italic; color: var(--muted); }
+.def-ipa { font-weight: 400; color: var(--muted); }
+.def-senses { margin: 6px 0 0; padding-left: 24px; }
+.def-sub { list-style: lower-alpha; margin-top: 4px; }
+.def-sense + .def-sense { margin-top: 8px; }
+.def-labels { font-style: italic; color: var(--muted); }
+.def-note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.def-examples { margin: 4px 0 0; padding-left: 16px; list-style: none; font-size: 13.5px; }
+.def-example { margin-top: 3px; }
+.def-example::before { content: "—"; margin: 0 6px 0 -16px; color: var(--muted); }
+.def-example q { quotes: none; font-style: italic; }
+.def-example b { font-weight: 700; }
+.def-ref, .def-translation { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.def-more { margin: 2px 0 0 16px; font-size: 13px; }
+.def-more summary { color: var(--accent); cursor: pointer; }
+.def-more .def-examples { padding-left: 0; }
+.def-notes h4 { margin: 12px 0 2px; font-size: 13.5px; }
+.def-notes p { margin: 2px 0; font-size: 13.5px; }

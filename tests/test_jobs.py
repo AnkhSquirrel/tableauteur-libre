@@ -126,6 +126,14 @@ class Jobs(unittest.TestCase):
         with self.assertRaises(Unknown):
             self.manager.install(["nope"])
 
+    def test_a_resource_without_builder_is_not_available(self):
+        del self.builders["extra"]
+        resources = {r["id"]: r for r in self.manager.snapshot()["resources"]}
+        self.assertEqual((resources["base"]["available"], resources["extra"]["available"]), (True, False))
+        with self.assertRaises(Refused):
+            self.manager.install(["extra"])
+        self.assertFalse(self.manager.snapshot()["busy"])
+
     def test_keeps_the_downloads_if_asked(self):
         self.settings.set("keep_downloads", True)
         self.install("base")

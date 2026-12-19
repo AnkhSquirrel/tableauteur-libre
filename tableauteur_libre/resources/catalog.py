@@ -199,7 +199,8 @@ CATALOG: Tuple[Resource, ...] = (
         built=500 * MB,
         minutes=(15, 90),
         recommended=True,
-        changes=("Entrées en français seulement ; traductions, catégories, sons et anagrammes retirés ; "
+        changes=("Entrées en français seulement ; traductions, catégories, enregistrements audio, anagrammes et "
+                 "tableaux de conjugaison retirés ; formes fléchies réduites à une ligne (« Pluriel de maison ») ; "
                  "converti en SQLite."),
     ),
     Resource(
