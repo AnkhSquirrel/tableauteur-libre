@@ -1,0 +1,8 @@
+# The image holds the code only: everything is left out but what the server needs.
+*
+!LICENSE
+!server.py
+!tableauteur_libre/
+!web/
+**/__pycache__
+**/*.pyc

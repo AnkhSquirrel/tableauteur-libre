@@ -1,0 +1,24 @@
+# Tableauteur Libre on a Raspberry Pi, or any machine with Docker:
+#
+#   docker compose up -d
+#
+# then open http://raspberrypi.local:8000/ from another machine of the network. In TABLEAUTEUR_LIBRE_ALLOWED_HOSTS,
+# put the name (or the address) the other machines use to reach this one, several separated by commas: the server
+# refuses any other (a defence against DNS rebinding). localhost always works.
+#
+# The resources, the history and the counts stay in the volume `data`, across updates:
+#
+#   docker compose pull && docker compose up -d
+services:
+  tableauteur-libre:
+    image: ghcr.io/ankhsquirrel/tableauteur-libre:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      TABLEAUTEUR_LIBRE_ALLOWED_HOSTS: raspberrypi.local
+    volumes:
+      - data:/data
+
+volumes:
+  data:

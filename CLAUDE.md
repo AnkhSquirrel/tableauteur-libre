@@ -13,6 +13,7 @@ python3 -m tableauteur_libre --no-browser --data /tmp/tl-data
 # on a network:
 TABLEAUTEUR_LIBRE_HOST=0.0.0.0 TABLEAUTEUR_LIBRE_ALLOWED_HOSTS=raspberrypi.local python3 -m tableauteur_libre
 python3 -m unittest discover -s tests
+docker build -t tableauteur-libre .   # the image: code only, data in the /data volume
 ```
 
 Settings (`--host`, `--port`, `--allowed-hosts`, `--data`, or `TABLEAUTEUR_LIBRE_HOST`, `…_PORT`,
@@ -21,6 +22,16 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 
 ## Layout
 
+- `README.md`: for users: what the page shows, how to run it, each resource with its licence and sizes, Docker
+  and the Pi, the licences. Update it with the catalog, the settings or the panels.
+- `LICENSE`: the AGPL-3.0 text, from gnu.org, unchanged.
+- `Dockerfile` (python alpine; the last stage has no `RUN`, so the ARM images build without emulation; `/data`,
+  owned by user 1000, comes from a stage run on the build platform), `.dockerignore` (everything but `LICENSE`,
+  `server.py`, `tableauteur_libre/`, `web/`), `compose.yaml` (for a Raspberry Pi: the image from ghcr.io, the
+  allowed host, a named volume).
+- `.github/workflows/image.yml`: the tests on Python 3.8 and 3.14 (in `python:*-slim` containers), the syntax of
+  each JS module, then, on a push to `main` or a `v*` tag, the image for amd64, arm64 and arm/v7 on
+  `ghcr.io/<owner>/tableauteur-libre` (`latest`, the version, the commit).
 - `docs/RESOURCES.md`: the resources checked before they went into the catalog (URL, size, checksum, format,
   licence, terms for automated clients), and those left out, with the reason. Update it with any change to
   the catalog.
@@ -218,6 +229,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
 - `python3 -m unittest discover -s tests`.
 - On each changed JS file, `node --input-type=module --check < file.js` (without the `<`, `node --check`
   misses the errors of an ES module).
+- After a change to the Dockerfile, `.dockerignore` or what the server reads at start-up: `docker build`, then run
+  the image on an empty volume (the page, `Hôte refusé` for another host, `/data` writable).
 - Run the server on an empty `--data` folder: the home page offers "Installation automatique" and "Choisir les
   ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume), then
   search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,

@@ -1,0 +1,77 @@
+# The tests on the oldest and the newest Python supported, the syntax of each JavaScript module, then, on a push to
+# main or a version tag, the image for amd64, arm64 and arm/v7 on ghcr.io. The image's last stage runs nothing, so
+# no emulation is needed for the ARM images.
+name: Tests and image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    container: python:${{ matrix.python }}-slim
+    strategy:
+      matrix:
+        python: ["3.8", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests
+
+  js:
+    name: JavaScript modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Without --input-type=module and the file on stdin, node misses the errors of an ES module.
+      - name: Check the syntax of each module
+        run: |
+          status=0
+          for f in $(find web/js -name '*.js'); do
+            node --input-type=module --check < "$f" || { echo "::error file=$f::syntax error"; status=1; }
+          done
+          exit $status
+
+  image:
+    name: Image
+    needs: [test, js]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
