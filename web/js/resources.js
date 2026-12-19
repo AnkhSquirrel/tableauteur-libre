@@ -1,9 +1,10 @@
 // The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
 // resource under its category (the first panel it feeds), one folding section each; a resource has a box to tick,
 // its name, which unfolds what it is for, its licence and its sizes, and its options; what is installed, with its
-// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes;
-// "Installation automatique" opens the list with the recommended set ticked), then one confirmation, drawn the
-// same way, that shows the licences, the sizes and the free space; then it runs alone on the server.
+// actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes; the
+// home page's "Installer les ressources" opens the list with the recommended set ticked, "Tout décocher" clears
+// it), then one confirmation, drawn the same way, that shows the licences, the sizes and the free space; then it
+// runs alone on the server.
 import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
@@ -337,7 +338,7 @@ function drawFoot() {
   const ids = selection();
   const text = el("p", "rm-total");
   if (!ids.length) {
-    text.textContent = "Cochez les ressources à installer, ou choisissez l'installation automatique.";
+    text.textContent = "Cochez les ressources à installer.";
   } else if (!plan) {
     text.textContent = "…";
   } else if (plan.error) {
@@ -355,7 +356,15 @@ function drawFoot() {
     askPlan();
   });
   auto.disabled = !recommended().some(id => !selected.has(id));
-  foot.replaceChildren(text, auto, go);
+  // Nothing ticked, and the options back to those installed or the defaults. What is installed or under way stays.
+  const none = button("", "Tout décocher", () => {
+    selected = new Set();
+    for (const id of Object.keys(chosen)) delete chosen[id];
+    drawList();
+    askPlan();
+  });
+  none.disabled = !ids.length;
+  foot.replaceChildren(text, none, auto, go);
 }
 
 function drawList() {
@@ -508,9 +517,9 @@ export function setupResources() {
 
 // --- the home page -----------------------------------------------------------------------------------------
 
-// The card the home page shows first (home.js, setHomeTop): with nothing installed, one sentence and the two ways to
-// install the resources, which the manager lists; while jobs run or wait, their progress and "Tout annuler". null
-// when there is nothing to say.
+// The card the home page shows first (home.js, setHomeTop): with nothing installed, one sentence and the button
+// that opens the manager with the recommended set ticked; while jobs run or wait, their progress and "Tout
+// annuler". null when there is nothing to say.
 export function homeCard(s) {
   if (!s) return null;
   const installed = s.resources.filter(r => r.installed);
@@ -519,8 +528,7 @@ export function homeCard(s) {
   const card = el("section", "home-card home-wide rm-home");
   const buttons = el("div", "rm-home-buttons");
   if (!jobs.length) {
-    buttons.append(button("rm-primary", "Installation automatique", () => openManager({ auto: true })),
-      button("", "Choisir les ressources", () => openManager()));
+    buttons.append(button("rm-primary", "Installer les ressources", () => openManager({ auto: true })));
     card.append(el("h2", "", "Bienvenue dans Tableauteur Libre"),
       el("p", "home-msg", "Tableauteur Libre a besoin de données libres (dictionnaires, conjugaisons, livres du "
         + "domaine public) : vous les téléchargez une fois depuis leurs sites officiels, puis tout fonctionne sur "

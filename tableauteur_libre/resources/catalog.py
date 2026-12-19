@@ -131,7 +131,7 @@ class Resource:
         return {"download": download, "built": built, "disk": disk}
 
 
-# Where each resource is used: the groups of "Choisir les ressources", in this order.
+# Where each resource is used: the groups of the Ressources window, in this order.
 PANELS = {
     "base": "Base",
     "def": "Définition",

@@ -168,9 +168,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`;
     `panelOf` (a resource's category: its first panel). `resources.js`: the manager (a folding section per
     category, the category bold and the names plain; a name unfolds the description, licence and sizes; ticks
-    with dependencies, options, actions, "Tout annuler"; "Installation automatique" ticks the recommended set; the
+    with dependencies, options, actions, "Tout annuler"; "Tout décocher" and "Cocher les recommandées"; the
     confirmation, drawn the same way, with the licences (their names only), sizes and free space), and the home
-    page's card (one sentence and the two buttons, or the jobs and "Tout annuler").
+    page's card (one sentence and "Installer les ressources", which opens the manager with the recommended set
+    ticked, or the jobs and "Tout annuler").
     `credits.js`: the Crédits window (the app and the AGPL, each installed resource, the public-domain note).
   - `js/settings.js` (menu: Thème, Sources, Ressources, Stockage: sizes under each category, the files downloaded
     and "?" on keeping them; Crédits), `theme-menu.js`, `source-menu.js`
@@ -241,8 +242,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   misses the errors of an ES module).
 - After a change to the Dockerfile, `.dockerignore` or what the server reads at start-up: `docker build`, then run
   the image on an empty volume (the page, `Hôte refusé` for another host, `/data` writable).
-- Run the server on an empty `--data` folder: the home page offers "Installation automatique" and "Choisir les
-  ressources"; a search names Lexique in Définition. Install Lexique from the manager (cancel, resume; "Tout annuler" from the home card and the window: back to the
+- Run the server on an empty `--data` folder: the home page offers "Installer les ressources" (the manager with
+  the recommended set ticked; "Tout décocher" empties it, then is greyed); a search names Lexique in Définition. Install Lexique from the manager (cancel, resume; "Tout annuler" from the home card and the window: back to the
   welcome card, `downloads/` empty), then
   search `prit` (-> `prendre`, a verb in the history), `suis` (-> `être`), `fermée`, `chuchotant`, `lentement`,
   `maisson` (close spellings, not counted), `coeur` (-> `cœur`); suggestions `sil`, `evan`, `coeur`. With the

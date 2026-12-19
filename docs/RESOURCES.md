@@ -22,7 +22,7 @@ Every resource depends on `lexique`. The built sizes were measured on a full ins
 books); the catalog's estimates, used to check the free space, round them up.
 
 Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out until it has
-an official home again; Ngram opt-in (not part of "Installation automatique"); Wiktionnaire's quotations shown
+an official home again; Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
 as Wiktionnaire shows them, each with its reference and a link to the entry.
 
 ## Lexique 3.83
