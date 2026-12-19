@@ -3,8 +3,8 @@
 // its name, which unfolds what it is for, its licence and its sizes, and its options; what is installed, with its
 // actions; the jobs under way, with their progress, and "Tout annuler". Installing is a choice (ticked boxes; the
 // home page's "Installer les ressources" opens the list with the recommended set ticked, "Tout décocher" clears
-// it), then one confirmation, drawn the same way, that shows the licences, the sizes and the free space; then it
-// runs alone on the server.
+// it; the indispensable resource, needed by all the others, stays ticked), then one confirmation, drawn the same
+// way, that shows the licences, the sizes and the free space; then it runs alone on the server.
 import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
@@ -42,6 +42,7 @@ const link = (text, href, title = "") => {
 const byId = id => resources().resources.find(r => r.id === id);
 const groupOf = id => byId(id)?.panels[0];
 const busyJob = r => r.job && (r.job.status === "queued" || RUNNING.includes(r.job.status));
+const indispensable = r => !r.depends.length;  // Lexique: always ticked, until installed
 
 // The options of `r` as chosen here: those installed, else the defaults, changed by the page.
 function optionsOf(r) {
@@ -52,10 +53,10 @@ function optionsOf(r) {
 // Whether `r`, installed, is to be built again with other options.
 const optionsChanged = r => r.installed && r.options.some(o => String(optionsOf(r)[o.name]) !== String(r.installed.options[o.name]));
 
-// The ids to install: those ticked and their dependencies not installed.
+// The ids to install: those ticked, the indispensable, and their dependencies, unless installed.
 function selection() {
   const ids = new Set();
-  for (const id of selected) {
+  for (const id of [...resources().resources.filter(indispensable).map(r => r.id), ...selected]) {
     const r = byId(id);
     if (!r || !r.available || busyJob(r)) continue;
     if (r.installed && !optionsChanged(r)) continue;
@@ -233,8 +234,9 @@ function item(r, panels) {
   const tick = el("input");
   tick.type = "checkbox";
   tick.setAttribute("aria-label", `Installer ${r.name}`);
-  // A dependency of a resource ticked: ticked too, and it stays so while that one is.
-  const needed = !r.installed && selection().some(id => id !== r.id && byId(id).depends.includes(r.id));
+  // Ticked and locked: an indispensable resource, and a dependency of one ticked (while that one is).
+  const needed = !r.installed
+    && (indispensable(r) || selection().some(id => id !== r.id && byId(id).depends.includes(r.id)));
   tick.checked = Boolean(r.installed) || (r.available && (selected.has(r.id) || needed)) || busyJob(r);
   tick.title = r.installed ? "Installée" : !r.available ? "Pas encore disponible dans cette version"
     : busyJob(r) ? "En cours d'installation" : "À installer";
@@ -354,15 +356,16 @@ function drawFoot() {
     drawList();
     askPlan();
   });
-  auto.disabled = !recommended().some(id => !selected.has(id));
-  // Nothing ticked, and the options back to those installed or the defaults. What is installed or under way stays.
+  auto.disabled = !recommended().some(id => !selected.has(id) && !indispensable(byId(id)));
+  // Nothing ticked but the indispensable, and the options back to those installed or the defaults. What is
+  // installed or under way stays.
   const none = button("", "Tout décocher", () => {
     selected = new Set();
     for (const id of Object.keys(chosen)) delete chosen[id];
     drawList();
     askPlan();
   });
-  none.disabled = !ids.length;
+  none.disabled = ids.every(id => indispensable(byId(id)));
   foot.replaceChildren(text, none, auto, go);
 }
 

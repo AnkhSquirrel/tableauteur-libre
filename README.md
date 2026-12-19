@@ -42,7 +42,8 @@ It opens `http://127.0.0.1:8000/`. With nothing installed, the home page offers 
 ressources**. It shows every resource under the panel it feeds first, one folding section per panel; a click on a
 resource's name shows its description, licence and sizes. The recommended resources come ticked: about 1.1 GB to
 download and 1.7 GB on disk (most of the time goes to the 2-second wait between two books from Project
-Gutenberg). "Tout décocher" clears the ticks to choose others; "Cocher les recommandées" puts them back.
+Gutenberg). Lexique, which every other resource needs, stays ticked. "Tout décocher" clears the other ticks to
+choose others; "Cocher les recommandées" puts them back.
 
 "Installer la sélection…" then lists the resources chosen, by panel, with their licences and the sizes, and checks
 the free space. One confirmation, then it runs alone; the page can be closed meanwhile. "Tout annuler" stops it
