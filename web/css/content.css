@@ -86,3 +86,13 @@
            background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
 .ex-more:hover { border-color: var(--accent); }
 .ex-more:disabled { opacity: .6; cursor: default; }
+
+/* Autour du mot (sources/around.js): the associated words ranked with bars (.rank-list, above), the derived and
+   related words, the etymology. */
+.around-sub { margin: -2px 0 6px; font-size: 12.5px; color: var(--muted); }
+.around-words { margin: 0; }
+.around-more summary { margin-top: 4px; font-size: 13px; color: var(--accent); cursor: pointer; }
+.around-etym { margin: 0 0 6px; }
+.around-etym-pos { font-style: italic; color: var(--muted); }
+.around-credit { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.around-credit a { color: inherit; }

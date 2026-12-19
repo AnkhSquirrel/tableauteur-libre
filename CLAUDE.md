@@ -86,7 +86,10 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   antonyms from the Wiktionnaire; a form the source lacks asks its lemma (`maisons` -> `maison`).
   `examples.py`: each form an FTS phrase (`cœur` also `coeur`), at most two sentences per book (those nearest
   160 characters among four spread over its matches), books in an order fixed by the word, 20 per page, the
-  forms marked (code points), "Romans" only when the books are not all novels.
+  forms marked (code points), "Romans" only when the books are not all novels. `around.py`: Mots associés
+  (up to 2,000 sentences spread over those holding a form of the lemma, ±5 words, grouped by lemma, nouns,
+  adjectives, verbs but the auxiliaries and "-ment" adverbs, ranked by Dunning's G² against `freq`), or the
+  Wiktionnaire's dérivés and apparentés (the lemma's for a form); both with its etymology.
 - `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
   `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
@@ -96,7 +99,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
   `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`,
-  `definition?w=`, `conjugation?w=`, `synonyms?w=&source=&lemma=`, `examples?w=&f=form|form&romans=0|1&offset=`)
+  `definition?w=`, `conjugation?w=`, `synonyms?w=&source=&lemma=`, `examples?w=&f=form|form&romans=0|1&offset=`,
+  `around?w=&source=gutenberg|wiktionnaire&lemma=`)
   and `GET /api/lists/words` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `web/`: the page, vanilla ES modules, relative URLs; no fixed colour outside the theme variables.
@@ -120,7 +124,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     `wiktionnaire.js` again (Synonymes, drawn by `synonym-list.js`: the closest with bars when their scores
     differ, then by meaning, then the antonyms; a word searches it), `gutenberg.js` (Exemples: the tense or the
     word, "Romans | Tout" when both exist, excerpts with the form in bold, author, title and ↗, "Plus
-    d'exemples").
+    d'exemples"), `around.js` (Autour du mot: the associated words with bars, or the derived and related words;
+    the etymology under both, credited to the Wiktionnaire when Gutenberg is the panel's source).
   - `js/examples.js`: Exemples follows Conjugaison: it waits for its load, then searches the forms of the tense
     it opens on, and again on each tense clicked (`conj.onPick`); the word itself for any other word.
   - `js/toc.js`: the shortcuts above a panel (a source's `toc(data)`): voice switch, a block per mood, opens
@@ -133,7 +138,7 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     and `order.js` (each panel's sources: order and off, from `/sources`).
   - `js/history.js` (the shared history and counts), `home.js` (statistics, history, the resource card),
     `suggest.js` and `words.js` (suggestions: the history, then `api/lists/words`), `nav.js` (the hash),
-    `state.js`, `util/` (`ui.js` DOM builders and `emphasised`, `text.js`, `storage.js` localStorage under
+    `state.js`, `util/` (`ui.js` DOM builders and `emphasised`, `ranking.js` the bars of Synonymes and Autour du mot, `text.js`, `storage.js` localStorage under
     `tableauteur-libre.`).
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 - `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
@@ -145,6 +150,8 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   written for the tests in wiktextract's format.
 - `tests/test_synonyms.py`: the thesaurus and WOLF builds, the cliques (against brute force), the groups, the
   three sources and the route, on files written for the tests.
+- `tests/test_around.py`: G², the associated words (a word near the word only, one near it and everywhere
+  else, auxiliaries), the derived words, the etymology and the lemma's fallback, the route.
 - `tests/test_gutenberg.py`: the choice of books (dates, roles, subjects, "Romans"), the texts cut into
   sentences, the build with books that fail, Exemples (tenses, accents, ligatures, novels, pages), the route.
 - `tests/test_verbiste.py`: the Verbiste build and the conjugations (compound tenses, passive, pronominal,
@@ -198,7 +205,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   click on a synonym searches it, Back returns), `maisons` (-> `maison` in the header), `triste`, the header's
   button for the Wiktionnaire (antonyms) and WOLF. With Gutenberg (a few books: "Nombre maximum de livres"):
   `prit` (Exemples on the passé simple, then on the tense clicked in Conjugaison, in either voice), `maison`
-  ("Plus d'exemples"), `coeur` (`cœur` and `coeur` in bold), `été` and `ete` differ. Check the
+  ("Plus d'exemples"), `coeur` (`cœur` and `coeur` in bold), `été` and `ete` differ. Autour du mot: `prendre`
+  (parti, congé…), `cœur` (battre, palpiter…), `maisons` and the Wiktionnaire (dérivés of `maison`, its
+  etymology). Check the
   themes, Stockage, Crédits, the history and its counts, and a narrow window.
 - With no job running, the server opens no outgoing connection (`ss -tnp`).
 

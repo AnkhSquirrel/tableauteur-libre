@@ -3,6 +3,7 @@
 // default preference (sources/README.md; a panel without any yet waits for them); the settings menu ("Sources")
 // orders those of a panel that has several. `collapsible`: the panel folds into a strip when it has nothing for
 // the word. `focus`: the shortcut a panel with shortcuts opens on.
+import { GUTENBERG_AROUND, WIKTIONNAIRE_AROUND } from "./sources/around.js";
 import { GUTENBERG_EX } from "./sources/gutenberg.js";
 import { THESAURUS } from "./sources/thesaurus.js";
 import { VERBISTE } from "./sources/verbiste.js";
@@ -11,7 +12,8 @@ import { WOLF } from "./sources/wolf.js";
 
 export const PANELS = [
   { id: "def", title: "Définition", resources: ["wiktionnaire"], sources: [WIKTIONNAIRE_DEF] },
-  { id: "around", title: "Autour du mot", resources: ["gutenberg", "wiktionnaire"], sources: [] },
+  { id: "around", title: "Autour du mot", resources: ["gutenberg", "wiktionnaire"],
+    sources: [GUTENBERG_AROUND, WIKTIONNAIRE_AROUND] },
   { id: "syn", title: "Synonymes", resources: ["thesaurus", "wiktionnaire", "wolf"],
     sources: [THESAURUS, WIKTIONNAIRE_SYN, WOLF] },
   { id: "usage", title: "Usage", resources: ["ngram"], sources: [] },
