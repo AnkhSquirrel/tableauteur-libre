@@ -30,8 +30,9 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
   owned by user 1000, comes from a stage run on the build platform; stops on SIGINT, which Python as process 1 does
   not ignore; a health check asks the page on 127.0.0.1), `.dockerignore` (everything but `LICENSE`, `server.py`,
   `tableauteur_libre/`, `web/`), `compose.yaml` (any machine with Docker, a Raspberry Pi for one: allowed hosts,
-  port, image and data folder from a `.env` beside it, the rest in a `compose.override.yaml`, both git-ignored,
-  so the file is replaced as it is; read-only root with `/tmp` in memory for SQLite's temporary files, no
+  port, image and data folder from a `.env` beside it, the rest in a `compose.override.yaml` (a proxy's network:
+  `network_mode`), both git-ignored, so the file is replaced as it is; Docker's default bridge (`network_mode:
+  bridge`), so Compose creates no network; read-only root with `/tmp` in memory for SQLite's temporary files, no
   capabilities, `no-new-privileges`, logs capped).
 - `.github/workflows/image.yml`: the tests on Python 3.8 and 3.14 (in `python:*-slim` containers), the syntax of
   each JS module, then, on a push to `main` or a `v*` tag, the image for amd64, arm64 and arm/v7 on

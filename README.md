@@ -140,7 +140,8 @@ docker compose down                           # stop; the data stays
 The page is at `http://raspberrypi.local:8000/` (the machine's name or address) from the other machines of the
 network. Any name left out of `TABLEAUTEUR_LIBRE_ALLOWED_HOSTS` gets "Hôte refusé". The container's root is
 read-only (only `/data` and `/tmp` can be written), it has no Linux capabilities, and its logs are capped at 3 MB.
-`docker compose ps` shows `healthy` once the page answers.
+It is on Docker's own network (`bridge`): Compose creates none for it. `docker compose ps` shows `healthy` once the
+page answers.
 
 ### With Docker alone
 
@@ -165,16 +166,14 @@ location /tableauteur-libre/ {
 }
 ```
 
-When the proxy runs in a container, put both on its Docker network (`proxy`, say) in a `compose.override.yaml`
-beside `compose.yaml` (Compose reads both), and point the proxy to `http://tableauteur-libre:8000`:
+When the proxy runs in a container, put Tableauteur Libre on the proxy's Docker network (`proxy`, say) in a
+`compose.override.yaml` beside `compose.yaml` (Compose reads both), and point the proxy to
+`http://tableauteur-libre:8000`:
 
 ```yaml
 services:
   tableauteur-libre:
-    networks: [default, proxy]
-networks:
-  proxy:
-    external: true
+    network_mode: proxy
 ```
 
 Whoever reaches the page can install and delete resources and clear the history. Keep it on your own network, or

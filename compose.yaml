@@ -24,6 +24,8 @@ services:
     image: ${TABLEAUTEUR_LIBRE_IMAGE:-ghcr.io/ankhsquirrel/tableauteur-libre:latest}
     container_name: tableauteur-libre
     restart: unless-stopped
+    # Docker's own bridge: Compose creates no network for this container.
+    network_mode: bridge
     ports:
       - "${TABLEAUTEUR_LIBRE_PORT:-8000}:8000"
     environment:
