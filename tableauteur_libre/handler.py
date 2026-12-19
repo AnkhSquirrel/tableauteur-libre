@@ -14,6 +14,7 @@ from tableauteur_libre import __version__
 from tableauteur_libre.config import DEFAULT_ALLOWED_HOSTS, MIME_TYPES, PAGE_HEADERS, WEB_DIR, WORD_MAX
 from tableauteur_libre.disk import disk_size
 from tableauteur_libre.history import History
+from tableauteur_libre import lookup
 from tableauteur_libre.resources.jobs import Refused, Unknown
 from tableauteur_libre.settings import Settings
 from tableauteur_libre.sources import NAME_MAX, SourceOrder, is_choice
@@ -104,7 +105,31 @@ class Handler(BaseHTTPRequestHandler):
         }
         if parts.path in routes:
             return routes[parts.path](query)
+        if parts.path.startswith("/api/"):
+            return self.send_lookup(parts.path[len("/api/"):], query)
         return self.send_static(parts.path)
+
+    def send_lookup(self, name, query):
+        """GET /api/<name>?…: a question about a word, answered from the installed resources (lookup/); GET
+        /api/lists/<name>: a list the page loads once, as text. 503 with {"error", "missing": id} if a resource it
+        needs is not installed; 404 if it has nothing for the word."""
+        store = lookup.Store(self.resources)
+        try:
+            if name.startswith("lists/"):
+                make = lookup.lists().get(name[len("lists/"):])
+                if make is None:
+                    return self.send_text(404, "Introuvable")
+                return self.send_text(200, make(store))
+            answer = lookup.lookups().get(name)
+            if answer is None:
+                return self.send_text(404, "Introuvable")
+            return self.send_json(answer(store, query))
+        except lookup.Missing as err:
+            return self.send_json({"error": "Ressource non installée", "missing": err.rid}, 503)
+        except lookup.NotFound as err:
+            return self.send_json({"error": str(err) or "Introuvable"}, 404)
+        except lookup.BadRequest as err:
+            return self.send_json({"error": str(err)}, 400)
 
     def do_PUT(self):
         """PUT /resources?id=…&id=…&opt=<id>.<name>=<value> queues the installation of resources, with their

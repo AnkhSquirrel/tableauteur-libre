@@ -47,19 +47,32 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     (a job running at a restart becomes `interrupted`), free-space check, cancel, retry, resume, update, check,
     remove, sizes, credits. Installed = `<id>.sqlite3` exists; its version and options come from `meta`.
   - `builders.py`: id -> build function.
+  - `build_lexique.py`: Lexique 3.83 -> `forms` (every row, `oe` written `œ`), `spellings` and `deletes` (a
+    SymSpell index: first 7 letters, one deleted), `words` (base forms by book frequency), `homonyms` (also a
+    noun or adjective, several verbs, or a present participle first of all), `adverbs` (`-ment`, adverb in at
+    least half its uses).
+- `tableauteur_libre/lookup/`: the page's questions, from the installed databases only (read-only).
+  `__init__.py`: `Store`, and `Missing` (503, with the resource to install), `NotFound` (404), `BadRequest`
+  (400). `words.py`: `resolve` (entry the panels show: a verb form searches its infinitive, ranked by books and
+  films together, so `suis` -> `être`; a word that is also a noun or adjective stays as such; pronoun kept),
+  close spellings (probes with up to two deletions, then Damerau-Levenshtein <= 2), and the lists.
+- `tableauteur_libre/text.py`: `ligatures`, `plain` (lookup key: `œ` = `oe`, accents count), `clean`,
+  `split_pronoun`; mirrored in `web/js/util/text.js`.
 - `tableauteur_libre/handler.py`: Host check, static files from `web/` (path traversal blocked, unknown
   extensions 404), gzip; `GET /history`, `/counts`, `/sources`, `/settings`, `/sizes`, `/resources`,
   `/resources/estimate?id=…&opt=…`, `/credits`; `PATCH /history?word=…` (a search: first in the history and one
   more in the counts; `&verb=0|1` gives its colour), `PATCH /sources?panel=…&order=…&off=…`,
   `PATCH /settings?name=…&value=0|1`, `PATCH /resources/<id>?action=cancel|retry|resume|update|check`;
   `PUT /resources?id=…&opt=<id>.<name>=<value>`; `DELETE /history`, `DELETE /resources/<id>`. Refusals are JSON
-  `{"error": …}` (409, or 400 for an unknown resource or option).
+  `{"error": …}` (409, or 400 for an unknown resource or option). `GET /api/<name>?…` (lookup/: `resolve?w=`)
+  and `GET /api/lists/words|homonyms|adverbs` (text, a `#` header with the credit).
 - `tableauteur_libre/app.py`: argparse + env settings, port fallback, start-up.
 - `tests/test_server.py`: the server, with `unittest`; nothing goes on the network.
 - `tests/fileserver.py`: a local `http.server` serving files the tests write, which can cut a download, fail
   or change a file's version. `tests/test_download.py` (resume, If-Range, checksum, size, backoff, cancel,
   interval, HEAD) and `tests/test_jobs.py` (dependencies, options, failed build keeps the old database,
   restart -> interrupted, cancel, delete, free space, update check) use it.
+- `tests/test_lexique.py`: the Lexique build and the word lookups, on rows written for the tests.
 
 ## Constraints
 
