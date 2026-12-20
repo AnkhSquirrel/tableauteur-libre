@@ -23,7 +23,6 @@ Tables:
 """
 import csv
 import gzip
-import io
 import re
 import sqlite3
 from datetime import date

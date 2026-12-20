@@ -406,8 +406,8 @@ class Manager:
                 if p.exists():
                     try:
                         p.unlink()
-                    except PermissionError:
-                        raise Refused("Le fichier est en cours d'utilisation ; réessayez dans un instant.")
+                    except PermissionError as err:
+                        raise Refused("Le fichier est en cours d'utilisation ; réessayez dans un instant.") from err
             shutil.rmtree(self.folder / "downloads" / rid, ignore_errors=True)
             self.jobs.pop(rid, None)
             self.checks.pop(rid, None)

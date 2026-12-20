@@ -116,7 +116,7 @@ def rows(ctx, path, rules):
         try:
             at = [header.index(name) for name in COLUMNS]
         except ValueError:
-            raise BuildError("Lexique n'a pas les colonnes attendues : " + ", ".join(header[:12]))
+            raise BuildError("Lexique n'a pas les colonnes attendues : " + ", ".join(header[:12])) from None
         for n, row in enumerate(reader, 1):
             if len(row) < len(header):
                 continue
