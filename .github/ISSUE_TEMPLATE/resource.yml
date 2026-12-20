@@ -1,0 +1,42 @@
+name: New resource
+description: Propose openly licensed data for a panel.
+labels: [resource]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        A resource is added only if its licence allows downloading it and using it locally, and if it can be
+        fetched from an official distribution point (a dump, a release file, a documented endpoint) without reading
+        web pages. See docs/RESOURCES.md for what is checked, and the sources already left out.
+  - type: input
+    id: name
+    attributes:
+      label: Resource
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Official distribution point
+      description: The address of the file or endpoint, not of a web page that shows the data.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: Its name and a link to its text.
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Terms for automated clients
+      description: Rate limits, User-Agent rules, or "none found".
+  - type: textarea
+    id: use
+    attributes:
+      label: What it would add
+      description: The panel it would feed, and what it shows that the current sources do not.
+    validations:
+      required: true

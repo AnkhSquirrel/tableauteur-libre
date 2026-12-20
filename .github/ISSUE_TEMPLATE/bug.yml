@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. The word searched helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the commit (Paramètres → Crédits, or `git rev-parse --short HEAD`).
+    validations:
+      required: true
+  - type: dropdown
+    id: run
+    attributes:
+      label: How it runs
+      options:
+        - Python (server.py)
+        - Docker or Compose
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and browser
+      placeholder: Debian 12 on a Raspberry Pi 4, Firefox 133
+    validations:
+      required: true
+  - type: input
+    id: resources
+    attributes:
+      label: Resources installed
+      placeholder: Lexique, Wiktionnaire, Verbiste
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server output
+      description: What the server printed (`docker compose logs` under Docker).
+      render: text
