@@ -1,8 +1,5 @@
-// The words searched, shown in the header: the server's list, the same for every browser,
-// newest on the left; or (the button before them) the most searched of all those the
-// server has counted. A click searches the word again.
-// Verbs and other words have their own colour (css/base.css), a poor word (poor.js) a "~" on the top corner,
-// and the number of searches, from 2, is on the bottom corner.
+// The shared search history in the header, newest first or most searched first; a click searches the word again.
+// Verbs have their own colour, a poor word (poor.js) a "~", and a word searched more than once its count.
 import { addToHistory, deleteHistory, getHistory } from "./api.js";
 import { go } from "./nav.js";
 import { poorOf, poorTip } from "./poor.js";
@@ -26,7 +23,8 @@ const ORDERS = {
   },
 };
 
-let words = [];  // the history, newest first, whatever is shown. { word, verb }: verb is true, false, or null while not known
+// The history, newest first, whatever the order shown: [{ word, verb }], verb true, false, or null while not known.
+let words = [];
 let shown = null;  // the word the panels show, if it is in the history
 let counts = new Map();  // word -> number of searches, from the server's answers
 let bar = null;
@@ -47,7 +45,7 @@ function sync(request) {
   return job;
 }
 
-// A change, made here already: not waiting for the server to show it, nor to go on if it does not answer.
+// An optimistic change, already drawn here: neither the drawing nor the caller waits for the server's answer.
 function send(request) {
   sync(request).catch(() => {});
 }

@@ -1,6 +1,5 @@
-// What the server says of the resources (GET /resources): the catalog, what is installed, the jobs under way. Asked
-// at start-up, after each action, and every 5 seconds while a job runs (then once more, to see it end); a page
-// reloaded meanwhile finds the job where it is. The header's badge shows the overall progress while a job runs.
+// The resources' state (GET /resources): the catalog, what is installed, the jobs. Fetched at start-up, after each
+// action, and every 5 seconds while a job runs (then once more, to see it end). Drives the header's job badge.
 import { getResources } from "./api.js";
 import { el } from "./util/ui.js";
 

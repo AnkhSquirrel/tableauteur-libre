@@ -1,8 +1,6 @@
-// The panels, in the order app.js places them, and the resources that feed each: a panel without any of them
-// installed names them, with a button that opens the resource manager. `sources`: the panel's sources, by
-// default preference (sources/README.md; a panel without any yet waits for them); the settings menu ("Sources")
-// orders those of a panel that has several. `collapsible`: the panel folds into a strip when it has nothing for
-// the word. `focus`: the shortcut a panel with shortcuts opens on.
+// The panels, in the order app.js places them, and the resources that feed each. `sources`: by default preference
+// (sources/README.md), reordered in Paramètres → Sources. `collapsible`: the panel folds into a strip when it has
+// nothing for the word. `focus`: the shortcut the panel opens on.
 import { GUTENBERG_AROUND, WIKTIONNAIRE_AROUND } from "./sources/around.js";
 import { GUTENBERG_EX } from "./sources/gutenberg.js";
 import { NGRAM_USAGE } from "./sources/ngram.js";

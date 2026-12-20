@@ -1,8 +1,6 @@
-// Entry point: builds the panels, and runs a search whenever the URL hash changes. Lexique says first what a word
-// is (GET /api/resolve): a conjugated form searches its verb, a word Lexique does not know asks no other panel,
-// is not counted, and gets the close spellings. Each panel then asks its own sources, if their resources are
-// installed; else it names them, with a button that opens the resource manager. Above Définition, the lines on
-// the word typed: the verbs it is also a form of, then the advice (advice-lines.js).
+// Entry point: places the panels and runs a search on each hash change. `api/resolve` comes first: a conjugated
+// form searches its verb, and an unknown word gets close spellings, is not counted and asks no other panel. Then
+// each panel asks its sources, or names the resources it lacks.
 import { adviceLines, hideAdvice, showAdvice } from "./advice-lines.js";
 import { setupAdvice } from "./advice.js";
 import { lookup } from "./api.js";
@@ -44,7 +42,7 @@ homoNote.hidden = true;
 
 const verbButtons = verbs => verbs.map(v => button("homo-verb", v, () => go(v)));
 
-// Those of `info` (resolve's answer) other than `shown`, the word the panels show; hidden if none.
+// The verbs `info` (resolve's answer) names, other than `shown` (the word the panels show); hidden if none.
 function showHomonyms(info, shown) {
   const verbs = info ? info.verbs.filter(v => plain(v) !== plain(stripPronoun(shown))) : [];
   homoNote.hidden = !verbs.length;

@@ -1,7 +1,6 @@
-// What the three sources of Synonymes share (thesaurus.js, wiktionnaire.js, wolf.js): the question to the server
-// (tableauteur_libre/lookup/synonyms.py) and the drawing. At the top, the closest synonyms ranked with bars, scaled
-// to the first (the number of cliques each belongs to); then every synonym by meaning; then the antonyms. A click on
-// a word searches it.
+// What the three sources of Synonymes share (thesaurus.js, wiktionnaire.js, wolf.js): the request and the drawing.
+// First the closest synonyms, with bars scaled to the first (the number of cliques each belongs to), then every
+// synonym by meaning, then the antonyms. A click on a word searches it.
 import { lookup } from "../api.js";
 import { go } from "../nav.js";
 import { rankingList } from "../util/ranking.js";

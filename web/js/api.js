@@ -1,11 +1,10 @@
-// Every request to the local server: the page asks nothing of any other. Relative addresses, so the page works
-// behind a reverse proxy at a sub-path. GET only reads; changes go by PUT, PATCH or DELETE
-// (tableauteur_libre/handler.py).
+// Every request the page makes, all to its own server, with relative URLs so that the page works behind a reverse
+// proxy at a sub-path. GET only reads; state changes use PUT, PATCH or DELETE (see tableauteur_libre/handler.py).
 
 const DOWN = "Le serveur local ne répond pas.";
 
-// `path`'s answer as JSON. Throws an Error with a message to show; `status` on it: the HTTP status, 0 if the
-// server did not answer.
+// The JSON answer to `path`. Throws an Error whose message can be shown, with `status`: the HTTP status, or 0 if
+// the server did not answer.
 async function ask(path, method = "GET", failure = "La demande a échoué") {
   let res;
   try { res = await fetch(path, { method }); } catch {
@@ -41,8 +40,8 @@ async function askHistory(params = "", method = "GET") {
   return { words, counts: counts && new Map(Object.entries(counts)) };
 }
 export const getHistory = () => askHistory();
-// A search of `word`: first in the history, and one more search in the counts. `verb`: whether it is
-// one (true or false), or null if not known.
+// Records a search of `word`: first in the history, one more in the counts. `verb`: true, false, or null if not
+// known.
 export const addToHistory = (word, verb) => askHistory(
   "?" + query([["word", word], ["verb", verb === null ? null : verb ? 1 : 0]]), "PATCH");
 export const deleteHistory = () => askHistory("", "DELETE");
@@ -51,7 +50,7 @@ export const deleteHistory = () => askHistory("", "DELETE");
 // sources (order.js), for the panels where one was chosen.
 export const getSources = () => ask("sources");
 
-// Chooses that of one panel.
+// Sets one panel's order, and the sources it never asks.
 export async function setSources(panel, order, off) {
   const params = new URLSearchParams([["panel", panel], ...order.map(s => ["order", s]), ...off.map(s => ["off", s])]);
   await ask("sources?" + params, "PATCH", "L'ordre des sources n'a pas pu être changé");
@@ -88,7 +87,7 @@ export const install = (ids, options = {}) => ask("resources?" + resourceQuery(i
 export const resourceAction = (id, action) =>
   ask(`resources/${encodeURIComponent(id)}?action=${action}`, "PATCH", "L'action a échoué");
 
-// Stops every installation and forgets it, with what it had downloaded; what is installed stays.
+// Cancels every job and deletes what it downloaded; installed resources stay.
 export const cancelAll = () => ask("resources?action=cancel", "PATCH", "L'annulation a échoué");
 
 export const removeResource = id =>

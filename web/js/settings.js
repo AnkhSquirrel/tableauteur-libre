@@ -1,7 +1,5 @@
-// The settings menu (gear at the right end of the header): the theme, the sources, the resources (opens the
-// manager), "Stockage" (the space each resource takes, under its category, the history, the counts, and the files
-// downloaded: their space, whether to keep them, and a "?" that says what they are) and the credits. All but the theme are for every browser. The menu and its lists are popovers: the browser opens
-// them, and closes them on Escape or a click elsewhere in the page (a list: elsewhere in the menu too).
+// The settings menu (the gear): theme, sources, resources, storage and credits. All but the theme apply to every
+// browser. The menu and its lists are popovers, which the browser closes on Escape or a click elsewhere.
 import { getSettings, getSizes, setSetting } from "./api.js";
 import { openCredits } from "./credits.js";
 import { clearHistory } from "./history.js";

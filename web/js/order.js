@@ -1,7 +1,5 @@
-// The order of preference of a panel's sources, chosen in the settings menu: the first is asked
-// first, the others are its fallbacks, and those switched off are never asked. It is the
-// server's, the same for every browser, read once at start-up (app.js): another browser's choice
-// applies here after a reload. No DOM.
+// The order of each panel's sources (Paramètres → Sources): the first is asked first, the others are fallbacks,
+// and those switched off are never asked. Stored by the server for every browser, read once at start-up. No DOM.
 import { getSources, setSources } from "./api.js";
 import { PANELS } from "./config.js";
 

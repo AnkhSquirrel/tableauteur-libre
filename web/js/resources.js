@@ -1,11 +1,6 @@
-// The resource manager ("Ressources" in the settings menu, the home page's buttons, a panel's "Installer"): every
-// resource under its category (the first panel it feeds), one folding section each, with what those ticked weigh;
-// a resource has a box to tick, its name, which unfolds what it is for, its licence and its sizes, and its options;
-// what is installed, with its actions; the jobs under way, with their progress, and "Tout annuler". Installing is a
-// choice (ticked boxes; the home page's "Installer les ressources" opens the list with the recommended set ticked,
-// "Tout décocher" clears it, "Tout cocher" ticks every one; the indispensable resource, needed by all the others,
-// stays ticked), then one confirmation, drawn the same way, that shows the licences, the sizes and the free space;
-// then it runs alone on the server.
+// The resource manager window (Paramètres → Ressources, the home page's card, a panel's "Installer"): the
+// resources by category, with their options and sizes; the jobs and their progress; then a confirmation with the
+// licences, the sizes and the free space. Lexique, which every other resource needs, stays ticked.
 import { cancelAll, estimate, install, removeResource, resourceAction } from "./api.js";
 import { bar, onResources, refreshResources, resources, takeSnapshot } from "./progress.js";
 import { formatSize } from "./util/text.js";
@@ -28,9 +23,9 @@ const chosen = {};  // id -> { option: value }, as the page shows them
 let plan = null;  // the server's estimate for the selection: { ids, download, built, disk, free, enough }
 let planAsked = 0;
 let message = "";
-let shape = "";  // what the list shows, but the progress: a new shape redraws it all, else only the states
+let shape = "";  // a key of what the list shows, progress aside: a new key redraws it all, else only the states
 const openGroups = new Set();  // the categories unfolded (keys of panels), kept from one drawing to the next
-const openItems = new Set();  // the resources whose name was clicked: what they are is shown
+const openItems = new Set();  // the resources whose description is unfolded
 
 const link = (text, href, title = "") => {
   const a = el("a", "", text);
@@ -45,7 +40,7 @@ const groupOf = id => byId(id)?.panels[0];
 const busyJob = r => r.job && (r.job.status === "queued" || RUNNING.includes(r.job.status));
 const indispensable = r => !r.depends.length;  // Lexique: always ticked, until installed
 
-// The options of `r` as chosen here: those installed, else the defaults, changed by the page.
+// The options of `r` as chosen in the window: those installed, else the defaults, with the user's changes.
 function optionsOf(r) {
   const base = r.installed ? r.installed.options : Object.fromEntries(r.options.map(o => [o.name, o.default]));
   return { ...base, ...(chosen[r.id] || {}) };
@@ -86,7 +81,7 @@ async function askPlan() {
   if (n === planAsked) drawFoot();
 }
 
-// --- the list ------------------------------------------------------------------------------------------------
+// The list.
 
 function badge(text, cls = "") {
   return el("span", `rm-badge ${cls}`.trim(), text);
@@ -212,7 +207,7 @@ function about(r, panels, full = true) {
   return detail;
 }
 
-let details = 0;  // ids of the `about` blocks
+let details = 0;  // counter for the ids of the `about` blocks
 
 // A resource's name, which shows or hides `detail` (about). `kept`: the set that remembers it shown, or null.
 function nameButton(r, detail, kept = null) {
@@ -319,8 +314,8 @@ function groups(list, panels, plan = false) {
   return [...by].filter(([, items]) => items.length).map(([key, items]) => group(key, items, panels, plan));
 }
 
-// "Tout annuler": the installation stops, and what it downloaded is deleted; the resources installed stay. One
-// click, no question. `onError(text)` says why it failed.
+// "Tout annuler": every job stops and what it downloaded is deleted; installed resources stay. One click, no
+// confirmation. `onError(text)` says why it failed.
 function cancelAllButton(onError) {
   const b = button("rm-danger rm-cancel-all", "Tout annuler", async () => {
     b.disabled = true;
@@ -424,8 +419,8 @@ function drawList() {
   drawFoot();
 }
 
-// Only the progress: the lines under the resources, and the overall bar. A list redrawn at each answer would lose
-// the focus and the open lists of options.
+// Redraws only the progress (the lines under the resources, the overall bar): redrawing the whole list at each poll
+// would lose the focus and the open option lists.
 function drawStates() {
   const s = resources();
   for (const r of s.resources) {
@@ -438,7 +433,7 @@ function drawStates() {
 const shapeOf = s => JSON.stringify([s.busy, s.resources.map(r =>
   [r.id, r.installed && [r.installed.version, r.installed.built], r.job?.status, r.job?.message, r.check?.checked])]);
 
-// --- the confirmation --------------------------------------------------------------------------------------
+// The confirmation.
 
 async function confirmView(ids) {
   view = "confirm";
@@ -506,7 +501,7 @@ function tickRecommended() {
   }
 }
 
-// --- opening and closing ---------------------------------------------------------------------------------------
+// Opening and closing.
 
 // Opens the manager. `select`: ids to tick; `auto`: the recommended set ticked, and nothing else.
 export async function openManager({ select = [], auto = false } = {}) {
@@ -548,7 +543,7 @@ export function setupResources() {
   });
 }
 
-// --- the home page -----------------------------------------------------------------------------------------
+// The home page.
 
 // The card the home page shows first (home.js, setHomeTop): with nothing installed, one sentence and the button
 // that opens the manager with the recommended set ticked; while jobs run or wait, their progress and "Tout

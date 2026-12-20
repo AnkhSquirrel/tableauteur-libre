@@ -1,9 +1,6 @@
-// The lines above Définition on the word searched, each with a "?" badge whose bubble (tip.js) is drawn by
-// advice-body.js, as in the répertoire de conseils (advice.js):
-// - in the accent colour, a caution: the words it is often taken for (confusions.js), a criticised use of it;
-// - in red, a fault of style: a present participle, an adverb in "-ment", a poor word (poor.js), with the ways to
-//   do without them (rewrites.js).
-// Everything is in the page: Lexique's answer (GET /api/resolve) says what the word is.
+// The lines above Définition about the word searched, each with a "?" bubble drawn by advice-body.js: in the
+// accent colour, a caution (a paronym, a criticised use: confusions.js); in red, a fault of style (a present
+// participle, an adverb in "-ment", a poor word: poor.js), with ways to rewrite it (rewrites.js).
 import { paronymBody, poorBars, rewriteBody } from "./advice-body.js";
 import { misuseOf, paronymsOf } from "./confusions.js";
 import { go } from "./nav.js";

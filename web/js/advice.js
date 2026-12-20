@@ -1,9 +1,6 @@
-// The répertoire de conseils (the closed book left of the gear): every piece of advice the page gives on a word
-// searched (poor words, present participles, adverbs in "-ment", paronyms, criticised uses: poor.js, rewrites.js,
-// confusions.js) and the uses of the tenses (tenses.js), to read without searching a word. A window under the
-// header, one tab per kind, none open at first (a click on the open one closes it), each piece of advice folded
-// (<details>) and drawn as in its bubble (advice-body.js); a field filters them all, accents or not. It is a popover:
-// the browser closes it on Escape or a click elsewhere. Built when first opened; nothing is asked of the server.
+// The répertoire de conseils (the book in the header): every piece of advice the page gives, by kind, with a
+// filter, to read without searching a word. A popover, built when first opened; each piece is drawn by
+// advice-body.js.
 import { paronymBody, poorBars, rewriteBody, tenseBody } from "./advice-body.js";
 import { misuseList, paronymGroups } from "./confusions.js";
 import { go } from "./nav.js";

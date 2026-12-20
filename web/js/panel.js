@@ -1,7 +1,5 @@
-// One panel (Définition, Synonymes, Conjugaison…): a header with its title and the source shown, a body the
-// page draws itself from the server's answers (no frame, nothing from elsewhere), and a footer that credits the
-// source and its licence. A panel whose resources are not installed names them, with a button that opens the
-// resource manager on them.
+// One panel: a header with its title and the source shown, a body drawn from the server's answers, and a footer
+// that credits the source and its licence. A panel whose resources are missing names them, with an install button.
 import { isAvailable, isInstalled, nameOf, resourceOf } from "./progress.js";
 import { openManager } from "./resources.js";
 import { state } from "./state.js";
@@ -149,8 +147,8 @@ export async function loadPanel(p, query, token) {
   return null;
 }
 
-// The header's button: the same word in the next source only, whatever it answers. A click while it loads goes on
-// to the one after.
+// The header's button: the same word in the next source only, whatever it answers. A click while it loads moves
+// on to the one after.
 async function askNext(p) {
   if (!p.query || p.asked.length < 2) return;
   const source = p.asked[(p.asked.indexOf(p.source) + 1) % p.asked.length];

@@ -1,8 +1,5 @@
-// A "?" badge and its bubble, for the tenses (tense-tip.js), the poor words, the present participles, the adverbs
-// in "-ment", the paronyms and the criticised uses (advice-lines.js), the downloads kept (settings.js). The bubble
-// is a popover, in the top layer, so a scrolling zone does not clip it. Hover or focus shows it, a click pins it
-// open. The caller places the badge and fills `tip`, with the text of advice-body.js; the styles are in
-// css/panel.css.
+// A "?" badge and its bubble (advice, tenses, the kept downloads). The bubble is a popover, in the top layer, so a
+// scrolling area does not clip it: hover or focus shows it, a click pins it. The caller fills it (advice-body.js).
 import { button, el } from "./util/ui.js";
 
 let shown = null;  // what makeTip returned for the open bubble

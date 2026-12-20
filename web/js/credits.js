@@ -1,6 +1,6 @@
-// The "Crédits" window (settings menu): Tableauteur Libre itself (its licence, the AGPL, and where its source code
-// is), then every installed resource as its database describes it (GET /credits): authors, licence with a link,
-// version and date, what was changed, the work to cite. CC BY and CC BY-SA ask for all of it.
+// The Crédits window: the app (its licence, the AGPL, and its source code), then every installed resource as its
+// database describes it (GET /credits): authors, licence, version and date, changes made and the work to cite, as
+// CC BY and CC BY-SA require.
 import { getCredits } from "./api.js";
 import { openManager } from "./resources.js";
 import { button, el } from "./util/ui.js";

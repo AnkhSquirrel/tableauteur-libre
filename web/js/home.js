@@ -1,8 +1,5 @@
-// The home page, in place of the panels while no word is searched (app.js, showHome): what the server
-// knows of the searches, drawn from the answers history.js gets (onHistory). Nothing more is asked.
-// Two cards: "Statistiques" (numbers, the most searched words, the poor words searched: poor.js) and
-// "Historique" (the history, then the words counted that it no longer has). A click on a word searches it.
-// Before them, while a resource is missing, the card of the resource manager (resources.js, `setFirstRun`).
+// The home page, shown while no word is searched: the resource card (resources.js) while resources are missing,
+// then the search statistics and the history, drawn from what history.js already has.
 import { poorBars } from "./advice-body.js";
 import { historyWord, onHistory } from "./history.js";
 import { go } from "./nav.js";

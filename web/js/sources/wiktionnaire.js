@@ -1,6 +1,5 @@
-// The Wiktionnaire (resource "wiktionnaire", built from wiktextract's extract): its entries for the word in
-// Définition, its synonyms by sense and its antonyms in Synonymes (synonym-list.js). The server sends them as JSON (tableauteur_libre/lookup/definition.py); they are drawn here as text,
-// never as markup. Quotations keep their reference, as the Wiktionnaire shows them.
+// The Wiktionnaire (resource "wiktionnaire", from wiktextract): its entries in Définition, its synonyms by sense
+// and its antonyms in Synonymes (synonym-list.js). Drawn as text, never as markup; quotations keep their reference.
 import { lookup } from "../api.js";
 import { loadSynonyms, renderSynonyms } from "./synonym-list.js";
 import { go } from "../nav.js";
