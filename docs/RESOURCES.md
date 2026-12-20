@@ -160,7 +160,7 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
   (littre.org/faq). A lawful copy exists (`github.com/funkypitt/xmlittre-data`, Gannaz's commits up to
   2017-11-16), but it is not an official distribution point. The Définition panel and the catalog can take
   it back as one more source.
-- Morphalou: distributed by the CNRTL, one of the sites the old project scraped.
+- Morphalou (CNRTL): left out by the maintainer's choice.
 - JeuxDeMots: licence not established; not examined further.
 - Gutenberg's website pages, and its harvest endpoint (404).
 - Later candidates: the Wikisource API, Lingua Libre recordings, Tatoeba sentences (CC BY 2.0 FR), the

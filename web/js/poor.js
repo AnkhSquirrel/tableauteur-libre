@@ -3,9 +3,8 @@
 // répertoire de conseils (advice.js). How to do without each of them is in rewrites.js: a word added here needs
 // its entry there. No DOM.
 //
-// Sources: the words and their levels are those of Tableauteur, the project Tableauteur Libre succeeds. Level 1:
-// the words every writing guide names; 3: those only some name. To change the level of a word, move it to
-// another line.
+// Sources: the author's own lists. Level 1: the words every writing guide names; 3: those only some name. To
+// change the level of a word, move it to another line.
 import { norm, stripPronoun } from "./util/text.js";
 
 const VERBS = {

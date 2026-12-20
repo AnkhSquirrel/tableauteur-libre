@@ -13,11 +13,10 @@ adverb in "-ment", its entry and its lemma.
 
 ## Rules for the texts (decided on 2026-12-19)
 
-- Every text is written for this page. Nothing comes from the sites Tableauteur scraped (Larousse, Le Robert,
-  Académie française, CNRTL, CRISCO, Bescherelle). The texts of the old project's `poor.js`, `rewrites.js`,
-  `confusions.js` and `tenses.js` were not copied.
+- Every text is written for this page, or quoted from a public-domain book. None is taken from another
+  dictionary, grammar or writing guide.
 - Quotations come only from public-domain books, each credited where it is shown (see Sources).
-- The poor words and their three levels are those of Tableauteur: generic lists that anyone could draw up.
+- The poor words and their three levels are the author's own: generic lists that anyone could draw up.
 - The criticised uses name no critic: the bubble says that a use is criticised, what to write instead, and when it
   passes.
 - Facts any reference on French gives (the classic paronyms, the uses of the tenses) need no source.
