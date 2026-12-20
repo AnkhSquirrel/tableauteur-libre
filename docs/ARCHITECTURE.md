@@ -93,12 +93,12 @@ resource or option.
 | Builder | Input | Tables |
 |---|---|---|
 | `build_lexique.py` | Lexique 3.83 TSV | `forms`, `words`, `homonyms`, `adverbs`, and a SymSpell index (`spellings`, `deletes`) for close spellings |
-| `build_wiktionnaire.py` | wiktextract's gzipped JSON lines, read as a stream | `entries` (compressed JSON per word and part of speech), `inflections`, `links`, `auxiliaries`, `quotes` (FTS) and `quote_refs` |
+| `build_wiktionnaire.py` | wiktextract's gzipped JSON lines, read as a stream | `entries` (compressed JSON per word and part of speech), `inflections`, `links`, `auxiliaries`, `quotes` (FTS: those whose reference names a translation left out) and `quote_refs` |
 | `build_thesaurus.py` | `thes_fr.dat`, read inside Grammalecte's `.oxt` | `entries` |
 | `build_wolf.py` | Open Multilingual Wordnet's tab file | `lemmas` |
 | `build_verbiste.py` | two XML files read from the tarball | `verbs`, `templates` |
 | `build_gutenberg.py` | the catalog CSV, then each book from the mirror | `books`, `sentences` (FTS5, else FTS4), `freq` |
-| `build_tatoeba.py` | the members' languages (tar.bz2), then the French sentences (bz2), read as streams | `sentences` (FTS), `info` |
+| `build_tatoeba.py` | the members' languages (tar.bz2), the origin of each French sentence, then the sentences (bz2), read as streams: those of native speakers first written in French | `sentences` (FTS), `info` |
 | `build_ngram.py` | the six French 1-gram files, one at a time | `counts` (zlib of 220 yearly counts), `totals` |
 
 ## Lookups: `tableauteur_libre/lookup/`

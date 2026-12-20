@@ -197,8 +197,8 @@ CATALOG: Tuple[Resource, ...] = (
         recommended=True,
         changes=("Entrées en français seulement ; traductions, catégories, enregistrements audio, anagrammes et "
                  "tableaux de conjugaison retirés ; formes fléchies réduites à une ligne (« Pluriel de maison ») ; "
-                 "citations indexées (SQLite FTS5) ; converti en SQLite."),
-        format=2,
+                 "citations indexées (SQLite FTS5), sauf celles tirées d'une traduction ; converti en SQLite."),
+        format=3,
     ),
     Resource(
         id="thesaurus",
@@ -296,8 +296,8 @@ CATALOG: Tuple[Resource, ...] = (
         id="tatoeba",
         name="Tatoeba",
         description=(
-            "Une base collaborative de phrases d'exemple : celles en français écrites par des membres dont c'est la "
-            "langue maternelle."),
+            "Une base collaborative de phrases d'exemple : celles écrites directement en français par des membres "
+            "dont c'est la langue maternelle."),
         panels=("ex",),
         homepage="https://tatoeba.org/fr",
         licence=Licence(
@@ -306,12 +306,14 @@ CATALOG: Tuple[Resource, ...] = (
         files=(
             File("https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_detailed.tsv.bz2", 14_975_488),
             File("https://downloads.tatoeba.org/exports/user_languages.tar.bz2", 844_138),
+            File("https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_base.tsv.bz2", 3_948_726),
         ),
-        built=65 * MB,
+        built=16 * MB,
         minutes=(1, 5),
         interval=1,
-        changes=("Phrases en français des membres de langue maternelle française seulement ; indexées (SQLite "
-                 "FTS5)."),
+        changes=("Phrases en français des membres de langue maternelle française seulement, sans celles traduites "
+                 "d'une autre phrase ; indexées (SQLite FTS5)."),
+        format=2,
     ),
     Resource(
         id="ngram",

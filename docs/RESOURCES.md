@@ -16,7 +16,7 @@ source.
 | `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | 8.2 MB | no (noisy) |
 | `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
 | `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.1 GB or ~2.4 GB (0.74 MB a book) | yes ("Romans") |
-| `tatoeba` | Tatoeba, French sentences of native speakers | Exemples | CC BY 2.0 FR | 15.8 MB | 63 MB | no |
+| `tatoeba` | Tatoeba, sentences first written in French by native speakers | Exemples | CC BY 2.0 FR | 19.8 MB | 16 MB | no |
 | `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | 63 MB | no (opt-in) |
 
 Every resource depends on `lexique`. The built sizes were measured on a full install on 2026-12-19 (Gutenberg: 28
@@ -27,7 +27,9 @@ distribution point); Ngram opt-in (not among the recommended resources); Wiktion
 as Wiktionnaire shows them, each with its reference and a link to the entry. On 2026-12-20: the authors "morts pour
 la France" handled in Gutenberg's rule (100 years), and no warning in the page; the Wiktionnaire's quotations in
 Exemples, those of the last 70 years first; Tatoeba in Exemples, native speakers only, not recommended: one
-recommended resource per category (Gutenberg in Exemples).
+recommended resource per category (Gutenberg in Exemples); no translation in Exemples, always (no setting): the
+Wiktionnaire's quotations whose reference names one are left out, and so are Tatoeba's sentences translated from
+another.
 
 ## Lexique 3.83
 
@@ -60,9 +62,15 @@ recommended resource per category (Gutenberg in Exemples).
 - Examples include short quotations of copyrighted works, which Wiktionnaire publishes under the right of
   quotation; they are kept, with their reference.
 - Exemples searches the quotations (the examples with a reference), each shown with its reference and a link to
-  its entry, as in Définition. Measured on 2026-12-20 (extract of 2026-10-30): 437,106 quotations once each (same
-  words, whatever the punctuation), 391,872 with a year in their reference, 256,508 after 1955. Built in 2 minutes
-  on a desktop computer once downloaded; the database grows from 530 MB to about 0.75 GB.
+  its entry, as in Définition. Those whose reference names a translation ("traduit de l'anglais par…", "trad.",
+  "traduction de…", "texte établi et traduit", "translated", "adapté de l'américain par…") are left out of it, so
+  that Exemples shows texts first written in French; Définition keeps them. A reference that does not say it quotes
+  a translation ("Homère, Odyssée") stays; a work about translation ("Quatre essais sur la traduction") goes with
+  them, which costs a few quotations.
+- Measured on 2026-12-20 (extract of 2026-10-30): 468,271 quotations once each (same words, whatever the
+  punctuation), 422,025 with a year in their reference, 271,658 after 1955. 12,972 of them name a translation (7,741
+  after 1955), which leaves 455,299. Built in 2 minutes on a desktop computer once downloaded; the database grows
+  from 530 MB to about 0.75 GB.
 
 ## Thesaurus (myThes)
 
@@ -149,20 +157,27 @@ recommended resource per category (Gutenberg in Exemples).
 
 ## Tatoeba
 
-- `https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_detailed.tsv.bz2`: 14,975,488 bytes, and
-  `https://downloads.tatoeba.org/exports/user_languages.tar.bz2`: 844,138 bytes (checked on 2026-12-20). Both
-  are regenerated every Saturday at 6:30 UTC (downloads page), so no fixed checksum: size from Content-Length,
-  ETag for updates, Range supported. Both are links of the downloads page; no HTML is read.
+- `https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_detailed.tsv.bz2`: 14,975,488 bytes,
+  `https://downloads.tatoeba.org/exports/user_languages.tar.bz2`: 844,138 bytes, and
+  `https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_base.tsv.bz2`: 3,948,726 bytes (checked on
+  2026-12-20). All are regenerated every Saturday at 6:30 UTC (downloads page), so no fixed checksum: size from
+  Content-Length, ETag for updates, Range supported. The first two are links of the downloads page, the third the
+  French part of its "Original and Translated Sentences" (`sentences_base.tar.bz2`), in the same folder as the first;
+  no HTML is read.
 - `fra_sentences_detailed.tsv`: `id lang text username added modified`, `\N` for none; 733,359 sentences.
   `user_languages.csv` (in the tar): `lang skill username details`, the skill from 0 to 5.
-- Kept: the sentences of a member who gives French at level 5 (native): 513,696 sentences of 1,780 members.
-  None without a member (408), since the licence asks to name each author.
+  `fra_sentences_base.tsv`: `id base`, 733,769 lines; the base, in the downloads page's words: zero, "The sentence
+  is original, not a translation of another"; a number, "The id of the sentence from which it was translated";
+  `\N`, "Unknown (rare)". 146,140 originals, 564,634 translations, 22,995 unknown.
+- Kept: the sentences of a member who gives French at level 5 (native): 513,696 sentences of 1,780 members, and of
+  those only the originals: 104,983 sentences of 223 members. Left out, 408,713: 392,784 translations and 15,929 of
+  unknown origin. None without a member (408), since the licence asks to name each author.
 - Licence (downloads page): "These files are released under CC BY 2.0 FR"; some sentences are also CC0. Terms
   of use §6.5: "in the case of a CC-BY license, it is your responsibility to quote the author of the sentence":
   each sentence shows its member and ↗ to `https://tatoeba.org/fr/sentences/show/<id>`. §6.6 forbids
   contributing copyrighted content. SPDX lists no CC BY 2.0 FR: `LicenseRef-CC-BY-2.0-FR`.
 - Automated clients: §8.4 forbids an automated use that overloads the site; two files, 1 s apart.
-- Measured on 2026-12-20: built in 6 seconds on a desktop computer, 63 MB.
+- Measured on 2026-12-20: built in a few seconds on a desktop computer, 16 MB.
 
 ## Google Books Ngram
 

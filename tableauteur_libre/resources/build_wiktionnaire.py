@@ -10,8 +10,9 @@ conjugation tables. Tables:
 - links: synonyms and antonyms, with the sense they belong to (Synonymes).
 - auxiliaries: the auxiliary of each verb, read from its compound forms ("avoir pris", "être allé").
 - quotes: the quotations (the examples with a reference), indexed for Exemples (FTS5, else FTS4, accents count),
-  each once (one under two entries, or with other punctuation, is the same: the same words); quote_refs: for each,
-  the entry it illustrates, its reference and the year read from it, if any.
+  each once (one under two entries, or with other punctuation, is the same: the same words), except those whose
+  reference says they come from a translation; quote_refs: for each, the entry it illustrates, its reference and
+  the year read from it, if any. The senses keep all their examples, those from translations too.
 """
 import gzip
 import hashlib
@@ -48,6 +49,13 @@ FORMS_MAX = 12  # forms kept for a noun or an adjective (plural, feminine…)
 _WORDS = re.compile(r"\w+")
 _YEAR = re.compile(r"(?<!\d)(1\d{3}|20\d{2})(?!\d)")
 _NOT_YEAR = re.compile(r"(?:\bp\.|\bpp\.|\bpages?|n°|\bno\.?|\btome|\bvol\.?)\s*$|ISBN[\d\s-]*$", re.I)
+# A reference to a translation: "traduit de l'anglais par…", "trad. Loreau", "traduction d'Odette Guitard", "texte
+# établi et traduit", the older "traduicts", "translated", "adapté de l'américain par…". Not the words that only
+# begin alike ("tradition", "traduire", "traductologie"). A work about translation ("Quatre essais sur la
+# traduction") is left out too: that costs a few quotations, never shows a translation.
+_TRANSLATED = re.compile(
+    r"\b(?:trad\.?(?!\w)|tradu(?:it|ite|its|ites|ict|icts|yct|ction|ctions|cteur|cteurs|ctrice|ctrices|isant)\b"
+    r"|translat\w*|adapt[ée]e?s? de l['’](?:anglais|américain|allemand|russe|italien|espagnol))", re.I)
 
 
 def key_of(word):
@@ -95,6 +103,11 @@ def year_of(ref):
              if not _NOT_YEAR.search(ref[max(0, m.start() - 24):m.start()])]
     found = [y for y in found if y <= date.today().year]
     return found[-1] if found else None
+
+
+def translated(ref):
+    """Whether a quotation's reference says it comes from a translation."""
+    return bool(_TRANSLATED.search(ref))
 
 
 def quotations(entry):
@@ -205,7 +218,7 @@ def build(ctx):
     total = path.stat().st_size
     batches = Batches(ctx)
     auxiliaries = {}  # key -> (verb, {auxiliaries})
-    counts = {"entries": 0, "inflections": 0, "links": 0, "quotes": 0}
+    counts = {"entries": 0, "inflections": 0, "links": 0, "quotes": 0, "translated": 0}
     seen = set()  # the quotations already kept: one quoted under several entries is shown once
     step = "Lecture des entrées en français"
     with open(path, "rb") as raw, gzip.GzipFile(fileobj=raw) as lines:
@@ -242,6 +255,9 @@ def build(ctx):
                     if digest in seen:
                         continue
                     seen.add(digest)
+                    if translated(ref):  # Exemples shows texts first written in French
+                        counts["translated"] += 1
+                        continue
                     counts["quotes"] += 1
                     batches.add("INSERT INTO quotes (rowid, text) VALUES (?, ?)", (counts["quotes"], text))
                     batches.add("INSERT INTO quote_refs VALUES (?, ?, ?, ?)",

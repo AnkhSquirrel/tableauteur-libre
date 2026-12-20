@@ -61,7 +61,10 @@ ENTRIES = [
         {"text": "Mout fu la maison bele.", "ref": "Texte ancien inventé, 1200", "translation": "Elle était belle."},
         {"text": "Une maison sans date.", "ref": "Revue inventée"},
         {"text": "Un exemple de maison sans référence."}]}], forms=[infinitive_past("être allé")]),
-    fr("monter", "verb", "Verbe", [{"glosses": ["Sens inventé de monter."]}],
+    fr("monter", "verb", "Verbe", [{"glosses": ["Sens inventé de monter."], "examples": [
+        {"text": "Il monta vers la maison sans un mot.",
+         "ref": "Auteur Étranger Inventé, Roman inventé, 1980, traduit de l’anglais par Traductrice Inventée"},
+        {"text": "On monta la côte jusqu'au village.", "ref": "Revue des traditions inventées, 1990"}]}],
        forms=[infinitive_past("avoir monté"), infinitive_past("être monté")]),
     fr("lever", "verb", "Verbe", [{"glosses": ["Sens inventé de lever."]}],
        forms=[infinitive_past("s’être levé"), infinitive_past("avoir levé")]),
@@ -186,10 +189,10 @@ class Wiktionnaire(unittest.TestCase):
                          ["botanique", "familier", "Belgique"])
 
     def test_quotations(self):
-        """Examples with a reference, each once, not in old French; those of the last 70 years first, those
-        without a year last."""
+        """Examples with a reference, each once, not in old French nor from a translation; those of the last 70
+        years first, those without a year last."""
         meta = build.read_meta(Path(self.folder.name) / "wiktionnaire.sqlite3")
-        self.assertEqual((meta["quotes"], meta["format"]), ("4", "2"))
+        self.assertEqual((meta["quotes"], meta["translated"], meta["format"]), ("5", "1", "3"))
         answer = quotes.quotes(self.store, "maison", ["maison"])
         refs = [(q["entry"], q["ref"]) for q in answer["excerpts"]]
         self.assertEqual(refs[0], ("pomme de terre", "Auteur Inventé, Récit, 2003, page 1999"))
@@ -200,6 +203,10 @@ class Wiktionnaire(unittest.TestCase):
         self.assertEqual([first["text"][a:b] for a, b in first["marks"]], ["maison"])
         self.assertEqual(first["url"], "https://fr.wiktionary.org/wiki/pomme_de_terre#Fran%C3%A7ais")
         self.assertEqual((answer["total"], answer["more"], answer["capped"]), (4, False, False))
+        monta = quotes.quotes(self.store, "monter", ["monta"])
+        self.assertEqual([q["ref"] for q in monta["excerpts"]], ["Revue des traditions inventées, 1990"])
+        translated = self.define("monter")["entries"][0]["senses"][0]["examples"][0]
+        self.assertEqual(translated["text"], "Il monta vers la maison sans un mot.")  # Définition keeps it
         alla = quotes.quotes_query(self.store, {"w": ["aller"], "f": ["alla|allèrent"]})
         self.assertEqual([q["text"] for q in alla["excerpts"]], ["Elle alla jusqu'à la maison du garde."])
         self.assertEqual(quotes.quotes(self.store, "maison", ["maison"], offset=20)["excerpts"], [])
@@ -207,6 +214,26 @@ class Wiktionnaire(unittest.TestCase):
             quotes.quotes(self.store, "bele", ["bele"])
         with self.assertRaises(lookup.BadRequest):
             quotes.quotes_query(self.store, {"w": [""]})
+
+    def test_references_to_a_translation(self):
+        translated = build_wiktionnaire.translated
+        for ref in ("Auteur Inventé, Roman, 1950 ; traduit du russe par Traducteur Inventé, 1960",
+                    "Autrice Inventée, Titre, trad. Inventé, page 12",
+                    "Auteur Inventé (trad), Titre inventé",
+                    "Auteur Inventé, Titre, traduction d’Autrice Inventée, 2001",
+                    "Titre inventé, texte établi et traduit du latin par Inventé, 1848",
+                    "Auteur Inventé, Titre, nouvelle traduction, 1999",
+                    "Inventé traduisant Auteur Inventé, Revue inventée, 1855",
+                    "Titres inventés, traduicts en françois par Inventé, 1550",
+                    "Auteur Inventé, Titre, translated by Inventé, 1910",
+                    "Auteur Inventé, Titre, adapté de l'américain par Inventé, 1946"):
+            self.assertTrue(translated(ref), ref)
+        for ref in ("Autrice Inventée, Traditions inventées, 1977",
+                    "Auteur Inventé, Traduire l'intraduisible, 2010",
+                    "Revue inventée de traductologie, 2001",
+                    "Auteur Inventé, Mémoires d'un trader, 2010",
+                    "Auteur Inventé, Une maison adaptée aux enfants, 2015"):
+            self.assertFalse(translated(ref), ref)
 
     def test_years_of_references(self):
         year_of = build_wiktionnaire.year_of

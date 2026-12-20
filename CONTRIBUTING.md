@@ -86,7 +86,8 @@ the items below.
   - `maisons` → "Pluriel de maison";
   - `pomme de terre`, `se lever`, `été`;
   - Exemples: the header's button goes from Gutenberg to the quotations, those of the last 70 years first, each
-    with its reference and ↗ to its entry; `prit` on the passé simple; *Plus d'exemples*;
+    with its reference and ↗ to its entry; `prit` on the passé simple; *Plus d'exemples*; no reference with
+    "traduit" or "traduction";
   - a database built by an older version (`format` lower than the catalog's): Ressources offers *Mettre à jour*,
     and Exemples skips its quotations.
 - **Verbiste**:
@@ -106,7 +107,8 @@ the items below.
   - `coeur`: `cœur` and `coeur` both in bold;
   - `été` and `ete` give different results.
 - **Tatoeba**:
-  - `maison`: the header's button of Exemples reaches Tatoeba; each sentence with its member and ↗;
+  - `maison`: the header's button of Exemples reaches Tatoeba; each sentence with its member and ↗, its page on
+    tatoeba.org showing it as an original, not a translation;
   - `prit` on the passé simple; *Plus d'exemples*; Crédits lists Tatoeba.
 - **Autour du mot**:
   - `prendre` (parti, congé…), `cœur` (battre, palpiter…);

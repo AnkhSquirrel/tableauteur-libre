@@ -23,7 +23,7 @@ search never leaves your machine.
 | **Définition** | Wiktionnaire | Senses, labels, examples with their reference. A conjugated form leads to its verb (`prit` → `prendre`), and a misspelling to close spellings. |
 | **Synonymes** | a thesaurus, the Wiktionnaire, WOLF | The closest synonyms first, then grouped by meaning, then antonyms. |
 | **Conjugaison** | Verbiste | Every tense, the compound tenses, passive and pronominal forms (`je me suis levé`). |
-| **Exemples** | Project Gutenberg, the Wiktionnaire, Tatoeba | Sentences from public-domain French books that hold the word, or the tense chosen in Conjugaison; the Wiktionnaire's quotations, those of the last 70 years first; Tatoeba's sentences, each with its author. |
+| **Exemples** | Project Gutenberg, the Wiktionnaire, Tatoeba | Sentences from public-domain French books that hold the word, or the tense chosen in Conjugaison; the Wiktionnaire's quotations, those of the last 70 years first; Tatoeba's sentences, each with its author. Texts first written in French only: no translation. |
 | **Autour du mot** | Gutenberg, Wiktionnaire | The words most often found near it, derived and related words, its etymology. |
 | **Usage** | Google Books Ngram | The word against its closest synonyms, 1800–2019. |
 | **Conseils** | written for this project | Lines above Définition (vague words such as *faire*, paronyms, criticised uses, participles, adverbs in *-ment*) with ways to rewrite, the uses of each tense, and a searchable répertoire. |
@@ -78,7 +78,7 @@ goes to Project Gutenberg, which takes about an hour because the app waits 2 sec
 | [WOLF](https://github.com/omwn/omw-data), in the Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3 MB | 8 MB | no |
 | [Verbiste 0.1.49](http://sarrazip.com/dev/verbiste.html) | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
 | [Project Gutenberg](https://www.gutenberg.org/), French books | Exemples, Autour du mot | public domain | 0.37 GB (novels, about 1,500 books) or 0.77 GB (all, about 3,200) | 1.1 or 2.4 GB | yes (novels) |
-| [Tatoeba](https://tatoeba.org/fr), French sentences by native speakers | Exemples | CC BY 2.0 FR | 16 MB | 63 MB | no |
+| [Tatoeba](https://tatoeba.org/fr), sentences first written in French by native speakers | Exemples | CC BY 2.0 FR | 20 MB | 16 MB | no |
 | [Google Books Ngram](https://storage.googleapis.com/books/ngrams/books/datasetsv3.html) (2020), French 1-grams | Usage | CC BY 3.0 | 5.3 GB | 63 MB | no |
 
 Each resource is downloaded only when you ask, from its official distribution point (a dump, a release file, a
@@ -89,6 +89,10 @@ how each source and its licence were checked, and which sources were left out an
 **Books.** Only books whose authors all died at least 71 years ago (in 2026: in 1955 or earlier) are used, or at
 least 101 years ago for the authors "morts pour la France", whose works are protected 30 years longer in France. A
 book whose authors' death years are unknown is left out, as are translations, dictionaries and erotic literature.
+
+**Translations.** Exemples shows texts first written in French. The Wiktionnaire's quotations whose reference names
+a translation ("traduit de l'anglais par…") are left out of it (Définition keeps them), and so are Tatoeba's
+sentences translated from another, as Tatoeba records it.
 
 ## Privacy: offline by default
 

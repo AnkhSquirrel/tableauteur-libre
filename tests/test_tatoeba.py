@@ -35,7 +35,11 @@ SENTENCES = "\n".join([
     "6\tfra\t   \tAlice\t\\N\t\\N",
     "x\tfra\tUn identifiant invalide pour la maison.\tAlice\t\\N\t\\N",
     "7\tfra\tLa maison du garde, au bout du chemin, était vide depuis l'hiver.\tDany\t\\N\t\\N",
+    "8\tfra\tUne maison traduite d'une autre phrase.\tAlice\t\\N\t\\N",  # a translation
+    "9\tfra\tUne maison dont on ignore l'origine.\tDany\t\\N\t\\N",  # its origin unknown
 ]) + "\n"
+# The origin of each sentence: 0 if written as it is, the id of the sentence it translates, or \N.
+BASE = "\n".join(["1\t0", "2\t0", "3\t0", "4\t0", "5\t0", "7\t0", "8\t123", "9\t\\N", "x\t0"]) + "\n"
 
 
 def languages_archive(text=LANGUAGES, name="user_languages.csv"):
@@ -48,10 +52,11 @@ def languages_archive(text=LANGUAGES, name="user_languages.csv"):
     return out.getvalue()
 
 
-def build_tatoeba_into(folder, sentences=None, languages=None):
+def build_tatoeba_into(folder, sentences=None, languages=None, base=None):
     resource = BY_ID["tatoeba"]
     files = {resource.files[0].url: sentences if sentences is not None else bz2.compress(SENTENCES.encode("utf-8")),
-             resource.files[1].url: languages if languages is not None else languages_archive()}
+             resource.files[1].url: languages if languages is not None else languages_archive(),
+             resource.files[2].url: base if base is not None else bz2.compress(BASE.encode("utf-8"))}
 
     def fetcher(url, dest, **options):
         Path(dest).parent.mkdir(parents=True, exist_ok=True)
@@ -74,9 +79,10 @@ class Tatoeba(unittest.TestCase):
     def tearDownClass(cls):
         cls.folder.cleanup()
 
-    def test_only_the_sentences_of_native_speakers(self):
+    def test_only_the_sentences_of_native_speakers_first_written_in_french(self):
         meta = build.read_meta(Path(self.folder.name) / "tatoeba.sqlite3")
-        self.assertEqual((meta["sentences"], meta["members"], meta["version"]), ("4", "2", "2026-12-19"))
+        self.assertEqual((meta["sentences"], meta["translated"], meta["members"], meta["version"], meta["format"]),
+                         ("4", "2", "2", "2026-12-19", "2"))
         self.assertEqual(meta["licence_spdx"], "LicenseRef-CC-BY-2.0-FR")
         db = sqlite3.connect(Path(self.folder.name) / "tatoeba.sqlite3")
         try:
@@ -101,8 +107,9 @@ class Tatoeba(unittest.TestCase):
         self.assertEqual(texts, [e["text"] for e in quotes.tatoeba(self.store, "maison", ["maison"])["excerpts"]])
         prit = quotes.tatoeba_query(self.store, {"w": ["prendre"], "f": ["prit|prirent"]})
         self.assertEqual([e["text"] for e in prit["excerpts"]], ["Il prit le dernier train."])
-        with self.assertRaises(lookup.NotFound):
-            quotes.tatoeba(self.store, "vais", ["vais"])  # only in a sentence left out
+        for left_out in ("vais", "traduite", "origine"):
+            with self.subTest(word=left_out), self.assertRaises(lookup.NotFound):
+                quotes.tatoeba(self.store, left_out, [left_out])
 
 
 class Damaged(unittest.TestCase):
@@ -113,6 +120,8 @@ class Damaged(unittest.TestCase):
             {"languages": languages_archive(name="other.csv")},
             {"languages": languages_archive("eng\t5\tCarla\t\n")},
             {"sentences": bz2.compress(b"1\teng\tThe house.\tAlice\t\\N\t\\N\n")},
+            {"base": bz2.compress(BASE.encode("utf-8"))[:40]},
+            {"base": bz2.compress(b"1\t123\n4\t\\N\n")},
         ]
         for case in cases:
             with tempfile.TemporaryDirectory() as folder, self.subTest(case=list(case)):
