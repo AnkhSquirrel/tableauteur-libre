@@ -225,14 +225,14 @@ export function skipPanel(p, word, text) {
 }
 
 // None of the resources `ids` is installed: says which, with a button that opens the manager on those this version
-// can install. The others are to come.
+// can install.
 export function showMissing(p, ids) {
   p.loadId++;
   showCredit(p, null);
   const names = ids.map(nameOf);
   const ready = ids.filter(isAvailable);
   if (!ready.length) {
-    showMsg(p, `${p.spec.title} arrive bientôt : ${names.join(", ")} ne s'installe pas encore dans cette version.`);
+    showMsg(p, `${p.spec.title} n'est pas disponible dans cette version (${names.join(", ")}).`);
     return;
   }
   const text = ids.length > 1

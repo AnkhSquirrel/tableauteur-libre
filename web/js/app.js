@@ -70,12 +70,12 @@ for (const column of COLUMNS) {
 // Narrow screens, where the panels are stacked: same width as css/responsive.css.
 const NARROW = matchMedia("(max-width: 900px)");
 
-// A panel none of whose sources can be asked: it names the resources it lacks, or says it is to come (its sources
-// are not written yet).
+// A panel none of whose sources can be asked: it names the resources it lacks, or says it is not available (it has
+// no sources).
 function cannotAsk(p) {
   if (p.spec.used.some(s => isInstalled(s.resource))) return false;
   const needs = p.spec.resources.filter(r => !isInstalled(r));
-  if (needs.length) showMissing(p, needs); else showMsg(p, `${p.spec.title} arrive dans une prochaine version.`);
+  if (needs.length) showMissing(p, needs); else showMsg(p, `${p.spec.title} n'est pas disponible dans cette version.`);
   return true;
 }
 

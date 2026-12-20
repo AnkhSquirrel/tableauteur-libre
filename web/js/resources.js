@@ -247,7 +247,7 @@ function item(r, panels) {
   const head = el("div", "rm-head-line");
   head.append(tick, nameButton(r, detail, openItems));
   if (r.recommended) head.append(badge("recommandée"));
-  if (!r.available) head.append(badge("bientôt", "rm-base"));
+  if (!r.available) head.append(badge("indisponible", "rm-base"));
   if (!r.depends.length) head.append(badge("indispensable", "rm-base"));
   if (!r.installed) {
     const size = el("span", "rm-size", formatSize(r.estimate.download));
