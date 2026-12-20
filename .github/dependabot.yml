@@ -1,0 +1,11 @@
+# The workflow's actions, one grouped pull request a month at most. The image's base (python:3.14-alpine) is a
+# moving tag: each build takes its latest patches.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

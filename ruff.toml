@@ -1,0 +1,7 @@
+# Lint settings for CI (ruff is a development tool only: the server uses the standard library alone). The rules
+# are listed rather than taken from ruff's defaults, so that a newer ruff does not change them.
+line-length = 120
+target-version = "py38"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "W", "B"]
