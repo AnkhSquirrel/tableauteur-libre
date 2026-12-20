@@ -1,4 +1,4 @@
-"""Downloads of the resources' files: the only code that goes on the network, and only on the user's request.
+"""Downloads of the resources' files: the only code that makes network requests, and only on the user's request.
 
 A file streams to `<name>.part`. After a cut, the download resumes where it stopped (HTTP Range), if the server
 still has the same version (If-Range, with the ETag or the date it gave). A failure is retried with a growing

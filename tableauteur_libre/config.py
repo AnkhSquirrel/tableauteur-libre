@@ -17,7 +17,7 @@ DEFAULT_ALLOWED_HOSTS = ("127.0.0.1", "localhost", "::1")
 REPOSITORY = "https://github.com/AnkhSquirrel/tableauteur-libre"
 USER_AGENT = f"TableauteurLibre/{__version__} (+{REPOSITORY})"
 
-# Sent with the page: it loads nothing from elsewhere. A ↗ link, clicked, is the only way out.
+# Security headers of the page: it loads nothing from other origins, and no other site can frame it.
 PAGE_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "

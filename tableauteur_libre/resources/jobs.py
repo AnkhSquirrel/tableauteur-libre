@@ -79,7 +79,7 @@ class Manager:
         self.jobs = {}  # id -> {status, step, fraction, detail, message, options, update, fresh}
         self.checks = {}  # id -> {checked, available, message}: the last update check
         self.queue = []  # ids waiting, in the catalog's order (Lexique first)
-        self.current = None  # the id being installed
+        self.current = None  # the id being installed, or None
         self.cancel_event = None
         self.dropped = set()  # ids whose job is forgotten once it stops (cancel_all)
         self.batch = {}  # id -> weight, for the overall progress of the jobs started since the queue was empty
@@ -88,8 +88,6 @@ class Manager:
         self._stopping = False
         self.thread = None
         self._load()
-
-    # --- state.json -----------------------------------------------------------------------------------------
 
     def _load(self):
         try:
@@ -118,8 +116,6 @@ class Manager:
             os.replace(temp, self.state_path)
         except OSError as err:
             self.log(f"  ERREUR  ressources : {err}")
-
-    # --- what is installed ----------------------------------------------------------------------------------
 
     def path(self, rid):
         """The database of `rid`, or None if it is not installed."""
@@ -153,8 +149,6 @@ class Manager:
             options = {}
         return {"version": meta.get("version") or "", "built": meta.get("built") or "", "size": disk_size(p),
                 "options": options}
-
-    # --- the page's view --------------------------------------------------------------------------------------
 
     def _public(self, res):
         lic = res.licence
@@ -200,8 +194,6 @@ class Manager:
             return self.disk_usage(self.folder).free
         except OSError:
             return None
-
-    # --- installing -------------------------------------------------------------------------------------------
 
     def _options(self, rid, raw):
         res = self.catalog[rid]
@@ -415,8 +407,6 @@ class Manager:
             self._save()
         self.log(f"  Ressource {rid} : supprimée")
 
-    # --- the worker -------------------------------------------------------------------------------------------
-
     def start(self):
         self.thread = threading.Thread(target=self._work, name="resources", daemon=True)
         self.thread.start()
@@ -471,7 +461,7 @@ class Manager:
                 outcome = ("error", f"Erreur de la base SQLite : {err}")
             except OSError as err:
                 outcome = ("error", f"Erreur d'écriture ({err.strerror or err}) : le disque est-il plein ?")
-            except Exception as err:  # a bug, or data the builder did not expect: said, not hidden
+            except Exception as err:  # a bug, or data the builder did not expect: reported, not hidden
                 traceback.print_exc()
                 outcome = ("error", f"Erreur inattendue : {err!r}")
             with self.lock:
@@ -504,8 +494,6 @@ class Manager:
             keep_downloads=bool(self.settings.get("keep_downloads")), fresh=job.get("fresh", True),
             fetcher=self.fetcher, fetch_options=self.fetch_options, manager=self)
         build.run(res, builder, ctx)
-
-    # --- sizes and credits -------------------------------------------------------------------------------------
 
     def sizes(self):
         """Bytes per resource (its database), and of the downloads kept or under way."""

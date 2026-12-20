@@ -1,9 +1,9 @@
-"""HTTP handler: the page's files from web/, its questions (GET /api/…), the resource manager
+"""HTTP handler: the page's files from web/, the lookup API (GET /api/…), the resource manager
 (GET, PUT, PATCH and DELETE /resources), and the shared history, counts, order of the sources and settings.
 
-A GET never changes anything and never goes on the network. What changes something is a PUT, a PATCH
-or a DELETE: another site open in the browser can send a GET or a POST, but for the other methods the
-browser first asks this server (CORS preflight), which does not answer, so only our own page can send them.
+A GET never changes state and never makes a network request. State-changing requests use PUT, PATCH or DELETE:
+another site open in the browser can send a GET or a POST, but for the other methods the browser first sends a
+CORS preflight, which this server never answers, so only its own page can send them.
 """
 import gzip
 import json
@@ -110,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_static(parts.path)
 
     def send_lookup(self, name, query):
-        """GET /api/<name>?…: a question about a word, answered from the installed resources (lookup/); GET
+        """GET /api/<name>?…: a lookup, answered from the installed resources (lookup/); GET
         /api/lists/<name>: a list the page loads once, as text. 503 with {"error", "missing": id} if a resource it
         needs is not installed; 404 if it has nothing for the word."""
         store = lookup.Store(self.resources)
@@ -145,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
         panel's sources (one `order` for each) and those never asked (`off`). The answer is that of GET /sources.
         PATCH /settings?name=…&value=0|1 changes a setting of the server. The answer is that of GET /settings.
         PATCH /resources/<id>?action=cancel|retry|resume|update|check acts on one resource; `check` asks its site
-        whether a new version is out (the only request to the network besides a download). The answer is that of
+        whether a new version is out (the only network request besides a download). The answer is that of
         GET /resources, with "check": the result of a check.
         PATCH /resources?action=cancel stops every installation and forgets it, with what it had downloaded (the
         resources installed stay). The answer is that of GET /resources.

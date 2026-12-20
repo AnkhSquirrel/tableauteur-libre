@@ -1,5 +1,5 @@
 """A small local HTTP server for the downloader's tests: it serves files written by the tests, on 127.0.0.1 only,
-and can misbehave on request (cut a download, fail, change a file's version). Nothing here goes on the network."""
+and can misbehave on request (cut a download, fail, change a file's version). Nothing here leaves the machine."""
 import hashlib
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

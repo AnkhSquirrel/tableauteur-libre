@@ -1,5 +1,5 @@
-"""The page's questions about a word (GET /api/<name>), answered from the installed resources only: a lookup never
-goes on the network. Each opens read-only connections, for one request."""
+"""The lookup API (GET /api/<name>), answered from the installed resources only: a lookup never makes a network
+request. Each opens read-only connections, for one request."""
 import contextlib
 
 from tableauteur_libre.resources.build import open_ro
@@ -18,7 +18,7 @@ class NotFound(Exception):
 
 
 class BadRequest(Exception):
-    """The question itself is wrong (HTTP 400)."""
+    """The request itself is malformed (HTTP 400)."""
 
 
 class Store:

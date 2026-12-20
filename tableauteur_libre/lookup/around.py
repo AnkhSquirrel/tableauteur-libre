@@ -47,7 +47,7 @@ def g2(a, b, c, d):
     return 2 * total
 
 
-# --- Lexique -------------------------------------------------------------------------------------------------------
+# Lexique.
 
 def forms_of(lex, lemma):
     """The forms of `lemma` in Lexique (keys), or the lemma alone."""
@@ -74,7 +74,7 @@ def content(lemma, pos):
     return pos in CONTENT or (pos == "ADV" and lemma.endswith("ment"))
 
 
-# --- Gutenberg ------------------------------------------------------------------------------------------------------
+# Gutenberg.
 
 def sample(db, seqs):
     """Up to SAMPLE sentences holding one of the token sequences, spread over all those that match."""
@@ -164,7 +164,7 @@ def associated(store, word, lemma):
     return {"words": scored[:TOP], "sentences": len(texts), "books": books, "occurrences": found}
 
 
-# --- Wiktionnaire ---------------------------------------------------------------------------------------------------
+# Wiktionnaire.
 
 def has_letters(word):
     return bool(_LETTER.search(word))

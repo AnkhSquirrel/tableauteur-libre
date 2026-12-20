@@ -29,7 +29,7 @@ def key_of(word):
     return plain(word).lower()
 
 
-# --- the graphs: word -> its synonyms, and the links among them ----------------------------------------------------
+# The graphs: word -> its synonyms, and the links among them.
 
 def thesaurus_neighbours(db, keys):
     """key -> [synonyms in the thesaurus's order], for each key in `keys`."""
@@ -90,7 +90,7 @@ def local_graph(db, source, word, synonyms):
     return adj
 
 
-# --- cliques -------------------------------------------------------------------------------------------------------
+# Cliques.
 
 def maximal_cliques(adj, limit=CLIQUES_MAX):
     """The maximal cliques of the graph `adj` ({node: set of nodes}), Bron–Kerbosch with a pivot (Tomita), at most
@@ -136,7 +136,7 @@ def clique_groups(cliques, rank, limit=GROUPS_MAX):
     return groups, list(dict.fromkeys(rest))
 
 
-# --- the answer ----------------------------------------------------------------------------------------------------
+# The answer.
 
 def frequencies(store, words):
     """{word: frequency in books} from Lexique, for the ties."""

@@ -55,7 +55,7 @@ CREATE TABLE freq (key TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID;
 """
 
 
-# --- the catalog ---------------------------------------------------------------------------------------------------
+# The catalog.
 
 def parse_person(text):
     """"Hugo, Victor, 1802-1885" -> {name, death: 1885, role: "author", years: "1802-1885"}; death None if
@@ -131,7 +131,7 @@ def read_catalog(path, year, kind="romans", limit=0):
     return books[:limit] if limit else books
 
 
-# --- the texts -----------------------------------------------------------------------------------------------------
+# The texts.
 
 _START = re.compile(r"^\*{3}\s*START OF (?:THE|THIS) PROJECT GUTENBERG E-?BOOK.*$", re.I | re.M)
 _END = re.compile(r"^\*{3}\s*END OF (?:THE|THIS) PROJECT GUTENBERG E-?BOOK", re.I | re.M)
@@ -218,7 +218,7 @@ def read_text(path):
     return data.decode("utf-8-sig", errors="replace")
 
 
-# --- the database --------------------------------------------------------------------------------------------------
+# The database.
 
 def fts_kind():
     """"fts5", else "fts4", the full-text index this SQLite offers; BuildError if neither."""
