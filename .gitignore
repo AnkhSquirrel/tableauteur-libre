@@ -5,6 +5,7 @@ __pycache__/
 .vscode/
 .DS_Store
 .claude/settings.local.json
+CLAUDE.local.md
 # A data folder kept inside the project by mistake (--data ./data): never commit downloaded data.
 /data/
 *.sqlite3
