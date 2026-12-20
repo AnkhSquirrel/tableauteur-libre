@@ -4,4 +4,4 @@ The server (this package) serves the page in web/, answers its lookups from the 
 folder, and downloads and builds those resources when the user asks: its only network requests.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
