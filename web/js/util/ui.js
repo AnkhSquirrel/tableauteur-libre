@@ -16,7 +16,7 @@ export function button(className, text, onClick) {
   return b;
 }
 
-// Buttons side by side, one of them pressed ("Romans | Tout"). `options`:
+// Buttons side by side, one of them pressed ("Romans | Tous"). `options`:
 // [{ key, text, title? }]; onPick(key) is called on a click.
 export function segmented(label, options, current, onPick) {
   const seg = el("span", "seg");

@@ -93,7 +93,7 @@
 .rm-option { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .rm-option :is(select, input) { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px;
                                 background: var(--panel); color: var(--ink); font: inherit; }
-.rm-option input { width: 7em; }
+.rm-option input { width: 9.5em; }
 .rm-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 13px; }
 .rm-state:empty { display: none; }
 .rm-status { font-weight: 600; }

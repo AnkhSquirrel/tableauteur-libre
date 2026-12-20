@@ -107,7 +107,9 @@ function optionControls(r) {
       input.type = "number";
       input.min = String(o.minimum);
       input.step = "1";
-      input.value = String(opts[o.name]);
+      // 0 means no limit: an empty field that says so, rather than a 0 to decipher.
+      input.value = o.unlimited && !Number(opts[o.name]) ? "" : String(opts[o.name]);
+      if (o.unlimited) input.placeholder = o.unlimited;
     }
     input.disabled = busyJob(r);
     input.addEventListener("change", () => {
@@ -117,8 +119,8 @@ function optionControls(r) {
       drawList();
       askPlan();
     });
-    if (o.help) label.title = o.help;
     label.append(input);
+    if (o.unit) label.append(el("span", "", o.unit));
     wrap.append(label);
   }
   return wrap;
@@ -260,11 +262,13 @@ function item(r, panels) {
   return row;
 }
 
-// The options chosen for `r`, as the confirmation names them ("Romans et nouvelles"); none for a default number.
+// The options chosen for `r`, as the confirmation names them ("Romans et nouvelles, Limiter à 20 livres"); none
+// for a number left without limit.
 const chosenText = r => r.options.map(o => {
   const value = optionsOf(r)[o.name];
   const choice = o.choices.find(c => c.value === String(value));
-  return choice ? choice.label : o.name === "max_books" && !Number(value) ? "" : `${o.label} : ${value}`;
+  if (choice) return choice.label;
+  return o.unlimited && !Number(value) ? "" : `${o.label} ${value}${o.unit ? ` ${o.unit}` : ""}`;
 }).filter(Boolean).join(", ");
 
 // A resource in the confirmation: its name (which unfolds what it is), its options, its licence.

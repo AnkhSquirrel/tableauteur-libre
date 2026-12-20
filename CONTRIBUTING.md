@@ -94,7 +94,7 @@ the items below.
   - `maisons` → `maison` in the header;
   - `triste`;
   - the header's button switches to the Wiktionnaire (antonyms), then to WOLF.
-- **Gutenberg** (a few books: *Nombre maximum de livres*):
+- **Gutenberg** (a few books: *Limiter à … livres*):
   - `prit`: Exemples on the passé simple, then on the tense clicked in Conjugaison, in either voice;
   - `maison`: *Plus d'exemples*;
   - `coeur`: `cœur` and `coeur` both in bold;

@@ -158,7 +158,8 @@ class Manager:
             "licence": {"name": lic.name, "spdx": lic.spdx, "url": lic.url},
             "depends": list(res.depends), "recommended": res.recommended, "note": res.note,
             "available": res.id in self.builders,
-            "options": [{"name": o.name, "label": o.label, "default": o.default, "help": o.help, "minimum": o.minimum,
+            "options": [{"name": o.name, "label": o.label, "default": o.default, "minimum": o.minimum,
+                         "unit": o.unit, "unlimited": o.unlimited,
                          "choices": [{"value": c.value, "label": c.label} for c in o.choices]} for o in res.options],
         }
 

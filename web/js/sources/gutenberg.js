@@ -1,14 +1,14 @@
 // Project Gutenberg (resource "gutenberg"), in Exemples: sentences of public-domain books that use the word, or the
 // forms of the tense chosen in Conjugaison (examples.js gives them as query.forms). At most two per book, the forms
 // in bold, each with its author, title and a link to the book's page; "Plus d'exemples" asks for more books.
-// "Romans | Tout" shows when the installed books are not only novels.
+// "Romans | Tous" shows when the installed books are not only novels.
 import { lookup } from "../api.js";
 import { load, save } from "../util/storage.js";
 import { button, el, emphasised, segmented } from "../util/ui.js";
 
 const SCOPE_KEY = "scope.ex";
 const SCOPES = [{ key: "romans", text: "Romans", title: "Seulement les romans et les nouvelles" },
-                { key: "tous", text: "Tout", title: "Tous les livres installés" }];
+                { key: "tous", text: "Tous", title: "Tous les genres installés" }];
 let scope = load(SCOPE_KEY) === "tous" ? "tous" : "romans";
 
 const ask = (query, offset = 0) => lookup("examples", {
@@ -46,7 +46,7 @@ export const GUTENBERG_EX = {
     const what = query.tense ? `${query.tense} : ${data.forms.join(", ")}` : `« ${data.word} »`;
     head.append(el("span", "ex-what", what));
     if (data.both) {
-      head.append(segmented("Livres", SCOPES, scope, key => {
+      head.append(segmented("Genres", SCOPES, scope, key => {
         scope = key;
         save(SCOPE_KEY, key);
         query.rerun?.();

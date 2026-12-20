@@ -59,8 +59,9 @@ class Option:
     label: str
     default: object
     choices: Tuple[Choice, ...] = ()  # empty for a number
-    help: str = ""
     minimum: int = 0  # for a number
+    unit: str = ""  # for a number: the word after its field ("livres")
+    unlimited: str = ""  # for a number whose 0 means no limit: the field is then empty, with this as placeholder
 
     def check(self, raw):
         """The value from the page's text, or None if it is not one this option takes."""
@@ -280,11 +281,12 @@ CATALOG: Tuple[Resource, ...] = (
         note=("La règle des 70 ans ne tient pas compte des prorogations de guerre françaises : vous restez "
               "responsable de l'usage que vous faites des textes."),
         options=(
-            Option("set", "Livres", "romans", (
+            Option("set", "Genres", "romans", (
                 Choice("romans", "Romans et nouvelles", items=1474),
-                Choice("tous", "Tous les livres", download=21_300_000 + 750 * MB, built=int(2.7 * GB), items=3184),
-            ), help="« Tous » ajoute le théâtre, la poésie, l'histoire, les essais…"),
-            Option("max_books", "Nombre maximum de livres", 0, help="0 : tous les livres choisis."),
+                Choice("tous", "Tous : romans, théâtre, poésie, histoire, essais…",
+                       download=21_300_000 + 750 * MB, built=int(2.7 * GB), items=3184),
+            )),
+            Option("max_books", "Limiter à", 0, unit="livres", unlimited="aucune limite"),
         ),
         changes=("En-tête et licence du Project Gutenberg retirés ; textes découpés en phrases et indexés "
                  "(SQLite FTS5) ; fréquence des mots calculée."),
