@@ -36,7 +36,8 @@ Python changes need a server restart. Files in `web/` are read on every request,
   - no dependencies, relative URLs only;
   - build the DOM with `web/js/util/ui.js`, never from HTML strings, because what a resource contains is text,
     not markup.
-- **CSS**: colours only through the variables of `web/css/base.css`, so every theme works.
+- **CSS**: colours only through the variables of `web/css/base.css`, so every theme works; one typeface,
+  its `--font`, for every element.
 - **Language**: UI text in French; code, comments and docs in English. Comments explain *why*, not *what*.
 - **Tests**:
   - never use the network;

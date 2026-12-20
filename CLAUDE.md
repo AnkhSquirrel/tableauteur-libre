@@ -74,6 +74,7 @@ and the tests. Keep it in step with the code. Beyond it:
   **Tableauteur Libre** everywhere: UI, logs, docs, package `tableauteur_libre`, env vars `TABLEAUTEUR_LIBRE_*`,
   folder `tableauteur-libre`.
 - No fixed colour in the page's own elements: only the CSS variables of `base.css`, so every theme works.
+- One typeface for the whole page, `--font` in `base.css`: no other `font-family`, quotations included.
 - The page's texts say what things are, not how the app works: a resource's description describes the resource
   (no files read one by one, no comparison with other sources, no install time), a licence shows its name and
   link only. Legal notices stay (the public-domain rule, the changes CC BY-SA asks to state).

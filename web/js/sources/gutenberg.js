@@ -17,7 +17,7 @@ const ask = (query, offset = 0) => lookup("examples", {
 
 function excerpt(ex) {
   const li = el("li", "ex-item");
-  li.append(el("q", "quote", ""), el("p", "ex-ref"));
+  li.append(el("q"), el("p", "ex-ref"));
   li.firstChild.append(...emphasised(ex.text, ex.marks));
   const ref = li.lastChild;
   ref.append(`${ex.authors}${ex.dates ? ` (${ex.dates})` : ""}, `, el("cite", "", ex.title), " ");

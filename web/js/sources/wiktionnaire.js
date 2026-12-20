@@ -9,7 +9,7 @@ const EXAMPLES_SHOWN = 2;  // per sense; the others fold under "Autres exemples"
 
 function example(ex) {
   const li = el("li", "def-example");
-  const quote = el("q", "quote");
+  const quote = el("q");
   quote.append(...emphasised(ex.text, ex.bold));
   li.append(quote);
   if (ex.translation) li.append(el("span", "def-translation", ` (${ex.translation})`));

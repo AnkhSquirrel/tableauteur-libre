@@ -14,11 +14,14 @@
 }
 :root {
   --other: var(--ink);  /* words that are not verbs, in the history */
-  --font: Arial, Helvetica, "Liberation Sans", "Nimbus Sans", sans-serif;
-  --serif: Georgia, "Times New Roman", "Liberation Serif", serif;  /* quotations and examples */
+  /* One typeface for the whole page. Arial, or a font with its metrics on each system (Linux, ChromeOS), so
+     the page lays out the same everywhere. */
+  --font: Arial, Helvetica, "Liberation Sans", Arimo, "Nimbus Sans", "Nimbus Sans L", sans-serif;
   font-family: var(--font);
 }
 * { box-sizing: border-box; }
+/* Without it, form controls take the browser's own font. :where() leaves each control's own font rule the winner. */
+:where(button, input, select, textarea) { font-family: inherit; }
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
 

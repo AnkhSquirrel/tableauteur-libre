@@ -7,7 +7,6 @@
 .panel-content :where(ol, ul) { margin: 4px 0; padding-left: 22px; }
 .panel-content a { color: var(--accent); }
 .panel-content a:focus-visible, .panel-content button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.panel-content .quote { font-family: var(--serif); }
 
 /* Définition (sources/wiktionnaire.js): the forms the word is, then each entry with its numbered senses. */
 .def-form { margin: 0 0 8px; }

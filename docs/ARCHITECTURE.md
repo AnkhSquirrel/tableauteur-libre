@@ -136,7 +136,8 @@ proxy at a sub-path.
   - `chart/draw.js`, the SVG chart;
   - `util/`, DOM helpers.
 - **Styles**: `css/base.css` holds the theme variables, and `themes.css` the other themes. Page elements use only
-  these variables, so every theme applies everywhere.
+  these variables, so every theme applies everywhere. `base.css` also holds the page's one typeface, `--font`:
+  Arial or a font with its metrics, so the layout is the same on every system.
 
 ## Design decisions
 
