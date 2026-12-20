@@ -1,24 +1,19 @@
-# Tableauteur Libre with Docker Compose, on any machine with Docker: a Raspberry Pi, a home server, a NAS, a PC.
-# This file is all the machine needs:
+# Tableauteur Libre with Docker Compose, on any machine with Docker. Full guide: docs/SELF-HOSTING.md.
 #
 #   docker compose up -d                           start (and again at each boot)
 #   docker compose pull && docker compose up -d    update
 #   docker compose logs -f                         what the server says
 #   docker compose down                            stop (the data stays)
 #
-# The settings go in a file `.env` next to this one, so that a newer compose.yaml can replace this one as it is:
+# Settings go in a file `.env` next to this one, so a newer compose.yaml can replace this one as it is:
 #
-#   TABLEAUTEUR_LIBRE_ALLOWED_HOSTS  the names or addresses typed in the browser to reach the page, without the port,
-#                                    separated by commas (raspberrypi.local,192.168.1.10). The server refuses any
-#                                    other: a defence against DNS rebinding. localhost always works.
-#   TABLEAUTEUR_LIBRE_PORT           the port on this machine: 8000 by default; 127.0.0.1:8000 for a reverse proxy on
-#                                    the same machine only.
-#   TABLEAUTEUR_LIBRE_IMAGE          another image: a version (ghcr.io/ankhsquirrel/tableauteur-libre:1.2), a commit
-#                                    (…:sha-<commit>), or one built here (docker build -t tableauteur-libre .).
-#   TABLEAUTEUR_LIBRE_VOLUME         where the data goes: the volume `data` by default, or a folder of this machine
-#                                    (/mnt/disk/tableauteur-libre), made beforehand and owned by user 1000.
-#
-# The resources, the history and the counts stay there across updates.
+#   TABLEAUTEUR_LIBRE_ALLOWED_HOSTS  names or addresses typed in the browser, without the port, comma-separated
+#                                    (myserver.local,192.168.1.10). Any other gets "Hôte refusé"; localhost works.
+#   TABLEAUTEUR_LIBRE_PORT           the port on this machine (8000); 127.0.0.1:8000 for a reverse proxy on it.
+#   TABLEAUTEUR_LIBRE_IMAGE          another image: a release (ghcr.io/ankhsquirrel/tableauteur-libre:0.1), the
+#                                    main branch (…:main), or one built here (tableauteur-libre).
+#   TABLEAUTEUR_LIBRE_VOLUME         where the data goes: the volume `data`, or a folder of this machine, made
+#                                    beforehand and owned by user 1000.
 services:
   tableauteur-libre:
     image: ${TABLEAUTEUR_LIBRE_IMAGE:-ghcr.io/ankhsquirrel/tableauteur-libre:latest}
