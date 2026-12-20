@@ -171,7 +171,7 @@ restart; files in `web/` are read on every request (`Cache-Control: no-store`), 
     popover), `tense-tip.js`; the data, no DOM: `poor.js` (the poor words, three levels), `rewrites.js` (how to do without each, the participle, the adverb; Albalat's and
     Flaubert's corrections quoted), `confusions.js` (paronyms, criticised uses: no critic named), `tenses.js`
     (the uses of each tense, by the shortcuts' ids).
-  - `js/progress.js`: `GET /resources`, polled every second while a job runs; the header's badge; `bar()`;
+  - `js/progress.js`: `GET /resources`, polled every 5 seconds while a job runs; the header's badge; `bar()`;
     `panelOf` (a resource's category: its first panel). `resources.js`: the manager (a folding section per
     category, on the fold its name and what those ticked weigh to download; a resource's name unfolds the
     description, licence and sizes; ticks with dependencies (Lexique, indispensable, always ticked and locked),

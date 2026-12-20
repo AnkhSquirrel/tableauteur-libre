@@ -424,7 +424,7 @@ function drawList() {
   drawFoot();
 }
 
-// Only the progress: the lines under the resources, and the overall bar. A list redrawn every second would lose
+// Only the progress: the lines under the resources, and the overall bar. A list redrawn at each answer would lose
 // the focus and the open lists of options.
 function drawStates() {
   const s = resources();

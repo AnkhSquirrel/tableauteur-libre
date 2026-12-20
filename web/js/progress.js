@@ -1,10 +1,10 @@
 // What the server says of the resources (GET /resources): the catalog, what is installed, the jobs under way. Asked
-// at start-up, after each action, and every second while a job runs (then once more, to see it end); a page
+// at start-up, after each action, and every 5 seconds while a job runs (then once more, to see it end); a page
 // reloaded meanwhile finds the job where it is. The header's badge shows the overall progress while a job runs.
 import { getResources } from "./api.js";
 import { el } from "./util/ui.js";
 
-const POLL = 1000;  // ms between two requests while a job runs
+const POLL = 5000;  // ms between two requests while a job runs
 
 let snapshot = null;  // the last answer, null before the first
 let timer = 0;
