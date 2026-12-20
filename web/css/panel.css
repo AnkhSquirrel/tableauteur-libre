@@ -51,13 +51,16 @@
 .panel-foot a { color: inherit; }
 .panel-foot a:hover { color: var(--ink); }
 
-/* Shortcuts zone above the page (tenses in Conjugaison): sized to its content,
-   at most 30 % of the panel. One block per mode, compound tenses under simple ones. */
-.panel-toc { flex: 0 0 auto; max-height: 30%; overflow: auto; display: flex; flex-wrap: wrap;
+/* Shortcuts zone above the page (tenses in Conjugaison): sized to its content, so every tense shows. It gives way,
+   then scrolls, only in a panel too short to keep a quarter of its height for the page below. One block per mode,
+   compound tenses under simple ones. */
+.panel-toc { flex: 0 1 auto; overflow: auto; display: flex; flex-wrap: wrap;
              align-content: flex-start; gap: 4px 6px; padding: 5px 6px 6px;
              border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.35;
              container-type: inline-size; }
 .panel-toc[hidden] { display: none; }
+/* The body's basis is 0: without this floor, a long zone would take the whole panel. */
+.panel-toc:not([hidden]) + .panel-body { min-height: 25%; }
 .toc-block { --c: var(--muted); min-width: 0; border-left: 3px solid var(--c); padding-left: 3px; }
 /* Each mood its colour, from the theme's: the same in the shortcuts and the cards (content.css). */
 [data-mood="indicatif"] { --c: var(--accent); }
