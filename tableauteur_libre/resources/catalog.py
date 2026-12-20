@@ -97,6 +97,9 @@ class Resource:
     interval: float = 0  # seconds between two requests to the same site, as its rules ask
     streamed: bool = False  # its files are read and deleted one at a time: they are never all on disk at once
     extra_download: int = 0  # bytes the builder downloads besides `files` (the books of Gutenberg)
+    # What its builder writes, raised when the lookups need something an older database lacks: such a database is
+    # offered an update (jobs.py, `outdated`).
+    format: int = 1
 
     @property
     def download(self):
@@ -181,7 +184,7 @@ CATALOG: Tuple[Resource, ...] = (
         description=(
             "Le dictionnaire libre et collaboratif : définitions et exemples, étymologie, synonymes et antonymes, "
             "dérivés et apparentés, prononciation."),
-        panels=("def", "around", "syn"),
+        panels=("def", "around", "syn", "ex"),
         homepage="https://fr.wiktionary.org/",
         licence=Licence(
             "CC BY-SA 4.0 ou GFDL", "CC-BY-SA-4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.fr"),
@@ -189,12 +192,13 @@ CATALOG: Tuple[Resource, ...] = (
         cite=("Ylonen, T. (2022). Wiktextract: Wiktionary as Machine-Readable Structured Data. "
               "Proceedings of LREC 2022, 1317-1325."),
         files=(File("https://kaikki.org/dictionary/downloads/fr/fr-extract.jsonl.gz", 736_596_796),),
-        built=530 * MB,
+        built=750 * MB,
         minutes=(15, 90),
         recommended=True,
         changes=("Entrées en français seulement ; traductions, catégories, enregistrements audio, anagrammes et "
                  "tableaux de conjugaison retirés ; formes fléchies réduites à une ligne (« Pluriel de maison ») ; "
-                 "converti en SQLite."),
+                 "citations indexées (SQLite FTS5) ; converti en SQLite."),
+        format=2,
     ),
     Resource(
         id="thesaurus",

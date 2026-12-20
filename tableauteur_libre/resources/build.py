@@ -201,6 +201,7 @@ def write_meta(db, resource, ctx, extra):
         "version": extra.get("version") or resource.version,
         "built": now_iso(),
         "changes": resource.changes,
+        "format": str(resource.format),
         "options": json.dumps(ctx.options, ensure_ascii=False),
         "files": json.dumps(ctx.files, ensure_ascii=False),
         "app": f"Tableauteur Libre {__version__}",
@@ -243,6 +244,35 @@ def run(resource, builder, ctx):
     ctx.progress(1.0, "Installée")
 
 
+def fts_kind():
+    """"fts5", else "fts4", the full-text index this SQLite offers; BuildError if neither."""
+    probe = sqlite3.connect(":memory:")
+    try:
+        for kind in ("fts5", "fts4"):
+            try:
+                create_index(probe, kind, "t")
+                return kind
+            except sqlite3.OperationalError:
+                continue
+    finally:
+        probe.close()
+    raise BuildError("Cette version de SQLite n'a pas d'index plein texte (FTS5 ou FTS4).")
+
+
+def create_index(db, kind, table):
+    """A full-text table `table` of one column, `text`. Accents count, so that "été" and "ete" differ."""
+    if kind == "fts5":
+        db.execute(f"CREATE VIRTUAL TABLE {table} USING fts5(text, tokenize='unicode61 remove_diacritics 0')")
+    else:
+        db.execute(f"CREATE VIRTUAL TABLE {table} USING fts4(text, tokenize=unicode61 'remove_diacritics=0')")
+
+
+def optimize_index(db, kind, table):
+    """Merges an FTS5 index into one b-tree: smaller and faster to search. FTS4 is left as it is."""
+    if kind == "fts5":
+        db.execute(f"INSERT INTO {table} ({table}) VALUES ('optimize')")
+
+
 def open_ro(path):
     """A read-only connection: a lookup can never change a resource. Raises sqlite3.Error."""
     return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False)
@@ -260,4 +290,5 @@ def read_meta(path):
         return {}
 
 
-__all__ = ["BuildError", "Cancelled", "Context", "DownloadError", "database_path", "open_ro", "read_meta", "run"]
+__all__ = ["BuildError", "Cancelled", "Context", "DownloadError", "create_index", "database_path", "fts_kind",
+           "open_ro", "optimize_index", "read_meta", "run"]

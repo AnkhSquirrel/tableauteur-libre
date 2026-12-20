@@ -114,7 +114,8 @@ def examples(store, word, forms, romans=True, offset=0):
     }
 
 
-def examples_query(store, query):
+def asked(query):
+    """(word, forms, offset) of a query string, as Exemples sends it to each of its sources; raises BadRequest."""
     word = clean(query.get("w", [""])[0])
     raw = query.get("f", [""])[0]
     forms = [f for f in (clean(x) for x in raw.split("|")) if f][:FORMS_MAX] or [word]
@@ -124,4 +125,9 @@ def examples_query(store, query):
         raise BadRequest("Question invalide") from None
     if not word or len(word) > WORD_MAX or any(len(f) > WORD_MAX for f in forms):
         raise BadRequest("Question invalide")
+    return word, forms, offset
+
+
+def examples_query(store, query):
+    word, forms, offset = asked(query)
     return examples(store, word, forms, romans=query.get("romans", ["1"])[0] != "0", offset=offset)

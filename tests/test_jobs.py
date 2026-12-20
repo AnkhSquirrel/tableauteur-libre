@@ -1,5 +1,6 @@
 """The resource manager (resources/jobs.py) and the build framework (resources/build.py), on a made-up catalog
 whose files a local server (fileserver.py) serves: never the network."""
+import dataclasses
 import json
 import sys
 import sqlite3
@@ -178,6 +179,19 @@ class Jobs(unittest.TestCase):
         self.assertTrue(self.manager.wait_idle(20))
         self.assertIsNone(self.job("extra"))
         self.assertEqual(self.words("extra"), ["un", "deux", "trois"])
+
+    def test_a_database_of_an_older_format_is_outdated(self):
+        self.install("base")
+        installed = lambda: self.manager.snapshot()["resources"][0]["installed"]  # noqa: E731
+        self.assertFalse(installed()["outdated"])
+        self.assertEqual(read_meta(self.data / "resources" / "base.sqlite3")["format"], "1")
+        self.manager.stop()
+        self.catalog = (dataclasses.replace(self.catalog[0], format=2),) + self.catalog[1:]
+        self.manager = self.make_manager()
+        self.assertTrue(installed()["outdated"])
+        self.manager.action("base", "update")
+        self.assertTrue(self.manager.wait_idle(20))
+        self.assertFalse(installed()["outdated"])
 
     def test_cancel(self):
         self.install("base")

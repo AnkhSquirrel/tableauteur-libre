@@ -24,11 +24,10 @@ Tables:
 import csv
 import gzip
 import re
-import sqlite3
 import unicodedata
 from datetime import date
 
-from tableauteur_libre.resources.build import BuildError
+from tableauteur_libre.resources.build import BuildError, create_index, fts_kind, optimize_index
 from tableauteur_libre.resources.catalog import File
 from tableauteur_libre.resources.download import DownloadError
 from tableauteur_libre.text import plain
@@ -248,29 +247,6 @@ def read_text(path):
 
 # The database.
 
-def fts_kind():
-    """"fts5", else "fts4", the full-text index this SQLite offers; BuildError if neither."""
-    probe = sqlite3.connect(":memory:")
-    try:
-        for kind, sql in (("fts5", "CREATE VIRTUAL TABLE t USING fts5(x, tokenize='unicode61 remove_diacritics 0')"),
-                          ("fts4", "CREATE VIRTUAL TABLE t USING fts4(x, tokenize=unicode61 'remove_diacritics=0')")):
-            try:
-                probe.execute(sql)
-                return kind
-            except sqlite3.OperationalError:
-                continue
-    finally:
-        probe.close()
-    raise BuildError("Cette version de SQLite n'a pas d'index plein texte (FTS5 ou FTS4).")
-
-
-def create_index(db, kind):
-    if kind == "fts5":
-        db.execute("CREATE VIRTUAL TABLE sentences USING fts5(text, tokenize='unicode61 remove_diacritics 0')")
-    else:
-        db.execute("CREATE VIRTUAL TABLE sentences USING fts4(text, tokenize=unicode61 'remove_diacritics=0')")
-
-
 def lexique_keys(ctx):
     """Every form of Lexique, as a key: only those words are counted."""
     db = ctx.dependency("lexique")
@@ -286,7 +262,7 @@ def build(ctx):
     limit = int(ctx.options.get("max_books", 0) or 0)
     fts = fts_kind()
     ctx.db.executescript(SCHEMA_BOOKS)
-    create_index(ctx.db, fts)
+    create_index(ctx.db, fts, "sentences")
     keys = lexique_keys(ctx)
 
     catalog = ctx.fetch(ctx.resource.files[0], span=(0.0, 0.03), step="Téléchargement du catalogue")
@@ -345,7 +321,6 @@ def build(ctx):
 
     ctx.progress(0.97, "Fréquences des mots")
     ctx.insert("INSERT INTO freq VALUES (?, ?)", counts.items())
-    if fts == "fts5":
-        ctx.progress(0.98, "Optimisation de l'index")
-        ctx.db.execute("INSERT INTO sentences (sentences) VALUES ('optimize')")
+    ctx.progress(0.98, "Optimisation de l'index")
+    optimize_index(ctx.db, fts, "sentences")
     return {"books": kept, "skipped": skipped, "tokens": tokens, "fts": fts, "set": kind, "year": year}

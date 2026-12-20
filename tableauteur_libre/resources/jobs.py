@@ -147,8 +147,12 @@ class Manager:
             options = json.loads(meta.get("options") or "{}")
         except ValueError:
             options = {}
+        try:
+            outdated = int(meta.get("format") or 1) < self.catalog[rid].format
+        except ValueError:
+            outdated = True
         return {"version": meta.get("version") or "", "built": meta.get("built") or "", "size": disk_size(p),
-                "options": options}
+                "options": options, "outdated": outdated}
 
     def _public(self, res):
         lic = res.licence

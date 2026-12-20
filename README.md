@@ -23,7 +23,7 @@ search never leaves your machine.
 | **Définition** | Wiktionnaire | Senses, labels, examples with their reference. A conjugated form leads to its verb (`prit` → `prendre`), and a misspelling to close spellings. |
 | **Synonymes** | a thesaurus, the Wiktionnaire, WOLF | The closest synonyms first, then grouped by meaning, then antonyms. |
 | **Conjugaison** | Verbiste | Every tense, the compound tenses, passive and pronominal forms (`je me suis levé`). |
-| **Exemples** | Project Gutenberg | Sentences from public-domain French books that hold the word, or the tense chosen in Conjugaison. |
+| **Exemples** | Project Gutenberg, the Wiktionnaire | Sentences from public-domain French books that hold the word, or the tense chosen in Conjugaison; the Wiktionnaire's quotations, those of the last 70 years first. |
 | **Autour du mot** | Gutenberg, Wiktionnaire | The words most often found near it, derived and related words, its etymology. |
 | **Usage** | Google Books Ngram | The word against its closest synonyms, 1800–2019. |
 | **Conseils** | written for this project | Lines above Définition (vague words such as *faire*, paronyms, criticised uses, participles, adverbs in *-ment*) with ways to rewrite, the uses of each tense, and a searchable répertoire. |
@@ -39,7 +39,7 @@ credit.
 **Requirements**:
 - Python 3.8 or later, and nothing else, or Docker.
 - Any OS: Linux (tested in CI), macOS, Windows, or an ARM board.
-- Disk space for the data: the recommended set is about 1.1 GB to download and 1.7 GB on disk.
+- Disk space for the data: the recommended set is about 1.1 GB to download and 1.9 GB on disk.
 
 ### With Python
 
@@ -73,7 +73,7 @@ goes to Project Gutenberg, which takes about an hour because the app waits 2 sec
 | Resource | Panels | Licence | Download | On disk | Recommended |
 |---|---|---|---|---|---|
 | [Lexique 3.83](http://www.lexique.org/) | all: forms, lemmas, frequencies | CC BY-SA 4.0 | 26 MB | 41 MB | required |
-| [Wiktionnaire](https://fr.wiktionary.org/), as extracted by [wiktextract](https://kaikki.org/) | Définition, Synonymes, Autour du mot | CC BY-SA 4.0 or GFDL | 737 MB | 530 MB | yes |
+| [Wiktionnaire](https://fr.wiktionary.org/), as extracted by [wiktextract](https://kaikki.org/) | Définition, Synonymes, Autour du mot, Exemples | CC BY-SA 4.0 or GFDL | 737 MB | 750 MB | yes |
 | [Dictionnaire des synonymes](https://grammalecte.net/) (Dicollecte, Grammalecte 7.7) | Synonymes | LGPL-2.1-or-later | 3 MB | 8 MB | yes |
 | [WOLF](https://github.com/omwn/omw-data), in the Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3 MB | 8 MB | no |
 | [Verbiste 0.1.49](http://sarrazip.com/dev/verbiste.html) | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |

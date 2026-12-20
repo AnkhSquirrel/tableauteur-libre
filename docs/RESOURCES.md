@@ -11,7 +11,7 @@ source.
 | id | Resource | Feeds | Licence | Download | Built | Recommended |
 |---|---|---|---|---|---|---|
 | `lexique` | Lexique 3.83 | base: suggestions, lemmas, homonyms, participles, adverbs, close spellings, corpus forms | CC BY-SA 4.0 | 25.9 MB | 41 MB | required |
-| `wiktionnaire` | French Wiktionary through wiktextract (kaikki.org) | Définition, Autour du mot (dérivés, apparentés, étymologie), Synonymes, auxiliaries | CC BY-SA 4.0 or GFDL (reuser's choice) | 736.6 MB | 530 MB | yes |
+| `wiktionnaire` | French Wiktionary through wiktextract (kaikki.org) | Définition, Autour du mot (dérivés, apparentés, étymologie), Synonymes, Exemples (quotations), auxiliaries | CC BY-SA 4.0 or GFDL (reuser's choice) | 736.6 MB | 0.75 GB | yes |
 | `thesaurus` | Dictionnaire des synonymes myThes 2.3 (Dicollecte, Grammalecte package v7.7) | Synonymes | LGPL-2.1-or-later | 3.0 MB | 7.6 MB | yes |
 | `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | 8.2 MB | no (noisy) |
 | `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
@@ -24,7 +24,8 @@ books); the catalog's estimates, used to check the free space, round them up.
 Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out (no official
 distribution point); Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
 as Wiktionnaire shows them, each with its reference and a link to the entry. On 2026-12-20: the authors "morts pour
-la France" handled in Gutenberg's rule (100 years), and no warning in the page.
+la France" handled in Gutenberg's rule (100 years), and no warning in the page; the Wiktionnaire's quotations in
+Exemples, those of the last 70 years first.
 
 ## Lexique 3.83
 
@@ -56,6 +57,10 @@ la France" handled in Gutenberg's rule (100 years), and no warning in the page.
   maintainers (wiktextract issue #1178).
 - Examples include short quotations of copyrighted works, which Wiktionnaire publishes under the right of
   quotation; they are kept, with their reference.
+- Exemples searches the quotations (the examples with a reference), each shown with its reference and a link to
+  its entry, as in Définition. Measured on 2026-12-20 (extract of 2026-10-30): 437,106 quotations once each (same
+  words, whatever the punctuation), 391,872 with a year in their reference, 256,508 after 1955. Built in 2 minutes
+  on a desktop computer once downloaded; the database grows from 530 MB to about 0.75 GB.
 
 ## Thesaurus (myThes)
 

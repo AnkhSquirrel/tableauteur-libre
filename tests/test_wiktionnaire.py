@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tableauteur_libre import lookup  # noqa: E402
-from tableauteur_libre.lookup import definition, labels, words  # noqa: E402
+from tableauteur_libre.lookup import definition, labels, quotes, words  # noqa: E402
 from tableauteur_libre.resources import build, build_wiktionnaire  # noqa: E402
 from tableauteur_libre.resources.catalog import BY_ID  # noqa: E402
 from test_lexique import COLUMNS, ROWS, FakeManager, build_lexique_into  # noqa: E402
@@ -56,14 +56,20 @@ ENTRIES = [
        forms=[{"form": "prendre", "tags": ["infinitive", "present"]}, infinitive_past("avoir pris")]),
     fr("prit", "verb", "Forme de verbe", [
         {"glosses": ["Troisième personne inventée de prendre."], "form_of": [{"word": "prendre"}]}]),
-    fr("aller", "verb", "Verbe", [{"glosses": ["Sens inventé d'aller."]}], forms=[infinitive_past("être allé")]),
+    fr("aller", "verb", "Verbe", [{"glosses": ["Sens inventé d'aller."], "examples": [
+        {"text": "Elle alla jusqu'à la maison du garde.", "ref": "Autrice Inventée, Roman inventé, 1951"},
+        {"text": "Mout fu la maison bele.", "ref": "Texte ancien inventé, 1200", "translation": "Elle était belle."},
+        {"text": "Une maison sans date.", "ref": "Revue inventée"},
+        {"text": "Un exemple de maison sans référence."}]}], forms=[infinitive_past("être allé")]),
     fr("monter", "verb", "Verbe", [{"glosses": ["Sens inventé de monter."]}],
        forms=[infinitive_past("avoir monté"), infinitive_past("être monté")]),
     fr("lever", "verb", "Verbe", [{"glosses": ["Sens inventé de lever."]}],
        forms=[infinitive_past("s’être levé"), infinitive_past("avoir levé")]),
     fr("s’enfuir", "verb", "Variante typographique", [
         {"glosses": ["Variante de s'enfuir."], "alt_of": [{"word": "s'enfuir"}]}]),
-    fr("pomme de terre", "noun", "Locution nominale", [{"glosses": ["Tubercule inventé."]}]),
+    fr("pomme de terre", "noun", "Locution nominale", [{"glosses": ["Tubercule inventé."], "examples": [
+        {"text": "Il planta des pommes de terre derrière la maison.", "ref": "Auteur Inventé, Récit, 2003, page 1999"},
+        {"text": "Elle alla jusqu’à la  maison du garde.", "ref": "Autrice Inventée, Roman inventé, 1951"}]}]),
     fr("gloubi", "noun", "Nom commun", [{"glosses": []}]),  # nothing to show
 ]
 OTHERS = [
@@ -179,6 +185,38 @@ class Wiktionnaire(unittest.TestCase):
         self.assertEqual(labels.label_list(["familiar", "nope"], ["botany"], ["Belgique", "familier"]),
                          ["botanique", "familier", "Belgique"])
 
+    def test_quotations(self):
+        """Examples with a reference, each once, not in old French; those of the last 70 years first, those
+        without a year last."""
+        meta = build.read_meta(Path(self.folder.name) / "wiktionnaire.sqlite3")
+        self.assertEqual((meta["quotes"], meta["format"]), ("4", "2"))
+        answer = quotes.quotes(self.store, "maison", ["maison"])
+        refs = [(q["entry"], q["ref"]) for q in answer["excerpts"]]
+        self.assertEqual(refs[0], ("pomme de terre", "Auteur Inventé, Récit, 2003, page 1999"))
+        self.assertEqual(sorted(refs[1:3]), [("aller", "Autrice Inventée, Roman inventé, 1951"),
+                                             ("maison", "Auteur Inventé, Titre, 1900")])
+        self.assertEqual(refs[3], ("aller", "Revue inventée"))
+        first = answer["excerpts"][0]
+        self.assertEqual([first["text"][a:b] for a, b in first["marks"]], ["maison"])
+        self.assertEqual(first["url"], "https://fr.wiktionary.org/wiki/pomme_de_terre#Fran%C3%A7ais")
+        self.assertEqual((answer["total"], answer["more"], answer["capped"]), (4, False, False))
+        alla = quotes.quotes_query(self.store, {"w": ["aller"], "f": ["alla|allèrent"]})
+        self.assertEqual([q["text"] for q in alla["excerpts"]], ["Elle alla jusqu'à la maison du garde."])
+        self.assertEqual(quotes.quotes(self.store, "maison", ["maison"], offset=20)["excerpts"], [])
+        with self.assertRaises(lookup.NotFound):
+            quotes.quotes(self.store, "bele", ["bele"])
+        with self.assertRaises(lookup.BadRequest):
+            quotes.quotes_query(self.store, {"w": [""]})
+
+    def test_years_of_references(self):
+        year_of = build_wiktionnaire.year_of
+        self.assertEqual(year_of("Auteur Inventé, Titre, 1887, page 1234"), 1887)
+        self.assertEqual(year_of("Titre inventé, n° 1934, 3 mai 1901"), 1901)
+        self.assertEqual(year_of("Revue inventée, 1900-1910"), 1910)
+        self.assertEqual(year_of("Éditeur inventé, 1999, ISBN 2-7071-1234-5"), 1999)
+        self.assertIsNone(year_of("Sans date, p. 1850"))
+        self.assertIsNone(year_of("Roman inventé, 9999"))
+
 
 class Resolve(unittest.TestCase):
     """A word Lexique does not have, but the Wiktionnaire does, is known."""
@@ -192,6 +230,18 @@ class Resolve(unittest.TestCase):
             answer = words.resolve(store, "pomme de terre")
             self.assertEqual((answer["known"], answer["entry"], answer["verb"]), (True, "pomme de terre", False))
             self.assertEqual(words.resolve(store, "maisson")["close"][0], "maison")
+
+
+class Older(unittest.TestCase):
+    def test_a_database_without_quotations_has_none(self):
+        """Built by an older version: Exemples asks its next source."""
+        with tempfile.TemporaryDirectory() as folder:
+            build_wiktionnaire_into(folder, sample())
+            db = sqlite3.connect(Path(folder) / "wiktionnaire.sqlite3")
+            db.executescript("DROP TABLE quotes; DROP TABLE quote_refs;")
+            db.close()
+            with self.assertRaises(lookup.NotFound):
+                quotes.quotes(lookup.Store(FakeManager(folder)), "maison", ["maison"])
 
 
 class Damaged(unittest.TestCase):
@@ -225,6 +275,8 @@ class Routes(ServerCase):
         self.assertEqual(self.json("/api/definition?w=maisons")["forms"][0]["lemma"], "maison")
         self.assertEqual(self.ask("/api/definition?w=" + urllib.parse.quote("inconnu"))[0].status, 404)
         self.assertEqual(self.ask("/api/definition?w=")[0].status, 400)
+        self.assertEqual(self.json("/api/quotes?w=maison&f=maison")["total"], 4)
+        self.assertEqual(self.ask("/api/quotes?w=maison&offset=x")[0].status, 400)
 
 
 class Bold(unittest.TestCase):

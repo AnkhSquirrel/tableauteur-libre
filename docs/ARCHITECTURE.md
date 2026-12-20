@@ -78,17 +78,20 @@ resource or option.
     can be resumed;
   - checks free space; handles cancel, retry, resume, update, update check and removal.
 
-  A resource is installed when `<id>.sqlite3` exists, and its `meta` table gives the version and options.
+  A resource is installed when `<id>.sqlite3` exists, and its `meta` table gives the version and options. Its
+  `format` is the catalog's `Resource.format` when it was built: one lower than the catalog's marks a database
+  built by an older version, which lacks what the lookups now read (`outdated`), and the page offers its update.
 - **`resources/build.py`** is what every build shares:
   - a builder `build(ctx)` fetches its files (`ctx.fetch`), reads them as streams and writes in batches
     (`ctx.insert`), so a 1 GB board can build every resource;
   - the database is written as `<id>.sqlite3.tmp` and renamed only once the build succeeds, so a failed build
-    keeps the previous version.
+    keeps the previous version;
+  - the full-text tables (`fts_kind`, `create_index`, `optimize_index`): FTS5, else FTS4, accents kept apart.
 
 | Builder | Input | Tables |
 |---|---|---|
 | `build_lexique.py` | Lexique 3.83 TSV | `forms`, `words`, `homonyms`, `adverbs`, and a SymSpell index (`spellings`, `deletes`) for close spellings |
-| `build_wiktionnaire.py` | wiktextract's gzipped JSON lines, read as a stream | `entries` (compressed JSON per word and part of speech), `inflections`, `links`, `auxiliaries` |
+| `build_wiktionnaire.py` | wiktextract's gzipped JSON lines, read as a stream | `entries` (compressed JSON per word and part of speech), `inflections`, `links`, `auxiliaries`, `quotes` (FTS) and `quote_refs` |
 | `build_thesaurus.py` | `thes_fr.dat`, read inside Grammalecte's `.oxt` | `entries` |
 | `build_wolf.py` | Open Multilingual Wordnet's tab file | `lemmas` |
 | `build_verbiste.py` | two XML files read from the tarball | `verbs`, `templates` |
@@ -105,7 +108,8 @@ All lookups are read-only connections to the installed databases.
 | `definition.py` | The Wiktionnaire's entries for the word, or for the words it is a form of. |
 | `conjugation.py` | Verbiste's simple tenses. Compound tenses, passive and pronominal forms are built here, with agreement and elision. |
 | `synonyms.py` | One source at a time. The closest synonyms are ranked by the number of maximal cliques (Bron–Kerbosch) of the synonym graph that hold them. Groups by sense, synset or clique; antonyms. |
-| `examples.py` | Full-text search of the forms, at most two sentences per book, pages of 20. |
+| `examples.py` | Full-text search of the forms in the books, at most two sentences per book, pages of 20. |
+| `quotes.py` | The same search in the Wiktionnaire's quotations, those of the last 70 years first, pages of 20. |
 | `around.py` | Words found near the word in the books, ranked by Dunning's G² against their overall frequency; or the Wiktionnaire's derived and related words. |
 | `usage.py` | Yearly share of each word, smoothed over ±3 years. |
 
@@ -120,7 +124,8 @@ proxy at a sub-path.
 - **Sources** (`sources/`): one module per resource, behind a small contract described in
   [`web/js/sources/README.md`](../web/js/sources/README.md). `config.js` lists the panels and their sources.
 - **Panels that follow another**: Usage compares the word with Synonymes' closest words (`usage.js`); Exemples
-  searches the tense chosen in Conjugaison (`examples.js`, `toc.js`).
+  searches the tense chosen in Conjugaison (`examples.js`, `toc.js`). Each source of Exemples draws its sentences
+  with `sources/excerpts.js`.
 - **Advice**:
   - the data, with no DOM: `poor.js`, `rewrites.js`, `confusions.js`, `tenses.js`;
   - the UI: `advice-lines.js`, `advice.js`, `advice-body.js`, `tip.js`, `tense-tip.js`.

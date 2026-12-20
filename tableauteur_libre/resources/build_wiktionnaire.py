@@ -9,13 +9,19 @@ conjugation tables. Tables:
 - inflections: the entries that are only a form of another word ("Pluriel de maison"), one short row each.
 - links: synonyms and antonyms, with the sense they belong to (Synonymes).
 - auxiliaries: the auxiliary of each verb, read from its compound forms ("avoir pris", "être allé").
+- quotes: the quotations (the examples with a reference), indexed for Exemples (FTS5, else FTS4, accents count),
+  each once (one under two entries, or with other punctuation, is the same: the same words); quote_refs: for each,
+  the entry it illustrates, its reference and the year read from it, if any.
 """
 import email.utils
 import gzip
+import hashlib
 import json
+import re
 import zlib
+from datetime import date
 
-from tableauteur_libre.resources.build import BuildError
+from tableauteur_libre.resources.build import BuildError, create_index, fts_kind, optimize_index
 from tableauteur_libre.text import plain
 
 FRENCH = b'"lang_code": "fr"'  # every French entry's line has it; most others do not (checked after parsing)
@@ -30,6 +36,7 @@ CREATE TABLE inflections (key TEXT NOT NULL, form TEXT NOT NULL, pos TEXT NOT NU
 CREATE TABLE links (key TEXT NOT NULL, word TEXT NOT NULL, kind TEXT NOT NULL, sense TEXT, sense_index INTEGER,
                     labels TEXT);
 CREATE TABLE auxiliaries (key TEXT PRIMARY KEY, verb TEXT NOT NULL, aux TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE quote_refs (id INTEGER PRIMARY KEY, word TEXT NOT NULL, ref TEXT NOT NULL, year INTEGER);
 """
 INDEXES = """
 CREATE INDEX entries_key ON entries (key);
@@ -39,6 +46,9 @@ CREATE INDEX links_key ON links (key);
 
 LIST_FIELDS = ("derived", "related", "paronyms")
 FORMS_MAX = 12  # forms kept for a noun or an adjective (plural, feminine…)
+_WORDS = re.compile(r"\w+")
+_YEAR = re.compile(r"(?<!\d)(1\d{3}|20\d{2})(?!\d)")
+_NOT_YEAR = re.compile(r"(?:\bp\.|\bpp\.|\bpages?|n°|\bno\.?|\btome|\bvol\.?)\s*$|ISBN[\d\s-]*$", re.I)
 
 
 def key_of(word):
@@ -78,6 +88,23 @@ def sense_of(sense):
     if sense.get("note"):
         out["note"] = sense["note"]
     return out
+
+
+def year_of(ref):
+    """The year a reference gives: the last one in it, not a page or an issue number ("…, 1862" -> 1862)."""
+    found = [int(m.group(1)) for m in _YEAR.finditer(ref)
+             if not _NOT_YEAR.search(ref[max(0, m.start() - 24):m.start()])]
+    found = [y for y in found if y <= date.today().year]
+    return found[-1] if found else None
+
+
+def quotations(entry):
+    """(text, ref) of each quotation of an entry: an example with its reference, not one in old French."""
+    for sense in entry.get("senses") or ():
+        for ex in sense.get("examples") or ():
+            text, ref = (ex.get("text") or "").strip(), (ex.get("ref") or "").strip()
+            if text and ref and not ex.get("translation"):
+                yield text, ref
 
 
 def is_inflection(entry):
@@ -180,12 +207,15 @@ class Batches:
 def build(ctx):
     db = ctx.db
     db.executescript(SCHEMA)
+    fts = fts_kind()
+    create_index(db, fts, "quotes")
     file = ctx.resource.files[0]
     path = ctx.fetch(file, span=DOWNLOAD, step="Téléchargement du Wiktionnaire")
     total = path.stat().st_size
     batches = Batches(ctx)
     auxiliaries = {}  # key -> (verb, {auxiliaries})
-    counts = {"entries": 0, "inflections": 0, "links": 0}
+    counts = {"entries": 0, "inflections": 0, "links": 0, "quotes": 0}
+    seen = set()  # the quotations already kept: one quoted under several entries is shown once
     step = "Lecture des entrées en français"
     with open(path, "rb") as raw, gzip.GzipFile(fileobj=raw) as lines:
         try:
@@ -215,6 +245,16 @@ def build(ctx):
                 for row in link_rows(entry, key):
                     batches.add("INSERT INTO links VALUES (?, ?, ?, ?, ?, ?)", row)
                     counts["links"] += 1
+                for text, ref in quotations(entry):
+                    digest = hashlib.blake2b(" ".join(_WORDS.findall(plain(text).lower())).encode("utf-8"),
+                                             digest_size=8).digest()
+                    if digest in seen:
+                        continue
+                    seen.add(digest)
+                    counts["quotes"] += 1
+                    batches.add("INSERT INTO quotes (rowid, text) VALUES (?, ?)", (counts["quotes"], text))
+                    batches.add("INSERT INTO quote_refs VALUES (?, ?, ?, ?)",
+                                (counts["quotes"], entry["word"], ref, year_of(ref)))
                 if entry.get("pos") == "verb":
                     aux = auxiliaries_of(entry)
                     if aux:
@@ -229,5 +269,6 @@ def build(ctx):
     db.executemany("INSERT INTO auxiliaries VALUES (?, ?, ?)",
                    [(k, verb, " ".join(sorted(aux))) for k, (verb, aux) in auxiliaries.items()])
     db.executescript(INDEXES)
+    optimize_index(db, fts, "quotes")
     ctx.done_with(path)
-    return {**counts, "version": last_modified(ctx.files.get(file.name, {}))}
+    return {**counts, "fts": fts, "version": last_modified(ctx.files.get(file.name, {}))}

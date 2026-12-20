@@ -182,9 +182,11 @@ function stateLine(r) {
   if (r.installed) {
     const date = r.installed.built ? new Date(r.installed.built).toLocaleDateString("fr-FR") : "";
     line.append(el("span", "rm-installed", `Installée${r.installed.version ? ` (${r.installed.version})` : ""} le ${date} · ${formatSize(r.installed.size)}`));
-    if (r.check) line.append(el("span", "rm-message", r.check.message));
+    // `outdated`: built by an older version of Tableauteur Libre, it lacks what this one shows.
+    const message = r.installed.outdated ? "Une nouvelle version est disponible." : r.check?.message;
+    if (message) line.append(el("span", "rm-message", message));
     line.append(action("Vérifier les mises à jour", act(r.id, "check")));
-    if (r.check?.available) line.append(action("Mettre à jour", act(r.id, "update"), "rm-primary"));
+    if (r.check?.available || r.installed.outdated) line.append(action("Mettre à jour", act(r.id, "update"), "rm-primary"));
     line.append(action("Supprimer", () => remove(r), "rm-danger"));
   }
   return line;

@@ -82,7 +82,11 @@ the items below.
 - **Wiktionnaire**:
   - `maison`: senses, examples, ↗;
   - `maisons` → "Pluriel de maison";
-  - `pomme de terre`, `se lever`, `été`.
+  - `pomme de terre`, `se lever`, `été`;
+  - Exemples: the header's button goes from Gutenberg to the quotations, those of the last 70 years first, each
+    with its reference and ↗ to its entry; `prit` on the passé simple; *Plus d'exemples*;
+  - a database built by an older version (`format` lower than the catalog's): Ressources offers *Mettre à jour*,
+    and Exemples skips its quotations.
 - **Verbiste**:
   - Conjugaison opens on the passé simple;
   - `prendre`: in both voices, the tense stays;

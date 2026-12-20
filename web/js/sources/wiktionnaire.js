@@ -1,6 +1,8 @@
 // The Wiktionnaire (resource "wiktionnaire", from wiktextract): its entries in Définition, its synonyms by sense
-// and its antonyms in Synonymes (synonym-list.js). Drawn as text, never as markup; quotations keep their reference.
+// and its antonyms in Synonymes (synonym-list.js), its quotations in Exemples (those of the last 70 years first).
+// Drawn as text, never as markup; quotations keep their reference.
 import { lookup } from "../api.js";
+import { excerptItem, formsOf, howMany, outLink, renderExcerpts } from "./excerpts.js";
 import { loadSynonyms, renderSynonyms } from "./synonym-list.js";
 import { go } from "../nav.js";
 import { button, el, emphasised } from "../util/ui.js";
@@ -102,4 +104,23 @@ export const WIKTIONNAIRE_SYN = {
   load: query => loadSynonyms("wiktionnaire", query),
   render: renderSynonyms,
   link: (query, data) => data?.url || pageOf(query.word),
+};
+
+const askQuotes = (query, offset = 0) => lookup("quotes", { w: query.word, f: formsOf(query), offset });
+
+function quotation(ex) {
+  const { li, ref } = excerptItem(ex);
+  ref.append(`${ex.ref} `, outLink(ex.url, `L'entrée « ${ex.entry} » du Wiktionnaire`));
+  return li;
+}
+
+export const WIKTIONNAIRE_EX = {
+  name: "Wiktionnaire",
+  resource: "wiktionnaire",
+  load: query => askQuotes(query),
+  render: (data, query) => renderExcerpts(data, query, {
+    ask: offset => askQuotes(query, offset), item: quotation,
+    count: d => howMany(d.total, d.capped, "citation", "citations"),
+  }),
+  link: query => pageOf(query.word),
 };
