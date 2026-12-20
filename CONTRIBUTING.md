@@ -1,7 +1,7 @@
 # Contributing
 
-Thank you for your interest. Bug reports, fixes and proposals for new openly licensed resources are welcome.
-Please open an issue before a large change, so we can agree on it first.
+Bug reports, fixes and proposals for new openly licensed resources are welcome. Before a large change, open an
+issue that describes it.
 
 ## Scope
 
@@ -13,7 +13,7 @@ Tableauteur Libre:
 - ships **no third-party data**: each instance downloads and builds its own copy;
 - is **not a public multi-user service** (no accounts, no authentication).
 
-Proposals outside this scope will be declined, however good they are.
+Proposals outside this scope do not fit the project.
 
 ## Development
 

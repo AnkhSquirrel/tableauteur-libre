@@ -17,5 +17,5 @@ A source is an object:
 | `link(query, data)` | Optional: the address of the word's page on the source's own site, for ↗ and the footer (CC BY-SA asks for a link to each page). |
 | `off` | Optional, `true`: switched off until the user turns it on. For a source that goes on the network (a public API), which only does so while it is on. |
 
-Every source is local today. A public API, later, is one more source with `off: true`, whose server endpoint asks the
-API only while the source is switched on, and only when the user searches.
+Every source is local. A source backed by a public API would be one more source with `off: true`, whose server
+endpoint asks the API only while the source is switched on, and only when the user searches.

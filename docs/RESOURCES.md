@@ -21,8 +21,8 @@ source.
 Every resource depends on `lexique`. The built sizes were measured on a full install on 2026-12-19 (Gutenberg: 28
 books); the catalog's estimates, used to check the free space, round them up.
 
-Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out until it has
-an official home again; Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
+Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out (no official
+distribution point); Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
 as Wiktionnaire shows them, each with its reference and a link to the entry.
 
 ## Lexique 3.83
@@ -158,10 +158,9 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
 - Littré (XMLittré, François Gannaz): `bitbucket.org/Mytskine/xmlittre-data` answers 410 Gone, and the old
   `francois.gannaz.free.fr` no longer resolves. The XML is CC BY-SA 3.0, the text public domain
   (littre.org/faq). A lawful copy exists (`github.com/funkypitt/xmlittre-data`, Gannaz's commits up to
-  2017-11-16), but it is not an official distribution point. The Définition panel and the catalog can take
-  it back as one more source.
+  2017-11-16), but it is not an official distribution point.
 - Morphalou (CNRTL): left out by the maintainer's choice.
 - JeuxDeMots: licence not established; not examined further.
 - Gutenberg's website pages, and its harvest endpoint (404).
-- Later candidates: the Wikisource API, Lingua Libre recordings, Tatoeba sentences (CC BY 2.0 FR), the
+- Not examined: the Wikisource API, Lingua Libre recordings, Tatoeba sentences (CC BY 2.0 FR), the
   Dictionnaire des francophones (CC BY-SA 4.0), the Hunspell French dictionary (MPL-2.0).

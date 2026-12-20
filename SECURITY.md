@@ -1,9 +1,5 @@
 # Security
 
-## Supported versions
-
-Only the latest release, and the `main` branch, get security fixes.
-
 ## Threat model
 
 Tableauteur Libre is a local, single-user (or single-household) server. By design:
@@ -27,4 +23,4 @@ Within that model, these are vulnerabilities:
 Please report it privately with GitHub's
 [private vulnerability reporting](https://github.com/AnkhSquirrel/tableauteur-libre/security/advisories/new), not
 in a public issue. Include the version, how the server is run (Python or Docker, and its settings), and the steps
-to reproduce. You should get an answer within a week.
+to reproduce. Check first that the issue is still in the latest release or on the `main` branch.
