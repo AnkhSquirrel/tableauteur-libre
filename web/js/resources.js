@@ -287,10 +287,36 @@ function planItem(r, panels) {
   return row;
 }
 
+// Unfolds the category of the resource `id` and brings its line into view, the focus on its name. The body is
+// scrolled by hand: scrollIntoView could scroll the page behind the window too.
+function reveal(id) {
+  openGroups.add(groupOf(id));
+  drawList();
+  const name = box.querySelector(`.rm-item[data-id="${id}"] .rm-more`);
+  if (!name) return;
+  const scroll = box.querySelector(".rm-body");
+  scroll.scrollTop += name.closest(".rm-item").getBoundingClientRect().top - scroll.getBoundingClientRect().top - 8;
+  name.focus({ preventScroll: true });
+}
+
+// Under a category's resources, those of another category that serve it too: "Aussi : Wiktionnaire (Définition)",
+// each name leading to its line.
+function alsoLine(list, panels) {
+  const line = el("p", "rm-also", "Aussi : ");
+  list.forEach((r, i) => {
+    const where = panels[r.panels[0]];
+    const b = button("rm-also-name", r.name, () => reveal(r.id));
+    b.title = `Voir ${r.name} dans ${where}`;
+    line.append(i ? ", " : "", b, ` (${where})`);
+  });
+  return line;
+}
+
 // A category, folded unless opened: its name, then how many of its resources are installed and the place of its
-// weight (drawWeights). In the confirmation (`plan`), unfolded, with what will be installed (planItem), and no
-// weight: the facts under it give the sizes.
-function group(key, items, panels, plan = false) {
+// weight (drawWeights); under its resources, those of other categories that serve it too (`also`). In the
+// confirmation (`plan`), unfolded, with what will be installed (planItem), and no weight: the facts under it give
+// the sizes.
+function group(key, items, panels, plan = false, also = []) {
   const box = el("details", "rm-group");
   box.open = plan || openGroups.has(key);
   if (!plan) box.addEventListener("toggle", () => { if (box.open) openGroups.add(key); else openGroups.delete(key); });
@@ -309,14 +335,21 @@ function group(key, items, panels, plan = false) {
     line.append(size);
   }
   box.append(line, ...items.map(r => (plan ? planItem : item)(r, panels)));
+  if (also.length) box.append(alsoLine(also, panels));
   return box;
 }
 
-// The categories of `list` (resources), in the order of the panels, each drawn by group().
+// The categories of `list` (resources), in the order of the panels, each drawn by group(): a resource under its
+// first panel. In the list (not `plan`), a category also names the resources of others that serve it, and shows
+// with those alone (Autour du mot).
 function groups(list, panels, plan = false) {
-  const by = new Map(Object.keys(panels).map(k => [k, []]));
-  for (const r of list) by.get(r.panels[0])?.push(r);
-  return [...by].filter(([, items]) => items.length).map(([key, items]) => group(key, items, panels, plan));
+  const by = new Map(Object.keys(panels).map(k => [k, { items: [], also: [] }]));
+  for (const r of list) {
+    by.get(r.panels[0])?.items.push(r);
+    if (!plan) for (const k of r.panels.slice(1)) by.get(k)?.also.push(r);
+  }
+  return [...by].filter(([, g]) => g.items.length || g.also.length)
+    .map(([key, g]) => group(key, g.items, panels, plan, g.also));
 }
 
 // "Tout annuler": every job stops and what it downloaded is deleted; installed resources stay. One click, no

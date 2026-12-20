@@ -100,6 +100,11 @@
 .rm-step, .rm-installed { color: var(--muted); font-variant-numeric: tabular-nums; }
 .rm-message { flex-basis: 100%; color: var(--muted); }
 .rm-state:has(.rm-error) .rm-message { color: var(--err); }
+/* Under a category's resources, those of other categories that serve it too: in line with the boxes to tick. */
+.rm-also { margin: 0 0 0 42px; padding: 9px 12px; font-size: 12.5px; color: var(--muted); }
+.rm-item + .rm-also { border-top: 1px solid var(--line); }
+.rm-also-name { padding: 0; border: 0; background: none; color: var(--accent); font: inherit;
+                text-decoration: underline; cursor: pointer; }
 .rm-said { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); color: var(--ink); }
 
 /* The confirmation: the categories as in the list, unfolded; each resource with its options and licence. Then the

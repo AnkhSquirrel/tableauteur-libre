@@ -136,7 +136,8 @@ proxy at a sub-path.
   See [ADVICE.md](ADVICE.md).
 - **Resource manager**:
   - `progress.js` polls `GET /resources` every 5 seconds while a job runs;
-  - `resources.js` is the install window and the home page's card;
+  - `resources.js` is the install window and the home page's card; in the window, each resource stands under its
+    first panel, and the other categories it serves name it on a line « Aussi », which leads to it;
   - `credits.js` is the Crédits window.
 - **The rest**:
   - `settings.js`, `theme-menu.js`, `source-menu.js`, `order.js`: settings;

@@ -70,6 +70,8 @@ the items below.
   - the home page offers *Installer les ressources*, which opens the manager with the recommended set ticked;
   - *Tout décocher* leaves only Lexique, ticked and locked; *Tout cocher* ticks every resource;
   - each category shows what its ticked resources weigh;
+  - every panel has its category: Exemples and Autour du mot name the Wiktionnaire on their line « Aussi », whose
+    click unfolds Définition on it;
   - a search names Lexique in Définition.
 - **Lexique**:
   - install it, cancel, resume; *Tout annuler* from the home card and from the window brings back the welcome
