@@ -63,7 +63,9 @@ resource or option.
 - **`resources/catalog.py`** declares every resource:
   - its French name and description, the panels it feeds, its licence and attribution;
   - its files, with size and checksum;
-  - its dependencies, size estimates and options, and the changes made to the data.
+  - its dependencies, size estimates and options, and the changes made to the data;
+  - whether it is recommended: at most one per category of the Ressources window (its first panel), which
+    `test_jobs.py` checks.
 
   [RESOURCES.md](RESOURCES.md) records how each was checked.
 - **`resources/download.py`**:

@@ -90,7 +90,7 @@ class Resource:
     minutes: Tuple[int, int]
     version: str = ""  # "" when the date of the file is its version
     depends: Tuple[str, ...] = ("lexique",)
-    recommended: bool = False
+    recommended: bool = False  # ticked by "Installer les ressources": at most one per category (its first panel)
     options: Tuple[Option, ...] = ()
     changes: str = ""  # what Tableauteur Libre changed, as CC BY-SA asks to say
     cite: str = ""  # the work the authors ask to cite, if any
@@ -309,7 +309,6 @@ CATALOG: Tuple[Resource, ...] = (
         ),
         built=65 * MB,
         minutes=(1, 5),
-        recommended=True,
         interval=1,
         changes=("Phrases en français des membres de langue maternelle française seulement ; indexées (SQLite "
                  "FTS5)."),

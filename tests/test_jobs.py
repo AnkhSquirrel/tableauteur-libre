@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fileserver import FileServer  # noqa: E402
 
 from tableauteur_libre.resources.build import BuildError, read_meta  # noqa: E402
-from tableauteur_libre.resources.catalog import Choice, File, Licence, Option, Resource  # noqa: E402
+from tableauteur_libre.resources.catalog import CATALOG, Choice, File, Licence, Option, Resource  # noqa: E402
 from tableauteur_libre.resources.jobs import Manager, NoSpace, Refused, Unknown  # noqa: E402
 from tableauteur_libre.settings import Settings  # noqa: E402
 
@@ -43,6 +43,12 @@ def build_broken(ctx):
     ctx.fetch(ctx.resource.files[0])
     ctx.db.execute("CREATE TABLE half (x)")
     raise BuildError("données inattendues")
+
+
+class Catalog(unittest.TestCase):
+    def test_one_recommended_resource_per_category(self):
+        recommended = [r.panels[0] for r in CATALOG if r.recommended]
+        self.assertEqual(len(recommended), len(set(recommended)), recommended)
 
 
 class Jobs(unittest.TestCase):

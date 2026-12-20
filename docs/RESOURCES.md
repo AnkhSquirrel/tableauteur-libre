@@ -16,7 +16,7 @@ source.
 | `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | 8.2 MB | no (noisy) |
 | `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
 | `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.1 GB or ~2.4 GB (0.74 MB a book) | yes ("Romans") |
-| `tatoeba` | Tatoeba, French sentences of native speakers | Exemples | CC BY 2.0 FR | 15.8 MB | 63 MB | yes |
+| `tatoeba` | Tatoeba, French sentences of native speakers | Exemples | CC BY 2.0 FR | 15.8 MB | 63 MB | no |
 | `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | 63 MB | no (opt-in) |
 
 Every resource depends on `lexique`. The built sizes were measured on a full install on 2026-12-19 (Gutenberg: 28
@@ -26,7 +26,8 @@ Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; 
 distribution point); Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
 as Wiktionnaire shows them, each with its reference and a link to the entry. On 2026-12-20: the authors "morts pour
 la France" handled in Gutenberg's rule (100 years), and no warning in the page; the Wiktionnaire's quotations in
-Exemples, those of the last 70 years first; Tatoeba in Exemples, recommended, native speakers only.
+Exemples, those of the last 70 years first; Tatoeba in Exemples, native speakers only, not recommended: one
+recommended resource per category (Gutenberg in Exemples).
 
 ## Lexique 3.83
 

@@ -128,6 +128,6 @@ services:
 Any board with 1 GB of memory or more works: the builds read their input as a stream and write in batches. The
 image covers 64-bit and 32-bit ARM systems.
 
-- **Disk space.** The recommended set takes 2.0 GB, and Ngram needs 1.2 GB more while it reads its largest file.
+- **Disk space.** The recommended set takes 1.9 GB, and Ngram needs 1.2 GB more while it reads its largest file.
 - **Speed.** An SD card is slow to write, so resources build faster on a USB disk (`TABLEAUTEUR_LIBRE_VOLUME`).
 - **Logs.** `compose.yaml` caps them at 3 MB.
