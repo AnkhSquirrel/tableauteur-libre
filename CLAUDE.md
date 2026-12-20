@@ -63,9 +63,10 @@ and the tests. Keep it in step with the code. Beyond it:
   `default-src 'self'`). A ↗ link to a source's own page, clicked by the user, is the only way out.
 - **Credit everywhere.** Each panel names its source and licence in its footer; "Crédits" lists every
   installed resource (authors, licence with a link, version or date, changes made).
-- **Books in the public domain in France**: all authors died in or before the current year minus 71. A book
-  whose authors' death years are unknown is left out. The UI says that the rule ignores France's wartime
-  extensions.
+- **Books in the public domain in France**: all authors died in or before the current year minus 71, or minus
+  101 for the authors "morts pour la France" (`MORTS_POUR_LA_FRANCE` in `build_gutenberg.py`: their 30 extra years
+  are counted on top of the 70). The ordinary wartime extensions fall within the 70 years (Cour de cassation,
+  2007). A book whose authors' death years are unknown is left out.
 - Code licence: AGPL-3.0-or-later.
 - Python 3.8+, standard library only. Vanilla JavaScript ES modules, no build step, no dependencies,
   relative URLs (the page works behind a reverse proxy at a sub-path). Ruff runs in CI only.

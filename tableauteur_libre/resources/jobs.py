@@ -156,7 +156,7 @@ class Manager:
             "id": res.id, "name": res.name, "description": res.description, "panels": list(res.panels),
             "homepage": res.homepage, "attribution": res.attribution, "cite": res.cite, "version": res.version,
             "licence": {"name": lic.name, "spdx": lic.spdx, "url": lic.url},
-            "depends": list(res.depends), "recommended": res.recommended, "note": res.note,
+            "depends": list(res.depends), "recommended": res.recommended,
             "available": res.id in self.builders,
             "options": [{"name": o.name, "label": o.label, "default": o.default, "minimum": o.minimum,
                          "unit": o.unit, "unlimited": o.unlimited,

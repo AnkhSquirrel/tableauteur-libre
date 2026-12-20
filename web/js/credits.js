@@ -57,9 +57,9 @@ function draw({ app, resources }) {
 
   body.append(el("h3", "", "Domaine public"),
     el("p", "cr-note", "Les livres du Project Gutenberg ne sont gardés que si tous leurs auteurs sont morts depuis plus "
-      + "de 70 ans (au plus tard en " + (new Date().getFullYear() - 71) + "), ce qui les met dans le domaine public en "
-      + "France. Cette règle ne tient pas compte des prorogations de guerre, qui allongent la protection de certaines "
-      + "œuvres : vous restez responsable de l'usage que vous faites des textes."),
+      + "de 70 ans (au plus tard en " + (new Date().getFullYear() - 71) + "), ou depuis plus de 100 ans pour les auteurs "
+      + "morts pour la France (au plus tard en " + (new Date().getFullYear() - 101) + "), ce qui les met dans le "
+      + "domaine public en France."),
     el("p", "cr-note", "Tableauteur Libre ne contient aucune donnée de ces ressources : chaque installation les "
       + "télécharge et les construit elle-même."));
   return body;

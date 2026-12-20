@@ -144,6 +144,16 @@ class Catalog(unittest.TestCase):
             with self.assertRaises(build.BuildError):
                 g.read_catalog(path, YEAR)
 
+    def test_died_for_france(self):
+        """An author "mort pour la France" counts 30 more years; a namesake who died another year does not."""
+        self.assertEqual(g.surname_key("Saint-Exupéry, Antoine de"), "saintexupery")
+        mplf = row(40, "Un livre", "Saint-Exupéry, Antoine de, 1900-1944", "Fiction")
+        self.assertIsNone(g.select(mplf, 1955))
+        self.assertIsNone(g.select(mplf, 1944 + g.EXTRA_YEARS - 1))
+        self.assertEqual(g.select(mplf, 1944 + g.EXTRA_YEARS)["id"], 40)
+        self.assertEqual(g.select(row(41, "Un livre", "Prévost, Marcel, 1862-1941", "Fiction"), 1955)["id"], 41)
+        self.assertEqual(g.select(row(42, "Un livre", "Durand, Paul, 1880-1944", "Fiction"), 1955)["id"], 42)
+
 
 class Texts(unittest.TestCase):
     def test_strip(self):

@@ -85,9 +85,9 @@ mirror), never by reading web pages. Downloads resume after an interruption and 
 for versioned files). Each resource becomes one SQLite database. [docs/RESOURCES.md](docs/RESOURCES.md) records
 how each source and its licence were checked, and which sources were left out and why.
 
-**Books.** Only books whose authors all died at least 71 years ago (in 2026: in 1955 or earlier) are used. A book
-whose authors' death years are unknown is left out, as are translations, dictionaries and erotic literature. This
-rule ignores France's wartime extensions: you remain responsible for your use of the texts.
+**Books.** Only books whose authors all died at least 71 years ago (in 2026: in 1955 or earlier) are used, or at
+least 101 years ago for the authors "morts pour la France", whose works are protected 30 years longer in France. A
+book whose authors' death years are unknown is left out, as are translations, dictionaries and erotic literature.
 
 ## Privacy: offline by default
 

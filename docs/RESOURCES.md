@@ -23,7 +23,8 @@ books); the catalog's estimates, used to check the free space, round them up.
 
 Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; Littré left out (no official
 distribution point); Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
-as Wiktionnaire shows them, each with its reference and a link to the entry.
+as Wiktionnaire shows them, each with its reference and a link to the entry. On 2026-12-20: the authors "morts pour
+la France" handled in Gutenberg's rule (100 years), and no warning in the page.
 
 ## Lexique 3.83
 
@@ -127,8 +128,17 @@ as Wiktionnaire shows them, each with its reference and a link to the entry.
 - Credit and links: the permission page says "No permission is needed to credit Project Gutenberg as the
   source" and that non-commercial use of the name needs none. It asks for links to a book's landing page: ↗
   goes to `https://www.gutenberg.org/ebooks/<n>`.
-- The rule ignores France's wartime extensions; the UI says so, and the user stays responsible for their own
-  use.
+- Wartime extensions (checked on 2026-12-20):
+  - The ordinary ones (CPI L123-8, L123-9) fall within the 70 years: Cour de cassation, 1re civ., 27 February
+    2007, Monet and Boldini.
+  - The 30 years of the authors "morts pour la France" (L123-10) remain, and no court has said whether they add to
+    the 70. They are counted on top of them: such an author must have died in or before the current year − 101.
+    Those who died before 1926 are past that already.
+  - `MORTS_POUR_LA_FRANCE` (surname, year of death) lists the others: the 21 authors "encore sous droits" of
+    Wikisource's `Aide:Auteurs_morts_pour_la_France` (revision of 2026-09-26), and Jean Prévost and Jean Cavaillès,
+    killed in 1944, whose status was not confirmed, as a precaution.
+  - With the catalog of 2026-12-20, none of them is among the books chosen (3,181, unchanged), and no namesake is
+    caught. Saint-Exupéry is the closest case: *Vol de nuit* (1931) enters the US public domain in 2027.
 
 ## Google Books Ngram
 

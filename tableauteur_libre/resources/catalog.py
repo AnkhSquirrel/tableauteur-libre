@@ -97,7 +97,6 @@ class Resource:
     interval: float = 0  # seconds between two requests to the same site, as its rules ask
     streamed: bool = False  # its files are read and deleted one at a time: they are never all on disk at once
     extra_download: int = 0  # bytes the builder downloads besides `files` (the books of Gutenberg)
-    note: str = ""  # a legal warning, shown with the description
 
     @property
     def download(self):
@@ -278,8 +277,6 @@ CATALOG: Tuple[Resource, ...] = (
         minutes=(60, 90),
         recommended=True,
         interval=2,
-        note=("La règle des 70 ans ne tient pas compte des prorogations de guerre françaises : vous restez "
-              "responsable de l'usage que vous faites des textes."),
         options=(
             Option("set", "Genres", "romans", (
                 Choice("romans", "Romans et nouvelles", items=1474),

@@ -190,8 +190,8 @@ function stateLine(r) {
   return line;
 }
 
-// What a resource is, shown under its name once clicked (nameButton): its description, its legal warning if any,
-// the other panels it feeds and its site; in the list (`full`), its licence and sizes too, which the confirmation
+// What a resource is, shown under its name once clicked (nameButton): its description, the other panels it feeds
+// and its site; in the list (`full`), its licence and sizes too, which the confirmation
 // gives on its own line.
 function about(r, panels, full = true) {
   const detail = el("div", "rm-detail");
@@ -204,7 +204,6 @@ function about(r, panels, full = true) {
   if (others.length) meta.append(`Sert aussi à : ${others.join(", ")} · `);
   meta.append(link("site", r.homepage));
   detail.append(el("p", "rm-desc", r.description));
-  if (r.note) detail.append(el("p", "rm-note", r.note));
   detail.append(meta);
   return detail;
 }

@@ -2,8 +2,8 @@
 the frequency of each word, for the words found near another (Autour du mot).
 
 1. The catalog (pg_catalog.csv, a feed made for automated use) chooses the books: French texts all of whose
-   people died at least 71 years ago (the public domain in France, without its wartime extensions); a person with
-   no known death year leaves the book out. Those who add no text to a plain-text file (illustrators, composers…)
+   people died at least 71 years ago, or 101 for the authors "morts pour la France" (the public domain in France);
+   a person with no known death year leaves the book out. Those who add no text to a plain-text file (illustrators, composers…)
    do not count; a translator leaves the book out, as do the subjects "Translations into …", erotic literature,
    dictionaries, glossaries, vocabularies, Bibles and sacred texts. "Romans": novels and short stories, by the
    catalog's bookshelves and subjects. The catalog's order (Text#) decides which come first under `max_books`.
@@ -25,6 +25,7 @@ import csv
 import gzip
 import re
 import sqlite3
+import unicodedata
 from datetime import date
 
 from tableauteur_libre.resources.build import BuildError
@@ -37,6 +38,21 @@ BOOK_PAGE = "https://www.gutenberg.org/ebooks/{n}"
 SHIFT = 20  # sentences per book: at most 2**20
 FAILURES_MAX = 5  # books in a row that cannot be fetched before the job stops
 YEARS = 71  # dead in or before the current year minus 71
+# The authors "morts pour la France" have 30 more years (art. L123-10 of the Code de la propriété intellectuelle).
+# No court has said whether they add to the 70, so they do here: dead in or before the current year minus 101. The
+# ordinary wartime extensions need nothing: the Cour de cassation held in 2007 (Monet, Boldini) that the 70 years
+# include them. Those who died before 1926 are past the 100 years; the list holds the others, as (surname, year of
+# death): Wikisource's "Aide:Auteurs morts pour la France" (revision of 2026-09-26), and as a precaution Jean
+# Prévost and Jean Cavaillès, killed in 1944, whose status was not confirmed. A namesake who died the same year is
+# left out too: that costs a book, never a protected text.
+EXTRA_YEARS = 30
+MORTS_POUR_LA_FRANCE = frozenset({
+    ("arthuys", 1943), ("basch", 1944), ("bloch", 1944), ("brossolette", 1944), ("cavailles", 1944),
+    ("cremieux", 1944), ("decour", 1942), ("desbordes", 1944), ("desnos", 1945), ("dietrich", 1944),
+    ("fondane", 1944), ("halbwachs", 1945), ("jacob", 1944), ("messac", 1945), ("nemirovsky", 1942),
+    ("nizan", 1940), ("politzer", 1942), ("prevost", 1944), ("saintexupery", 1944), ("solomon", 1942),
+    ("valois", 1945), ("vernet", 1945), ("zay", 1944),
+})
 
 # Roles that add nothing to a plain text: they neither count for the public domain nor leave the book out.
 NO_TEXT_ROLES = ("illustrator", "engraver", "composer", "artist", "photographer", "arranger", "publisher",
@@ -77,9 +93,19 @@ def display_name(name):
     return name
 
 
+def surname_key(name):
+    """"Saint-Exupéry, Antoine de" -> "saintexupery": the surname, its letters only, without accents."""
+    letters = unicodedata.normalize("NFD", name.split(",")[0])
+    return "".join(c for c in letters if c.isalpha() and c.isascii()).lower()
+
+
+def died_for_france(person):
+    return (surname_key(person["name"]), person["death"]) in MORTS_POUR_LA_FRANCE
+
+
 def select(row, year):
     """The book of a catalog row as {id, title, authors, dates, issued, romans}, or None if it is left out.
-    `year`: the last year of death allowed."""
+    `year`: the last year of death allowed (`EXTRA_YEARS` before it for the authors "morts pour la France")."""
     if row.get("Type") != "Text" or row.get("Language", "").strip() != "fr":
         return None
     topics = f"{row.get('Subjects', '')} ; {row.get('Bookshelves', '')}".lower()
@@ -95,6 +121,8 @@ def select(row, year):
         if any(r in person["role"] for r in NO_TEXT_ROLES):
             continue
         if person["death"] is None or person["death"] > year:
+            return None
+        if died_for_france(person) and person["death"] > year - EXTRA_YEARS:
             return None
         counted.append(person)
     if not counted:

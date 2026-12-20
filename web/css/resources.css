@@ -88,7 +88,6 @@
 .rm-base { border-color: var(--muted); color: var(--muted); }
 .rm-desc { margin: 6px 0 0; line-height: 1.45; }
 .rm-meta { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-.rm-note { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .rm-options { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
 .rm-option { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .rm-option :is(select, input) { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px;

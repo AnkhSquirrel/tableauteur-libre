@@ -131,6 +131,13 @@ the items below.
     - `docker compose stop` takes under a second, and a download it stopped shows as interrupted;
   - `docker buildx build --platform linux/arm64,linux/arm/v7 .` succeeds.
 
+## Every January
+
+The public-domain rule moves one year, and Project Gutenberg receives the books that have just entered the US
+public domain. Check the catalog's French authors who died in a war year (`pg_catalog.csv`, now 71 to 101 years
+back) against `MORTS_POUR_LA_FRANCE` in `build_gutenberg.py`. Wikisource's `Aide:Auteurs_morts_pour_la_France`
+lists them. Record the check in `docs/RESOURCES.md`.
+
 ## Releasing
 
 1. Set `__version__` in `tableauteur_libre/__init__.py` (`x.y.z`), and commit it as `chore: release x.y.z`.
