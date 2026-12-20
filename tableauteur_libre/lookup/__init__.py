@@ -56,8 +56,8 @@ def lookups():
     from tableauteur_libre.lookup import around, conjugation, definition, examples, quotes, synonyms, usage, words
     return {"resolve": words.resolve_query, "definition": definition.definition_query,
             "conjugation": conjugation.conjugation_query, "synonyms": synonyms.synonyms_query,
-            "examples": examples.examples_query, "quotes": quotes.quotes_query, "around": around.around_query,
-            "usage": usage.usage_query}
+            "examples": examples.examples_query, "quotes": quotes.quotes_query, "tatoeba": quotes.tatoeba_query,
+            "around": around.around_query, "usage": usage.usage_query}
 
 
 def lists():

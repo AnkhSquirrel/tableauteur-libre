@@ -13,7 +13,6 @@ conjugation tables. Tables:
   each once (one under two entries, or with other punctuation, is the same: the same words); quote_refs: for each,
   the entry it illustrates, its reference and the year read from it, if any.
 """
-import email.utils
 import gzip
 import hashlib
 import json
@@ -21,7 +20,7 @@ import re
 import zlib
 from datetime import date
 
-from tableauteur_libre.resources.build import BuildError, create_index, fts_kind, optimize_index
+from tableauteur_libre.resources.build import BuildError, create_index, fts_kind, last_modified, optimize_index
 from tableauteur_libre.text import plain
 
 FRENCH = b'"lang_code": "fr"'  # every French entry's line has it; most others do not (checked after parsing)
@@ -174,14 +173,6 @@ def auxiliaries_of(entry):
             if first in ("avoir", "être"):
                 found.add(first)
     return found
-
-
-def last_modified(info):
-    """The date the server gave the file, as YYYY-MM-DD, or ""."""
-    try:
-        return email.utils.parsedate_to_datetime(info["last_modified"]).date().isoformat()
-    except (KeyError, TypeError, ValueError):
-        return ""
 
 
 class Batches:

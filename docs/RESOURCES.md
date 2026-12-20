@@ -16,6 +16,7 @@ source.
 | `wolf` | WOLF, as packaged by Open Multilingual Wordnet 2.0 | Synonymes | CeCILL-C | 3.3 MB | 8.2 MB | no (noisy) |
 | `verbiste` | Verbiste 0.1.49 | Conjugaison | GPL-2.0-or-later | 0.8 MB | 0.5 MB | yes |
 | `gutenberg` | Project Gutenberg, French books | Exemples, Mots associés | public domain in the US; filtered for France | catalog 21.3 MB, plus texts ~0.35 GB gzipped ("Romans", 1,474 books) or ~0.75 GB ("Tous", 3,184) | ~1.1 GB or ~2.4 GB (0.74 MB a book) | yes ("Romans") |
+| `tatoeba` | Tatoeba, French sentences of native speakers | Exemples | CC BY 2.0 FR | 15.8 MB | 63 MB | yes |
 | `ngram` | Google Books Ngram v3 (20200217), French 1-grams | Usage | CC BY 3.0 | 5.26 GB | 63 MB | no (opt-in) |
 
 Every resource depends on `lexique`. The built sizes were measured on a full install on 2026-12-19 (Gutenberg: 28
@@ -25,7 +26,7 @@ Decisions taken by the maintainer on 2026-12-19: Lexique 3.83 rather than 4.10; 
 distribution point); Ngram opt-in (not among the recommended resources); Wiktionnaire's quotations shown
 as Wiktionnaire shows them, each with its reference and a link to the entry. On 2026-12-20: the authors "morts pour
 la France" handled in Gutenberg's rule (100 years), and no warning in the page; the Wiktionnaire's quotations in
-Exemples, those of the last 70 years first.
+Exemples, those of the last 70 years first; Tatoeba in Exemples, recommended, native speakers only.
 
 ## Lexique 3.83
 
@@ -145,6 +146,23 @@ Exemples, those of the last 70 years first.
   - With the catalog of 2026-12-20, none of them is among the books chosen (3,181, unchanged), and no namesake is
     caught. Saint-Exupéry is the closest case: *Vol de nuit* (1931) enters the US public domain in 2027.
 
+## Tatoeba
+
+- `https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_detailed.tsv.bz2`: 14,975,488 bytes, and
+  `https://downloads.tatoeba.org/exports/user_languages.tar.bz2`: 844,138 bytes (checked on 2026-12-20). Both
+  are regenerated every Saturday at 6:30 UTC (downloads page), so no fixed checksum: size from Content-Length,
+  ETag for updates, Range supported. Both are links of the downloads page; no HTML is read.
+- `fra_sentences_detailed.tsv`: `id lang text username added modified`, `\N` for none; 733,359 sentences.
+  `user_languages.csv` (in the tar): `lang skill username details`, the skill from 0 to 5.
+- Kept: the sentences of a member who gives French at level 5 (native): 513,696 sentences of 1,780 members.
+  None without a member (408), since the licence asks to name each author.
+- Licence (downloads page): "These files are released under CC BY 2.0 FR"; some sentences are also CC0. Terms
+  of use §6.5: "in the case of a CC-BY license, it is your responsibility to quote the author of the sentence":
+  each sentence shows its member and ↗ to `https://tatoeba.org/fr/sentences/show/<id>`. §6.6 forbids
+  contributing copyrighted content. SPDX lists no CC BY 2.0 FR: `LicenseRef-CC-BY-2.0-FR`.
+- Automated clients: §8.4 forbids an automated use that overloads the site; two files, 1 s apart.
+- Measured on 2026-12-20: built in 6 seconds on a desktop computer, 63 MB.
+
 ## Google Books Ngram
 
 - `https://storage.googleapis.com/books/ngrams/books/20200217/fre/` (also over http):
@@ -177,5 +195,5 @@ Exemples, those of the last 70 years first.
 - Morphalou (CNRTL): left out by the maintainer's choice.
 - JeuxDeMots: licence not established; not examined further.
 - Gutenberg's website pages, and its harvest endpoint (404).
-- Not examined: the Wikisource API, Lingua Libre recordings, Tatoeba sentences (CC BY 2.0 FR), the
-  Dictionnaire des francophones (CC BY-SA 4.0), the Hunspell French dictionary (MPL-2.0).
+- Not examined: the Wikisource API, Lingua Libre recordings, the Dictionnaire des francophones (CC BY-SA 4.0),
+  the Hunspell French dictionary (MPL-2.0).

@@ -38,7 +38,7 @@ class File:
 @dataclass(frozen=True)
 class Licence:
     name: str  # as shown: "CC BY-SA 4.0"
-    spdx: str  # its SPDX id, "" for none (the public domain)
+    spdx: str  # its SPDX id: "" for none (the public domain), LicenseRef-… for one SPDX does not list
     url: str  # its text: the page shows the name alone, with this link
 
 
@@ -291,6 +291,28 @@ CATALOG: Tuple[Resource, ...] = (
         ),
         changes=("En-tête et licence du Project Gutenberg retirés ; textes découpés en phrases et indexés "
                  "(SQLite FTS5) ; fréquence des mots calculée."),
+    ),
+    Resource(
+        id="tatoeba",
+        name="Tatoeba",
+        description=(
+            "Une base collaborative de phrases d'exemple : celles en français écrites par des membres dont c'est la "
+            "langue maternelle."),
+        panels=("ex",),
+        homepage="https://tatoeba.org/fr",
+        licence=Licence(
+            "CC BY 2.0 FR", "LicenseRef-CC-BY-2.0-FR", "https://creativecommons.org/licenses/by/2.0/fr/deed.fr"),
+        attribution="Les membres de Tatoeba",
+        files=(
+            File("https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences_detailed.tsv.bz2", 14_975_488),
+            File("https://downloads.tatoeba.org/exports/user_languages.tar.bz2", 844_138),
+        ),
+        built=65 * MB,
+        minutes=(1, 5),
+        recommended=True,
+        interval=1,
+        changes=("Phrases en français des membres de langue maternelle française seulement ; indexées (SQLite "
+                 "FTS5)."),
     ),
     Resource(
         id="ngram",

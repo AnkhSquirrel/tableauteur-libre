@@ -1,10 +1,11 @@
-"""Sentences that use a word, from the Wiktionnaire's quotations (GET /api/quotes?w=&f=form|form…&offset=). The
-forms are those of Exemples (lookup/examples.py): the word, or the forms of the tense shown in Conjugaison, each an
-exact phrase of the full-text index, marked in each sentence.
+"""Sentences that use a word, from the Wiktionnaire's quotations (GET /api/quotes?w=&f=form|form…&offset=) or from
+Tatoeba (GET /api/tatoeba?…, the same). The forms are those of Exemples (lookup/examples.py): the word, or the forms
+of the tense shown in Conjugaison, each an exact phrase of the full-text index, marked in each sentence.
 
 The quotations from the last 70 years come first, those that books in the public domain cannot give; then the
-older ones, then those whose reference gives no year. In each group, an order that changes with the word but not
-from one search to the next.
+older ones, then those whose reference gives no year. Tatoeba's sentences come by length, those near IDEAL first:
+most are short, and a longer one shows more of the word's use. In each group, an order that changes with the word
+but not from one search to the next.
 """
 import sqlite3
 import urllib.parse
@@ -16,6 +17,8 @@ from tableauteur_libre.lookup.examples import SCAN_MAX, asked, marker, marks, ma
 from tableauteur_libre.resources.build_gutenberg import YEARS
 
 PAGE = 20
+IDEAL = 80  # Tatoeba: the sentence length preferred, in characters
+SENTENCE_PAGE = "https://tatoeba.org/fr/sentences/show/{id}"
 
 
 def entry_url(word):
@@ -77,3 +80,29 @@ def quotes(store, word, forms, offset=0):
 
 def quotes_query(store, query):
     return quotes(store, *asked(query))
+
+
+def tatoeba(store, word, forms, offset=0):
+    seqs = phrases(forms)
+    if not seqs:
+        raise BadRequest("Question invalide")
+    with store.open("tatoeba") as db:
+        rows = matches(db, "sentences", "info", ("length",), seqs)
+        if not rows:
+            raise NotFound(word)
+        seed = word.encode("utf-8")
+        rows.sort(key=lambda r: (abs(r[1] - IDEAL) // 20, zlib.crc32(seed + str(r[0]).encode())))
+        page = [r[0] for r in rows[offset:offset + PAGE]]
+        texts = texts_of(db, "sentences", page)
+        users = {}
+        if page:
+            marks_ = ",".join("?" * len(page))
+            users = dict(db.execute(f"SELECT id, user FROM info WHERE id IN ({marks_})", page))
+    pattern = marker(seqs)
+    items = [{"text": texts[r], "marks": marks(pattern, texts[r]), "user": users[r], "url": SENTENCE_PAGE.format(id=r)}
+             for r in page if r in texts and r in users]
+    return answer(word, forms, offset, len(rows), items)
+
+
+def tatoeba_query(store, query):
+    return tatoeba(store, *asked(query))

@@ -96,6 +96,7 @@ resource or option.
 | `build_wolf.py` | Open Multilingual Wordnet's tab file | `lemmas` |
 | `build_verbiste.py` | two XML files read from the tarball | `verbs`, `templates` |
 | `build_gutenberg.py` | the catalog CSV, then each book from the mirror | `books`, `sentences` (FTS5, else FTS4), `freq` |
+| `build_tatoeba.py` | the members' languages (tar.bz2), then the French sentences (bz2), read as streams | `sentences` (FTS), `info` |
 | `build_ngram.py` | the six French 1-gram files, one at a time | `counts` (zlib of 220 yearly counts), `totals` |
 
 ## Lookups: `tableauteur_libre/lookup/`
@@ -109,7 +110,7 @@ All lookups are read-only connections to the installed databases.
 | `conjugation.py` | Verbiste's simple tenses. Compound tenses, passive and pronominal forms are built here, with agreement and elision. |
 | `synonyms.py` | One source at a time. The closest synonyms are ranked by the number of maximal cliques (Bron–Kerbosch) of the synonym graph that hold them. Groups by sense, synset or clique; antonyms. |
 | `examples.py` | Full-text search of the forms in the books, at most two sentences per book, pages of 20. |
-| `quotes.py` | The same search in the Wiktionnaire's quotations, those of the last 70 years first, pages of 20. |
+| `quotes.py` | The same search in the Wiktionnaire's quotations, those of the last 70 years first, or in Tatoeba's sentences, those of a moderate length first; pages of 20. |
 | `around.py` | Words found near the word in the books, ranked by Dunning's G² against their overall frequency; or the Wiktionnaire's derived and related words. |
 | `usage.py` | Yearly share of each word, smoothed over ±3 years. |
 
@@ -167,7 +168,8 @@ proxy at a sub-path.
   or change a file's version. `test_download.py` and `test_jobs.py` use it.
 - Each builder is tested on small files written for the test, in the real format, never on excerpts of the
   real data. The tests also cover its lookups and its route: `test_lexique.py`, `test_wiktionnaire.py`,
-  `test_synonyms.py`, `test_verbiste.py`, `test_gutenberg.py`, `test_around.py`, `test_ngram.py`.
+  `test_synonyms.py`, `test_verbiste.py`, `test_gutenberg.py`, `test_tatoeba.py`, `test_around.py`,
+  `test_ngram.py`.
 - `test_server.py` covers the HTTP layer and the shared state: Host check, static files, the page's headers and
   relative URLs, the history, counts, sources, settings, sizes, install and delete.
 - CI runs the tests on Python 3.8 and 3.14, checks the syntax of every JS module, and lints with ruff.

@@ -4,6 +4,7 @@
 import { GUTENBERG_AROUND, WIKTIONNAIRE_AROUND } from "./sources/around.js";
 import { GUTENBERG_EX } from "./sources/gutenberg.js";
 import { NGRAM_USAGE } from "./sources/ngram.js";
+import { TATOEBA_EX } from "./sources/tatoeba.js";
 import { THESAURUS } from "./sources/thesaurus.js";
 import { VERBISTE } from "./sources/verbiste.js";
 import { WIKTIONNAIRE_DEF, WIKTIONNAIRE_EX, WIKTIONNAIRE_SYN } from "./sources/wiktionnaire.js";
@@ -19,7 +20,8 @@ export const PANELS = [
   // Opens on the passé simple, the tense of narration; then on the tense last clicked (toc.js).
   { id: "conj", title: "Conjugaison", resources: ["verbiste"], sources: [VERBISTE], collapsible: true,
     focus: { mood: "indicatif", tense: "passe-simple" } },
-  { id: "ex", title: "Exemples", resources: ["gutenberg", "wiktionnaire"], sources: [GUTENBERG_EX, WIKTIONNAIRE_EX] },
+  { id: "ex", title: "Exemples", resources: ["gutenberg", "wiktionnaire", "tatoeba"],
+    sources: [GUTENBERG_EX, WIKTIONNAIRE_EX, TATOEBA_EX] },
 ];
 
 // The resource every search needs first: it says whether a word exists, and what to search for it.

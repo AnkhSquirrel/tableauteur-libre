@@ -103,6 +103,9 @@ the items below.
   - `maison`: *Plus d'exemples*;
   - `coeur`: `cœur` and `coeur` both in bold;
   - `été` and `ete` give different results.
+- **Tatoeba**:
+  - `maison`: the header's button of Exemples reaches Tatoeba; each sentence with its member and ↗;
+  - `prit` on the passé simple; *Plus d'exemples*; Crédits lists Tatoeba.
 - **Autour du mot**:
   - `prendre` (parti, congé…), `cœur` (battre, palpiter…);
   - `maisons` with the Wiktionnaire: the dérivés and the etymology of `maison`.

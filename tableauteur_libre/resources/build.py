@@ -8,6 +8,7 @@ cancelled leaves the previous version in use. Then the downloads are deleted, un
 """
 from __future__ import annotations
 
+import email.utils
 import json
 import os
 import shutil
@@ -244,6 +245,14 @@ def run(resource, builder, ctx):
     ctx.progress(1.0, "Installée")
 
 
+def last_modified(info):
+    """The date the server gave the file, as YYYY-MM-DD, or ""."""
+    try:
+        return email.utils.parsedate_to_datetime(info["last_modified"]).date().isoformat()
+    except (KeyError, TypeError, ValueError):
+        return ""
+
+
 def fts_kind():
     """"fts5", else "fts4", the full-text index this SQLite offers; BuildError if neither."""
     probe = sqlite3.connect(":memory:")
@@ -291,4 +300,4 @@ def read_meta(path):
 
 
 __all__ = ["BuildError", "Cancelled", "Context", "DownloadError", "create_index", "database_path", "fts_kind",
-           "open_ro", "optimize_index", "read_meta", "run"]
+           "last_modified", "open_ro", "optimize_index", "read_meta", "run"]
